@@ -1,4 +1,4 @@
-const V = 'sp-v33';
+const V = 'sp-v37';
 const PRE = [
   './',
   'index.html',
