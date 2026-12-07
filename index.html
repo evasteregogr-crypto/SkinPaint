@@ -365,12 +365,12 @@ function zoomAt(cx,cy,f){const r=cv.getBoundingClientRect(),nx=(cx-r.left)/r.wid
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.002))},{passive:false});
 function hit(e,first){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);
  cam.position.copy(cp);cam.updateMatrixWorld();scene.updateMatrixWorld(true);
- rc.setFromCamera(ndc,cam);const h=rc.intersectObjects((layer?over:base).filter(m=>m.visible),false)[0];if(!h||!h.uv)return;
+ rc.setFromCamera(ndc,cam);const hs=rc.intersectObjects((tool==='pick'?base.concat(over):(layer?over:base)).filter(m=>m.visible),false);let h=hs[0];if(tool==='pick'&&hs.length){comp();h=hs.find(q=>{if(!q.uv)return false;const x=Math.max(0,Math.min(TW-1,Math.floor(q.uv.x*TW))),y=Math.max(0,Math.min(TH-1,Math.floor((1-q.uv.y)*TH)));return XC.getImageData(x,y,1,1).data[3]>0})||h}if(!h||!h.uv)return;
  act(Math.floor(h.uv.x*TW),Math.floor((1-h.uv.y)*TH),first)}
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const q={x:e.clientX,y:e.clientY,bg:false};P.set(e.pointerId,q);
  if(P.size===1&&tool!=='rot'){if(tool==='shape'||tool==='sel')q.bg=true;else if(pick3(e)){pushU();hit(e,true)}else if(pickAny(e))q.idle=true;else q.bg=true}if(P.size===2){pd=dist();P.forEach(v=>{v.bg=true;v.idle=false;v.pz=true})}});
 function pickAny(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);cam.position.copy(cp);cam.updateMatrixWorld();scene.updateMatrixWorld(true);rc.setFromCamera(ndc,cam);return rc.intersectObjects(base.concat(over).filter(m=>m.visible),false)[0]}
-function pick3(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);cam.position.copy(cp);cam.updateMatrixWorld();scene.updateMatrixWorld(true);rc.setFromCamera(ndc,cam);return rc.intersectObjects((layer?over:base).filter(m=>m.visible),false)[0]}
+function pick3(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);cam.position.copy(cp);cam.updateMatrixWorld();scene.updateMatrixWorld(true);rc.setFromCamera(ndc,cam);return rc.intersectObjects((tool==='pick'?base.concat(over):(layer?over:base)).filter(m=>m.visible),false)[0]}
 cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
  if(P.size===2){const d=dist(),a=[...P.values()];zoomAt((a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2,d/pd);pd=d;pan(dx/2,dy/2)}
  else if(p.idle)return;else if(tool==='rot'||p.bg){if(p.pz&&tool!=='rot'&&pickAny(e))return;rot(dx,dy)}else hit(e,false)});
@@ -408,8 +408,7 @@ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tool=b.dataset.t
 $('ly').onclick=openLayers;$('sh').onclick=()=>{lit=!lit;$('sh').classList.toggle('on',lit);applyLight()};
 $('c').oninput=e=>{color=bc=e.target.value;renderVar()};
 $('im').onclick=()=>$('fi').click();
-$('fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{pushU();X.clearRect(0,0,TW,TH);
- X.imageSmoothingEnabled=false;{const s=i.width===2*i.height?legacy(i):i;X.drawImage(s,0,0,TW,s.height*TW/s.width)}commit();req()};i.src=URL.createObjectURL(f);e.target.value=''};
+$('fi').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{try{if(!i.naturalWidth||!i.naturalHeight)throw 0;const s=i.width===2*i.height?legacy(i):i;pushU();X.clearRect(0,0,TW,TH);X.imageSmoothingEnabled=false;X.drawImage(s,0,0,TW,Math.max(1,Math.round(s.height*TW/s.width)));commit();req();toast('Изображение импортировано')}catch(err){toast('Не удалось прочитать изображение')}finally{URL.revokeObjectURL(u)}};i.onerror=()=>{URL.revokeObjectURL(u);toast('Формат изображения не поддерживается')};i.src=u};
 $('sv').onclick=()=>{$('mi').src=flat().toDataURL('image/png');$('m').style.display='flex'};
 $('mx').onclick=()=>{$('m').style.display='none'};
 function parse(t){const o=[],add=h=>{if(!o.includes(h))o.push(h)};
@@ -425,8 +424,8 @@ $('pa').onclick=()=>{$('pt').value=($('pt').value.trim()+'\n'+color).trim()};
 $('pk').onclick=()=>{$('pt').value=fromImg((comp(),XC.getImageData(0,0,TW,TH))).join('\n')};
 $('pf').onclick=()=>$('pfi').click();
 $('pfi').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
- if(f.type.startsWith('image/')){const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=Math.min(i.width,256);c.height=Math.min(i.height,256);const g=c.getContext('2d');g.drawImage(i,0,0,c.width,c.height);$('pt').value=fromImg(g.getImageData(0,0,c.width,c.height)).join('\n')};i.src=URL.createObjectURL(f)}
- else f.text().then(t=>{$('pt').value=parse(t).join('\n')})};
+ if(f.type.startsWith('image/')){const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{try{const c=document.createElement('canvas');c.width=Math.min(i.naturalWidth,256);c.height=Math.min(i.naturalHeight,256);const g=c.getContext('2d');g.drawImage(i,0,0,c.width,c.height);$('pt').value=fromImg(g.getImageData(0,0,c.width,c.height)).join('\n');toast('Цвета извлечены из изображения')}catch(err){toast('Не удалось извлечь цвета из файла')}finally{URL.revokeObjectURL(u)}};i.onerror=()=>{URL.revokeObjectURL(u);toast('Изображение не удалось открыть')};i.src=u}
+ else f.text().then(t=>{const a=parse(t);if(!a.length)throw 0;$('pt').value=a.join('\n');toast('Палитра импортирована')}).catch(()=>toast('В файле не найдены HEX или RGB цвета'))};
 $('po').onclick=()=>{pals[pa].c=parse($('pt').value);savePal();renderCols();$('pm').style.display='none'};
 $('pc2').onclick=()=>{$('pm').style.display='none'};
 $('gr').onclick=()=>{if(view==='3d')setc('g3',!cfg.g3);else{grid=!grid;req()}grSync()};
@@ -545,23 +544,23 @@ $('olt').onclick=e=>{const t=e.target.closest('[data-x]');if(!t)return;const n=n
 $('olb').onclick=()=>{const o=$('ol');o.style.display=o.style.display==='flex'?'none':'flex';renderOl()};$('olx').onclick=()=>{$('ol').style.display='none'};$('ola').onclick=()=>{setH(tree,false);req();renderOl()};$('olh').onclick=()=>{setH(tree,true);req();renderOl()};
 $('olf').onclick=()=>{askText('Название папки','').then(n=>{if(n){tree.ch.push(fold(n.slice(0,30),[]));renderOl()}})};
 function skinTree(){tree=fold('Модель',['Голова','Тело','Правая рука','Левая рука','Правая нога','Левая нога'].map((n,i)=>fold(n,[leaf('Основа',[base[i]]),leaf('Верхний слой',[over[i]])])))}
-function buildJson(j,mod){clearModel();const els=j.elements||[],bb=!!(j.meta&&j.resolution),W=bb?j.resolution.width:16,H=bb?j.resolution.height:16;if(!els.length)throw 0;setTexSize(bb?W:64,bb?H:64);
- const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];els.forEach(e=>[e.from,e.to].forEach(a=>a.forEach((v,i)=>{mn[i]=Math.min(mn[i],v);mx[i]=Math.max(mx[i],v)})));
+function buildJson(j,mod){clearModel();const meta=j&&j.meta||{},els=Array.isArray(j&&j.elements)?j.elements:[],bb=!!(meta.model_format||meta.format_version||j&&j.resolution),res=j&&j.resolution||{},W=Math.max(1,Math.min(1024,+(res.width||meta.texture_width||16))),H=Math.max(1,Math.min(1024,+(res.height||meta.texture_height||16)));if(!els.length)throw new Error('В модели нет элементов');const cubes=els.filter(e=>e&&Array.isArray(e.from)&&Array.isArray(e.to)&&e.from.length>=3&&e.to.length>=3);if(!cubes.length)throw new Error('Не найдены кубы модели');setTexSize(bb?W:64,bb?H:64);
+ const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];cubes.forEach(e=>[e.from,e.to].forEach(a=>a.forEach((v,i)=>{mn[i]=Math.min(mn[i],v);mx[i]=Math.max(mx[i],v)})));
  const k=32/Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2],1),c=mn.map((v,i)=>(v+mx[i])/2),sc=a=>a.map((v,i)=>(v-c[i])*k),FN=['east','west','up','down','south','north'],ms=[];
- els.forEach(e=>{const f=sc(e.from),t=sc(e.to),s=t.map((v,i)=>Math.max(Math.abs(v-f[i]),.01)),ce=f.map((v,i)=>(v+t[i])/2),G=new THREE.BoxGeometry(s[0],s[1],s[2]),uv=G.attributes.uv;
+ cubes.forEach(e=>{const f=sc(e.from),t=sc(e.to),s=t.map((v,i)=>Math.max(Math.abs(v-f[i]),.01)),ce=f.map((v,i)=>(v+t[i])/2),G=new THREE.BoxGeometry(s[0],s[1],s[2]),uv=G.attributes.uv;
   FN.forEach((fn,i)=>{const fc=(e.faces||{})[fn],u=(fc&&fc.uv)||[0,0,2,2];rects.push([Math.floor(Math.min(u[0],u[2])*TW/W),Math.floor(Math.min(u[1],u[3])*TH/H),Math.ceil(Math.max(u[0],u[2])*TW/W),Math.ceil(Math.max(u[1],u[3])*TH/H)]);
    const a=u[0]/W,b=u[2]/W;let cc=1-u[1]/H,ee=1-u[3]/H;if(i===2){const q=cc;cc=ee;ee=q}uv.setXY(i*4,a,cc);uv.setXY(i*4+1,b,cc);uv.setXY(i*4+2,a,ee);uv.setXY(i*4+3,b,ee)});
   const r=e.rotation,g=new THREE.Group(),o=e.origin?sc(e.origin):(r&&r.origin?sc(r.origin):ce),m=new THREE.Mesh(G,mat);g.position.set(o[0],o[1],o[2]);
   if(Array.isArray(r))g.rotation.set(r[0]*Math.PI/180,r[1]*Math.PI/180,r[2]*Math.PI/180);else if(r&&r.axis)g.rotation[r.axis]=r.angle*Math.PI/180;
   m.position.set(ce[0]-o[0],ce[1]-o[1],ce[2]-o[2]);g.add(m);pivot.add(g);base.push(m);ms.push(m)});
- const idx=new Map();els.forEach((e,i)=>e.uuid&&idx.set(e.uuid,i));const nm=i=>els[i].name||'Куб '+(i+1),lf=c=>{const i=typeof c==='string'?idx.get(c):c;return i==null||!ms[i]?null:leaf(nm(i),[ms[i]])},
+ const idx=new Map();cubes.forEach((e,i)=>e.uuid&&idx.set(e.uuid,i));const nm=i=>cubes[i].name||'Куб '+(i+1),lf=c=>{const i=typeof c==='string'?idx.get(c):c;return i==null||!ms[i]?null:leaf(nm(i),[ms[i]])},
  mkT=a=>a.map(c=>c&&typeof c==='object'?fold(c.name||'Папка',mkT(c.children||[])):lf(c)).filter(Boolean),src=bb?j.outliner:j.groups;
  tree=fold(j.name||(mod&&mod.n)||'Модель',src&&src.length?mkT(src):ms.map((m,i)=>leaf(nm(i),[m])));curTex=bb&&j.textures&&j.textures[0]&&j.textures[0].source||''}
 function useModel(id){selM=id;curM=id;armSync();layer=0;const m=mods.find(x=>x.id===id);
  if(m){try{buildJson(JSON.parse(m.j),m)}catch(e){toast('Не удалось прочитать модель');return useModel('c')}}else{if(TW%64||TH!==TW)setTexSize(64,64);buildSkin(id==='s');skinTree();setPose(pose)}selN=null;renderOl();req()}
-function newSkin(blank){resetLayers();curId=null;hist=[];hp=0;snap=null;updHist();X.clearRect(0,0,TW,TH);if(blank){req();return}
- if(mods.some(m=>m.id===selM)){X.fillStyle='#bdbdbd';X.fillRect(0,0,TW,TH);if(curTex){const i=new Image();i.onload=()=>{X.clearRect(0,0,TW,TH);X.drawImage(i,0,0,TW,TH);req()};i.src=curTex}}else{const i=new Image();i.onload=()=>{X.clearRect(0,0,TW,TH);X.drawImage(i,0,0,TW,TH);req()};i.src=DEFSKIN}req()}
-function openSaved(s){const i=new Image();i.onload=()=>{setTexSize(i.width,i.height);useModel(s.m==='s'||mods.some(m=>m.id===s.m)?s.m:'c');resetLayers();X.clearRect(0,0,TW,TH);X.drawImage(i,0,0,TW,TH);hist=[];hp=0;snap=null;updHist();req();if(s.L&&s.L.length)loadLayers(s.L)};i.src=s.d}
+function newSkin(blank){resetLayers();curId=null;hist=[];hp=0;snap=null;updHist();X.clearRect(0,0,TW,TH);if(blank){if(window.FX2&&FX2.resetTimeline)FX2.resetTimeline();req();return}
+ if(mods.some(m=>m.id===selM)){X.fillStyle='#bdbdbd';X.fillRect(0,0,TW,TH);if(curTex){const i=new Image();i.onload=()=>{X.clearRect(0,0,TW,TH);X.drawImage(i,0,0,TW,TH);if(window.FX2&&FX2.resetTimeline)FX2.resetTimeline();req()};i.src=curTex}else if(window.FX2&&FX2.resetTimeline)FX2.resetTimeline()}else{const i=new Image();i.onload=()=>{X.clearRect(0,0,TW,TH);X.drawImage(i,0,0,TW,TH);if(window.FX2&&FX2.resetTimeline)FX2.resetTimeline();req()};i.src=DEFSKIN}req()}
+function openSaved(s){const i=new Image();i.onload=()=>{setTexSize(i.width,i.height);useModel(s.m==='s'||mods.some(m=>m.id===s.m)?s.m:'c');resetLayers();X.clearRect(0,0,TW,TH);X.drawImage(i,0,0,TW,TH);hist=[];hp=0;snap=null;updHist();req();if(window.FX2&&FX2.importTimeline)FX2.importTimeline(s.tl&&s.tl.length?s.tl:[s.d]);if(s.L&&s.L.length)loadLayers(s.L)};i.src=s.d}
 const pv=s=>mods.some(m=>m.id===s.m)?'<img src="'+s.d+'">':'<canvas class="pv" width="96" height="128" data-id="'+s.id+'"></canvas>';
 function renderMenu(){const M=[{id:'c',n:'Создать скин'}].concat(mods);
  $('ml').innerHTML=M.map(m=>'<div class="it'+(selM===m.id?' on':'')+'" data-a="m" data-id="'+m.id+'">'+(m.x||!faceU?'':'<img src="'+faceU+'">')+'<span>'+E(m.n)+'</span>'+(m.x?'<i data-a="dm" data-id="'+m.id+'">✕</i>':'')+'</div>').join('');
@@ -574,7 +573,7 @@ $('mn').addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)
  else if(a==='save'){openSave();return}
  else if(a==='o'&&s){openSaved(s);curId=s.id;closeMenu();return}else if(a==='ds'){askYes('Удалить скин?').then(y=>{if(y){lib=lib.filter(x=>x.id!==id);saveAll();renderMenu()}});return}
  else if(a==='mf'&&s){askText('Папка',s.f||'').then(f=>{if(f!==null){s.f=f.slice(0,30);saveAll();renderMenu()}});return}else if(a==='tf')fo[id]=!fo[id];else if(a==='bk'){dlf('skinpaint-backup.json',URL.createObjectURL(new Blob([JSON.stringify({lib,mods})],{type:'application/json'})));return}else if(a==='rs'){$('bf').click();return}saveAll();renderMenu()});
-$('jf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const tx=await f.text(),j=JSON.parse(tx);if(!Array.isArray(j.elements)||!j.elements.length)throw 0;const id='j'+Date.now().toString(36);mods.push({id,n:j.name||f.name.replace(/\.\w+$/,''),j:tx,x:1});selM=id;saveAll();renderMenu()}catch(er){toast('Нужна JSON-модель с блоком elements')}};
+$('jf').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{const tx=await f.text(),j=JSON.parse(tx),els=Array.isArray(j.elements)?j.elements:[];if(!els.some(x=>x&&Array.isArray(x.from)&&Array.isArray(x.to)))throw new Error('Файл не похож на модель Blockbench (.json/.bbmodel)');const id='j'+Date.now().toString(36);mods.push({id,n:j.name||f.name.replace(/\.\w+$/,''),j:tx,x:1});selM=id;await saveAll();renderMenu();toast('Модель импортирована')}catch(er){toast(er&&er.message&&er.message.includes('не похож')?er.message:'Не удалось импортировать модель JSON')}};
 skinTree();renderOl();openMenu();
 
 const dlf=async(n,h)=>{let u=h,bl=null;try{bl=await(await fetch(h)).blob();u=URL.createObjectURL(bl)}catch(e){}
@@ -678,12 +677,12 @@ function kvSet(k,v){return idb().then(d=>new Promise((res,rej)=>{const t=d.trans
 var tt=0;function toast(t){const e=$('ts');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2400)}
 Promise.all([kvGet('lib'),kvGet('mods')]).then(([l,m])=>{if(Array.isArray(l))lib=l;if(Array.isArray(m))mods=m;if(!Array.isArray(l)&&lib.length)saveAll();if($('mn').style.display==='block')renderMenu()});
 function openSave(){const c=lib.find(x=>x.id===curId);$('sdn').value=c?c.n:'';$('sdf').value=c?c.f||'':'';$('sdl').innerHTML=[...new Set(lib.map(s=>s.f).filter(Boolean))].map(f=>'<option value="'+E(f)+'">').join('');$('sdu').style.display=c?'':'none';$('sd').style.display='flex';setTimeout(()=>$('sdn').focus(),60)}
-function doSave(upd){const n=($('sdn').value.trim()||'Скин').slice(0,30),f=$('sdf').value.trim().slice(0,30),d=flat().toDataURL();
- if(upd&&lib.some(x=>x.id===curId)){const s=lib.find(x=>x.id===curId);s.n=n;s.f=f;s.d=d;s.m=curM;s.L=layers.length>1?layerData():undefined}else{const id=Date.now().toString(36);lib.unshift({id,n,f,m:curM,d,L:layers.length>1?layerData():undefined});curId=id}
+function doSave(upd){const n=($('sdn').value.trim()||'Скин').slice(0,30),f=$('sdf').value.trim().slice(0,30),d=flat().toDataURL(),tl=window.FX2&&FX2.exportTimeline?FX2.exportTimeline():undefined;
+ if(upd&&lib.some(x=>x.id===curId)){const s=lib.find(x=>x.id===curId);s.n=n;s.f=f;s.d=d;s.m=curM;s.L=layers.length>1?layerData():undefined;if(tl&&tl.length)s.tl=tl}else{const id=Date.now().toString(36);lib.unshift({id,n,f,m:curM,d,L:layers.length>1?layerData():undefined,tl});curId=id}
  $('sd').style.display='none';try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}saveAll().then(ok=>{toast(ok?'Сохранено в библиотеку':'Не удалось сохранить: нет места');renderMenu()})}
 $('sdx').onclick=()=>{$('sd').style.display='none'};$('sdy').onclick=()=>doSave(false);$('sdu').onclick=()=>doSave(true);$('sdn').onkeydown=e=>{if(e.key==='Enter')doSave(false)};
 $('sl').onclick=()=>{$('m').style.display='none';openSave()};
-$('bf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text()),a=new Set(lib.map(x=>x.id)),b=new Set(mods.map(x=>x.id));(j.lib||[]).forEach(x=>{if(x&&x.id&&x.d&&!a.has(x.id))lib.push(x)});(j.mods||[]).forEach(x=>{if(x&&x.id&&x.j&&!b.has(x.id))mods.push(x)});await saveAll();renderMenu();toast('Копия восстановлена')}catch(er){toast('Это не файл копии')}};
+$('bf').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j&&j.app==='skinpaint'&&j.kv){if(!confirm('Заменить текущие сохранения и настройки данными из копии?'))return;for(const k of Object.keys(j.kv))await kvSet(k,j.kv[k]);for(const k of Object.keys(j.ls||{}))localStorage.setItem(k,j.ls[k]);toast('Копия восстановлена — перезагрузка');setTimeout(()=>location.reload(),700);return}if(!j||!Array.isArray(j.lib)&&!Array.isArray(j.mods))throw 0;const a=new Set(lib.map(x=>x.id)),b=new Set(mods.map(x=>x.id));(j.lib||[]).forEach(x=>{if(x&&x.id&&x.d&&!a.has(x.id)){lib.push(x);a.add(x.id)}});(j.mods||[]).forEach(x=>{if(x&&x.id&&x.j&&!b.has(x.id)){mods.push(x);b.add(x.id)}});const ok=await saveAll();renderMenu();toast(ok?'Копия восстановлена':'Не удалось сохранить импортированную копию')}catch(er){toast('Файл копии повреждён или имеет неизвестный формат')}};
 const loadImg=u=>new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>rej();i.src=u});
 async function nickSkin(n){for(const u of ['https://mc-heads.net/skin/'+n,'https://minotar.net/skin/'+n]){try{return await loadImg(u)}catch(e){}}
  try{const j=await(await fetch('https://playerdb.co/api/player/minecraft/'+n)).json(),pl=j.data.player;return await loadImg('https://crafatar.com/skins/'+(pl.raw_id||String(pl.id).replace(/-/g,'')))}catch(e){}throw 0}
@@ -1006,6 +1005,10 @@ const F=window.FX2={},mt=()=>['video/mp4','video/webm;codecs=vp9','video/webm;co
 const cp2=()=>{const c=document.createElement('canvas');c.width=S.width;c.height=S.height;c.getContext('2d').drawImage(flat(),0,0);return c};
 let tl=[],lt=0,bf=null;const c0=window.commit;
 window.commit=function(){const n=hist.length,r=c0.apply(this,arguments);if(hist.length>n&&Date.now()-lt>300){lt=Date.now();tl.push(cp2());if(tl.length>400)tl=tl.filter((_,i)=>i%2==0||i==tl.length-1)}return r};
+F.resetTimeline=()=>{tl=[cp2()];lt=Date.now()};
+F.exportTimeline=()=>tl.slice(0,400).map(c=>{try{return c.toDataURL('image/webp',.82)}catch(e){return c.toDataURL()}});
+F.importTimeline=arr=>{const src=Array.isArray(arr)?arr.slice(0,400):[];Promise.all(src.map(u=>new Promise(resolve=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth||S.width;c.height=im.naturalHeight||S.height;c.getContext('2d').drawImage(im,0,0);resolve(c)};im.onerror=()=>resolve(null);im.src=u}))).then(a=>{tl=a.filter(Boolean);if(!tl.length)tl=[cp2()];lt=Date.now()})};
+
 async function rec(w,h,fr,fps,name){const m=mt();if(!m){toast('Запись видео не поддерживается');return}const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;const mr=new MediaRecorder(c.captureStream(fps),{mimeType:m}),ch=[];mr.ondataavailable=e=>e.data.size&&ch.push(e.data);const end=new Promise(r=>mr.onstop=r);window.__rec=1;mr.start(250);
  for(let i=0;i<fr;i++){await F.draw(g,i,w,h);await new Promise(r=>setTimeout(r,1000/fps))}mr.stop();await end;window.__rec=0;F.show(new Blob(ch,{type:m.split(';')[0]}),name+(m.includes('mp4')?'.mp4':'.webm'))}
 F.show=(bl,fn)=>{const u=URL.createObjectURL(bl),o=document.createElement('div');o.className='md';o.style.cssText='display:flex;z-index:40';o.innerHTML='<div class="pc"><b>Видео</b><video controls autoplay loop muted playsinline style="width:100%;max-height:60vh;border-radius:12px;background:#000"></video><div class="r"><button class="b" data-a="x">Закрыть</button><button class="b" data-a="sh">Поделиться</button><button class="b on" data-a="dl">Скачать</button></div></div>';
