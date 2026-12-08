@@ -399,6 +399,8 @@ html.glass #movePartsPanel{bottom:calc(78px*var(--u));background:color-mix(in sr
 #fxdlg .fx-mode .b.on{background:var(--tint);color:var(--ac);box-shadow:none}
 </style>
 </head><body>
+<div id="spl"><div class="g"><i></i><i></i><i></i><i></i></div><div>SkinPaint <span>3D</span></div></div><script>setTimeout(function(){var e=document.getElementById("spl");if(e){e.style.opacity=0;setTimeout(function(){e.remove()},500)}},8000)</script>
+
 <div class="row">
 <button class="b ic" id="mnb" title="Меню" aria-label="Меню"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><i class="sp"></i><button class="b on" id="t3">3D</button><button class="b" id="t2">2D</button><i class="sp"></i><button class="b ic on" id="gr" title="Сетка пикселей" aria-label="Сетка пикселей"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></svg></button><button class="b ic" id="zr" title="Вернуть вид по центру" aria-label="Вернуть вид по центру"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg></button><button class="b ic" id="zb" title="Позы и анимация персонажа" aria-label="Позы и анимация персонажа"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v7M5 10l7-1.5 7 1.5M12 14l-3.5 7M12 14l3.5 7"/></svg></button><button class="b ic" id="olb" title="Части модели: скрыть или показать" aria-label="Части модели: скрыть или показать"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></button><button class="b ic" id="rfb" title="Референс" aria-label="Референс"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-5 4 4 3-3 4 4"/></svg></button><button class="b ic" id="ly" title="Слои" aria-label="Слои"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg></button><i class="sp"></i><button class="b ic" id="un" title="Отменить" aria-label="Отменить"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button><button class="b ic" id="rd" title="Повторить" aria-label="Повторить"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button><i class="sp"></i><button class="b ic" id="im" title="Открыть картинку (PNG)" aria-label="Открыть картинку (PNG)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/></svg></button><button class="b ic" id="sv" title="Сохранить или скачать" aria-label="Сохранить или скачать"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button><button class="b ic" id="fxbtn" title="Эффекты" aria-label="Эффекты"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9.5" r="5"/><circle cx="15" cy="9.5" r="5"/><circle cx="12" cy="15" r="5"/></svg></button><button class="b ic" id="st" title="Настройки" aria-label="Настройки"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
 <input type="file" id="fi" accept="image/png,image/*" hidden>
@@ -1530,6 +1532,274 @@ function tr(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_ALL);le
 let busy=0;const mo=new MutationObserver(()=>{if(busy||!en)return;busy=1;tr(document.body);busy=0});mo.observe(document.body,{childList:true,subtree:true,characterData:true});
 F.lg=()=>{en=!en;try{localStorage.setItem('sp_lang',en?'en':'ru')}catch(e){}busy=1;tr(document.body);busy=0;document.documentElement.lang=en?'en':'ru'};
 if(en)tr(document.body);
+})();
+</script>
+<style>
+/* ===== SkinPaint polish: мелкие приятные детали ===== */
+#spl{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--bg);color:var(--fg);transition:opacity .45s;font:800 22px -apple-system,system-ui,sans-serif;letter-spacing:-.02em}
+#spl .g{display:grid;grid-template-columns:repeat(2,18px);gap:4px}
+#spl .g i{width:18px;height:18px;border-radius:4px;background:var(--ac);animation:sph 1.1s ease-in-out infinite}
+#spl .g i:nth-child(2){animation-delay:.14s;background:#c04cf0}#spl .g i:nth-child(3){animation-delay:.42s;background:#c04cf0}#spl .g i:nth-child(4){animation-delay:.28s}
+@keyframes sph{50%{transform:scale(.55);opacity:.5}}
+#spl span{background:linear-gradient(90deg,var(--ac),#c04cf0);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* тост: плавно выезжает */
+#ts{transform:translate(-50%,12px) scale(.96);transition:opacity .2s,transform .3s cubic-bezier(.2,.9,.3,1);box-shadow:0 8px 28px rgba(0,0,0,.18);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#ts.on{transform:translate(-50%,0) scale(1)}
+/* наведение мышью */
+@media(hover:hover){#tb .b:hover,.b:hover{background:var(--tint)}.sw:hover,#vs i:hover{transform:scale(1.15)}}
+.sw,#vs i{transition:transform .12s}.sw:active,#vs i:active{transform:scale(.9)}
+#un,#rd{transition:opacity .2s}
+/* активный инструмент: полоска и «пружинка» */
+#tb .b{position:relative}
+#tb .b.on::before{content:"";position:absolute;left:-3px;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--ac)}
+#tb.hz .b.on::before{left:10px;right:10px;top:auto;bottom:-3px;width:auto;height:3px}
+#tb .b.on{animation:tpop .24s cubic-bezier(.2,.9,.3,1)}
+@keyframes tpop{50%{transform:scale(1.13)}}
+/* текущий цвет */
+#c{box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--bd)}
+#c.pop{animation:cpop .3s cubic-bezier(.2,.9,.3,1)}
+@keyframes cpop{40%{transform:scale(1.22)}}
+/* инфопанель */
+.ibs{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.5)}
+#ib.sv::after{content:"  ✓";color:#2fa36b;font-weight:700}
+/* курсор-кисть в 2D */
+.bcur{position:absolute;display:none;pointer-events:none;box-sizing:border-box;border:1px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.65),inset 0 0 0 1px rgba(0,0,0,.35);z-index:2}
+#bc2{border-style:dashed}
+/* курсоры мыши */
+#v2,#v3 canvas{cursor:crosshair}
+body[data-tool=rot] #v2,body[data-tool=rot] #v3 canvas{cursor:grab}
+body[data-tool=rot] #v2:active,body[data-tool=rot] #v3 canvas:active{cursor:grabbing}
+/* панели появляются мягко (без transform — чтобы не прыгали перетащенные) */
+#tp,#ol,#movePartsPanel,#fxp{animation:pin .2s ease}
+@keyframes pin{from{opacity:0}}
+.md{overscroll-behavior:contain}
+/* плавная смена темы */
+html.tx *,html.tx *::before,html.tx *::after{transition:background-color .3s,border-color .3s,color .3s,box-shadow .3s!important}
+@media(prefers-reduced-motion:reduce){#tb .b.on,#c.pop,#spl .g i,#tp,#ol,#movePartsPanel,#fxp{animation:none}}
+</style>
+<script>
+(function init7(){
+try{toast;tool;setInfo;cv;scene;THREE;P;hit;rot;pan;brush;TS;mpx;D;v2;px;dpr;req;rects;base;over;cp;pivot;saveTS;openTS;rc;ndc;cam;XC;$('ib');$('un');$('zr')}catch(e){return setTimeout(init7,200)}
+const T=f=>{try{f()}catch(e){console.warn('polish',e)}};
+const INK=new Set(['pen','erase','noise','light','blur']),ONE=new Set(['fill','wand','bevel','stamp','pick']),html=document.documentElement;
+let spc=false,p3=null,pn=null,lx=null,hap=true,OL=null,OF=null,okey='',raf=0,lastE=null;
+try{hap=localStorage.getItem('sp_hap')!=='0'}catch(e){}
+
+// 1. Заставка исчезает, когда редактор готов
+T(()=>{const s=$('spl');if(s)setTimeout(()=>{s.style.opacity=0;setTimeout(()=>s.remove(),500)},350)});
+
+// 2. Подсказки с горячими клавишами + текущий инструмент для курсоров
+T(()=>{const K={pen:'B',erase:'E',fill:'G',pick:'I',rot:'R',noise:'N',light:'L',shape:'U',sel:'M'};
+ document.querySelectorAll('[data-t]').forEach(b=>{const k=K[b.dataset.t];if(k&&b.title&&b.title.indexOf(' · ')<0)b.title+=' · '+k});
+ $('un').title='Отменить · Ctrl+Z';$('rd').title='Вернуть · Ctrl+Shift+Z';$('cs').title='Поменять цвета местами · S';$('zr').title='Вернуть вид по центру · F';
+ document.body.dataset.tool=tool;
+ document.addEventListener('click',e=>{if(e.target.closest('[data-t]')){document.body.dataset.tool=tool;okey='';if(lastE)updOL()}})});
+
+// 3. Лёгкий отклик (вибрация на Android, «тик» на iPhone)
+const sw=document.createElement('label');sw.style.cssText='position:fixed;left:-99px;top:0;opacity:0;pointer-events:none';sw.innerHTML='<input type="checkbox" switch>';document.body.appendChild(sw);
+const tick=()=>{if(!hap)return;try{if(navigator.vibrate)navigator.vibrate(8);else sw.click()}catch(e){}};
+document.addEventListener('click',e=>{if(e.target.closest('[data-t],.sw,#vs i,#un,#rd,#t2,#t3,#cs,.gb'))tick()},true);
+T(()=>{const kh=$('khq');if(!kh)return;const b=document.createElement('b');b.textContent='Отклик';const r=document.createElement('div');r.className='r';
+ const mk=(n,v)=>{const x=document.createElement('button');x.className='b'+(hap===v?' on':'');x.textContent=n;x.onclick=()=>{hap=v;try{localStorage.setItem('sp_hap',v?'1':'0')}catch(e){}[...r.children].forEach(c=>c.classList.toggle('on',c===x));if(v)tick()};r.appendChild(x)};
+ mk('Вибро вкл',true);mk('Выкл',false);kh.after(b,r)});
+
+// 4. Клавиши: [ ] размер кисти, S обмен цветов, F вид по центру, Alt — пипетка, Пробел — сдвиг
+let alt=null;
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+ if(e.code==='Space'){spc=true;e.preventDefault();return}
+ if(e.key==='Alt'&&!e.repeat&&tool!=='pick'){const b=document.querySelector('[data-t=pick]');if(b){alt=tool;b.click()}e.preventDefault();return}
+ if($('mn').style.display==='block')return;const k=e.key;
+ if(k==='['||k===']'){const t=TS[tool];if(t&&t.size!=null){t.size=Math.max(1,Math.min(16,t.size+(k===']'?1:-1)));saveTS();toast('Размер кисти: '+t.size+' px');if($('tp').style.display==='flex')openTS(tool);okey='';show2();if(lastE)updOL()}e.preventDefault()}
+ else if(k==='s'||k==='S')$('cs').click();else if(k==='f'||k==='F')$('zr').click()});
+addEventListener('keyup',e=>{if(e.code==='Space')spc=false;if(e.key==='Alt'&&alt){const b=document.querySelector('[data-t='+alt+']');alt=null;if(b)b.click()}});
+addEventListener('blur',()=>{spc=false;if(alt){const b=document.querySelector('[data-t='+alt+']');alt=null;if(b)b.click()}});
+
+// 5. 2D: контур кисти (и зеркальный), колесо — масштаб, средняя кнопка / пробел — сдвиг
+const c1=document.createElement('div'),c2=document.createElement('div');c1.className='bcur';c2.className='bcur';c2.id='bc2';v2.append(c1,c2);
+function put(el,x,y,s){const k=dpr(),c=Math.max(1,Math.round(sc)),o=-Math.floor((s-1)/2);el.style.cssText='display:block;left:'+(ox+(x+o)*c)/k+'px;top:'+(oy+(y+o)*c)/k+'px;width:'+s*c/k+'px;height:'+s*c/k+'px'}
+function show2(){try{if(view!=='2d'||!lx||!(INK.has(tool)||ONE.has(tool))||!inb(lx)){c1.style.display=c2.style.display='none';return}
+ const s=INK.has(tool)&&TS[tool]?TS[tool].size||1:1;put(c1,lx[0],lx[1],s);const m=mir&&mpx(lx[0],lx[1]);if(m)put(c2,m[0],m[1],s);else c2.style.display='none'}catch(e){}}
+v2.addEventListener('pointermove',e=>{if(pn)return;if(e.pointerType==='touch'&&P2.size!==1){lx=null;show2();return}lx=px(e);show2();if(inb(lx)&&!e.buttons)setInfo(lx[0],lx[1])});
+v2.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.button===0&&!spc){lx=px(e);show2()}});
+v2.addEventListener('pointerup',e=>{if(e.pointerType==='touch')setTimeout(()=>{if(!P2.size){lx=null;show2()}},350)});
+v2.addEventListener('pointerleave',()=>{lx=null;show2()});
+v2.addEventListener('wheel',e=>{e.preventDefault();const k=dpr(),r=D.getBoundingClientRect(),mx=(e.clientX-r.left)*k,my=(e.clientY-r.top)*k,c0=Math.max(1,Math.round(sc));
+ sc=Math.max(2,Math.min(80,sc*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015))));const n=Math.max(1,Math.round(sc)),u=(mx-ox)/c0,v=(my-oy)/c0;ox=Math.round(mx-u*n);oy=Math.round(my-v*n);req();setInfo();setTimeout(show2,30)},{passive:false});
+v2.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()});
+v2.addEventListener('pointerdown',e=>{if(e.button===1||(spc&&e.button===0)){pn={x:e.clientX,y:e.clientY};v2.setPointerCapture(e.pointerId);e.stopPropagation();e.preventDefault()}},true);
+v2.addEventListener('pointermove',e=>{if(!pn)return;const k=dpr();ox+=Math.round((e.clientX-pn.x)*k);oy+=Math.round((e.clientY-pn.y)*k);pn.x=e.clientX;pn.y=e.clientY;req();show2();e.stopPropagation()},true);
+v2.addEventListener('pointerup',e=>{if(pn){pn=null;e.stopPropagation()}},true);
+
+// 6. 3D: правая/средняя кнопка или пробел — сдвиг, штрих без «дырок» при быстром движении
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()});
+cv.addEventListener('pointerdown',e=>{if(e.button===2||e.button===1||(spc&&e.button===0)){p3={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);e.stopPropagation();e.preventDefault()}},true);
+cv.addEventListener('pointermove',e=>{if(!p3)return;pan(e.clientX-p3.x,e.clientY-p3.y);p3.x=e.clientX;p3.y=e.clientY;e.stopPropagation()},true);
+cv.addEventListener('pointerup',e=>{if(p3){p3=null;e.stopPropagation()}},true);
+cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p||p3||P.size!==1||p.bg||p.idle||p.pz||!INK.has(tool))return;
+ const dx=e.clientX-p.x,dy=e.clientY-p.y,n=Math.min(24,Math.floor(Math.hypot(dx,dy)/2));for(let i=1;i<n;i++)hit({clientX:p.x+dx*i/n,clientY:p.y+dy*i/n},false)},true);
+
+// 7. 3D: контур пикселя (или кисти) под курсором, как в Blockbench
+T(()=>{OL=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xffffff,depthTest:false,transparent:true}));OL.renderOrder=999;OL.frustumCulled=false;OL.visible=false;scene.add(OL);OF=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.3,depthTest:false,side:THREE.DoubleSide}));OF.renderOrder=998;OF.frustumCulled=false;OF.visible=false;scene.add(OF)});
+function hideOL(){okey='';if(OL&&OL.visible){OL.visible=false;if(OF)OF.visible=false;req()}}
+function updOL(){raf=0;const e=lastE;if(!OL||!e||view!=='3d'||!(INK.has(tool)||ONE.has(tool))||P.size>1||window.__rec)return hideOL();
+ try{const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);cam.position.copy(cp);cam.updateMatrixWorld();scene.updateMatrixWorld(true);rc.setFromCamera(ndc,cam);
+ const h=rc.intersectObjects((layer?over:base).filter(m=>m.visible),false)[0];if(!h||!h.uv||!h.face)return hideOL();
+ const tx=Math.floor(h.uv.x*TW),ty=Math.floor((1-h.uv.y)*TH),s=INK.has(tool)&&TS[tool]?TS[tool].size||1:1,key=tx+','+ty+','+s+','+h.object.id;if(key===okey)return;okey=key;
+ const g=h.object.geometry,pa=g.attributes.position,ua=g.attributes.uv,f=h.face,V=THREE.Vector3,U=THREE.Vector2,
+  p0=new V().fromBufferAttribute(pa,f.a),e1=new V().fromBufferAttribute(pa,f.b).sub(p0),e2=new V().fromBufferAttribute(pa,f.c).sub(p0),
+  u0=new U().fromBufferAttribute(ua,f.a),d1=new U().fromBufferAttribute(ua,f.b).sub(u0),d2=new U().fromBufferAttribute(ua,f.c).sub(u0),det=d1.x*d2.y-d1.y*d2.x;
+ if(Math.abs(det)<1e-12)return hideOL();
+ const rr=rects.find(q=>tx>=q[0]&&tx<q[2]&&ty>=q[1]&&ty<q[3]),o=Math.floor((s-1)/2),cells=new Set(),W=h.object.matrixWorld,memo=new Map(),pts=[];
+ for(let i=0;i<s;i++)for(let j=0;j<s;j++){const x=tx+i-o,y=ty+j-o;if(rr?(x>=rr[0]&&x<rr[2]&&y>=rr[1]&&y<rr[3]):(x>=0&&y>=0&&x<TW&&y<TH))cells.add(x+','+y)}
+ const Pt=(x,y)=>{const k=x+','+y;let v=memo.get(k);if(!v){const wx=x/TW-u0.x,wy=1-y/TH-u0.y;v=p0.clone().addScaledVector(e1,(wx*d2.y-wy*d2.x)/det).addScaledVector(e2,(d1.x*wy-d1.y*wx)/det).applyMatrix4(W);memo.set(k,v)}return v};
+ cells.forEach(c=>{const [x,y]=c.split(',').map(Number);
+  if(!cells.has(x+','+(y-1)))pts.push(Pt(x,y),Pt(x+1,y));if(!cells.has(x+','+(y+1)))pts.push(Pt(x,y+1),Pt(x+1,y+1));
+  if(!cells.has((x-1)+','+y))pts.push(Pt(x,y),Pt(x,y+1));if(!cells.has((x+1)+','+y))pts.push(Pt(x+1,y),Pt(x+1,y+1))});
+ const d=XC.getImageData(Math.max(0,Math.min(TW-1,tx)),Math.max(0,Math.min(TH-1,ty)),1,1).data,light=d[3]<40||(d[0]*.3+d[1]*.59+d[2]*.11)>150;
+ OL.material.color.set(light?0x111111:0xffffff);const og=OL.geometry;OL.geometry=new THREE.BufferGeometry().setFromPoints(pts);og.dispose();
+ const fp=[];cells.forEach(c=>{const [x,y]=c.split(',').map(Number);fp.push(Pt(x,y),Pt(x+1,y),Pt(x,y+1),Pt(x+1,y),Pt(x+1,y+1),Pt(x,y+1))});
+ OF.material.color.set(light?0x000000:0xffffff);const fg0=OF.geometry;OF.geometry=new THREE.BufferGeometry().setFromPoints(fp);fg0.dispose();OF.visible=OL.visible=true;req()}catch(err){hideOL()}}
+cv.addEventListener('pointermove',e=>{if(p3)return;lastE=e;if(!raf)raf=requestAnimationFrame(updOL)});
+cv.addEventListener('pointerleave',e=>{if(e.pointerType==='touch')return;lastE=null;hideOL()});
+cv.addEventListener('pointerup',e=>{if(e.pointerType==='touch')setTimeout(()=>{if(!P.size){lastE=null;hideOL()}},350)});
+cv.addEventListener('pointercancel',()=>setTimeout(()=>{if(!P.size){lastE=null;hideOL()}},350));
+cv.addEventListener('pointerdown',e=>{if(e.button===0){lastE=e;okey='';if(!raf)raf=requestAnimationFrame(updOL)}});
+
+// 8. Инерция при вращении модели
+let vx=0,vy=0,lt=0,inr=0,lm=0;
+cv.addEventListener('pointerdown',()=>{cancelAnimationFrame(inr);vx=vy=0},true);
+cv.addEventListener('pointermove',e=>{if(tool!=='rot'||P.size!==1||p3)return;const p=P.get(e.pointerId);if(!p)return;const t=performance.now(),dt=Math.max(1,t-lm);lm=t;
+ vx=vx*.5+(e.clientX-p.x)/dt*.5;vy=vy*.5+(e.clientY-p.y)/dt*.5},true);
+cv.addEventListener('pointerup',e=>{if(tool!=='rot'||P.size!==1||p3||performance.now()-lm>90||Math.hypot(vx,vy)<.08)return;
+ const st=()=>{vx*=.93;vy*=.93;rot(vx*16,vy*16);if(Math.hypot(vx,vy)>.01)inr=requestAnimationFrame(st)};inr=requestAnimationFrame(st)},true);
+
+// 9. Плавный возврат вида по центру
+$('zr').addEventListener('click',e=>{if(view!=='3d')return;e.stopImmediatePropagation();cancelAnimationFrame(inr);
+ const c0=cp.clone(),tg=new THREE.Vector3(0,0,95),x0=pivot.rotation.x,y0=pivot.rotation.y,ty=-.6+2*Math.PI*Math.round((y0+.6)/(2*Math.PI)),t0=performance.now();
+ const st=t=>{const k=Math.min(1,(t-t0)/420),m=1-Math.pow(1-k,3);cp.lerpVectors(c0,tg,m);pivot.rotation.x=x0+(.15-x0)*m;pivot.rotation.y=y0+(ty-y0)*m;req();if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)},true);
+
+// 10. Инфопанель: цвет-точка, масштаб в 2D, отметка автосохранения, «пружинка» цвета
+T(()=>{const si=window.setInfo;window.setInfo=function(){si.apply(this,arguments);try{const ib=$('ib');ib.insertAdjacentHTML('afterbegin','<i class="ibs" style="background:'+color+'"></i>');if(view==='2d')ib.append('  ·  '+Math.max(1,Math.round(sc))+'×')}catch(e){}};setInfo()});
+T(()=>{const a0=window.autoSave;let st;window.autoSave=function(){a0.apply(this,arguments);clearTimeout(st);st=setTimeout(()=>{const ib=$('ib');ib.classList.add('sv');setTimeout(()=>ib.classList.remove('sv'),1900)},1000)}});
+let lc=color;setInterval(()=>{if(color!==lc){lc=color;setInfo();const c=$('c');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}if(window.__rec&&OL&&OL.visible){OL.visible=false;if(OF)OF.visible=false;req()}},200);
+
+// 11. Плавная смена темы
+T(()=>{let th=html.getAttribute('data-theme');const go=()=>{html.classList.add('tx');clearTimeout(html._t);html._t=setTimeout(()=>html.classList.remove('tx'),400)};
+ new MutationObserver(()=>{const n=html.getAttribute('data-theme');if(n!==th){th=n;go()}}).observe(html,{attributes:true,attributeFilter:['data-theme']});
+ matchMedia('(prefers-color-scheme:dark)').addEventListener('change',go)});
+})();
+</script>
+<style>
+/* ===== Разгрузка интерфейса полной версии ===== */
+#tb .hq,.row .hq{display:none}
+#tb .tw.on .hq,#tb .hqw:has(.b.on) .hq{display:block}
+@media(hover:hover){#tb .tw:hover .hq,#tb .hqw:hover .hq,.row .hqw:hover .hq{display:block}}
+#tb.cm .sec:not(.on):not(:has(.b.on)){display:none}
+body.lite #tmore{display:none}
+#tmore{color:var(--mu)}
+#tmore.open{color:var(--ac)}
+#vpm{display:none;position:fixed;z-index:60;flex-direction:column;gap:2px;padding:6px;min-width:220px;background:var(--card);border:1px solid var(--bd);border-radius:16px;box-shadow:0 12px 36px rgba(0,0,0,.2);animation:pin .18s ease}
+#vpm.on{display:flex}
+#vpm .hqw{display:flex;position:relative;align-items:center}
+#vpm .b.ic{width:auto;flex:1;justify-content:flex-start;gap:10px;padding:0 12px;height:40px}
+#vpm .hq{display:block;top:50%;right:8px;margin-top:-7px}
+#vpm .lbl{font-size:13px;font-weight:500}
+.row .lbl{display:none}
+</style>
+<script>
+(function init8(){
+try{tool;$('tb');$('mnb');$('ly')}catch(e){return setTimeout(init8,250)}
+const tb=$('tb');if(!tb.querySelector('.hq')||!tb.querySelector('.gb'))return setTimeout(init8,250);
+const S1=(n)=>'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+n+'</svg>';
+const DOTS=S1('<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>'),UP=S1('<path d="M6 15l6-6 6 6"/>');
+// 1. Редкие инструменты прячутся за кнопкой «⋯» (активный всегда виден)
+['shape','sel','bevel','blur','wand','stamp','noise','light'].forEach(t=>{const b=tb.querySelector('[data-t='+t+']');if(b)(b.closest('.tw,.hqw')||b).classList.add('sec')});
+let cm=true;try{cm=localStorage.getItem('sp_more')!=='0'}catch(e){}
+const mb=document.createElement('button');mb.className='b';mb.id='tmore';
+const ap=()=>{tb.classList.toggle('cm',cm);mb.classList.toggle('open',!cm);mb.innerHTML=cm?DOTS:UP;mb.title=mb.ariaLabel=cm?'Больше инструментов':'Свернуть инструменты'};
+mb.onclick=()=>{cm=!cm;try{localStorage.setItem('sp_more',cm?'1':'0')}catch(e){}ap()};
+const sh=$('sh');sh?sh.after(mb):tb.appendChild(mb);ap();
+// 2. Верхняя строка: редкие кнопки переехали в меню «⋯» (функции и обработчики те же)
+const pm=document.createElement('div');pm.id='vpm';document.body.appendChild(pm);
+['zb','olb','rfb','im'].forEach(id=>{const b=$(id);if(!b)return;const l=document.createElement('span');l.className='lbl';l.textContent=b.title;b.appendChild(l);pm.appendChild(b.closest('.hqw')||b)});
+const vb=document.createElement('button');vb.className='b ic';vb.id='vmb';vb.title=vb.ariaLabel='Ещё';vb.innerHTML=DOTS;const ly=$('ly');(ly.closest('.hqw')||ly).after(vb);
+vb.onclick=()=>{if(pm.classList.toggle('on')){const r=vb.getBoundingClientRect();pm.style.top=r.bottom+6+'px';pm.style.left=Math.max(8,Math.min(r.left,innerWidth-pm.offsetWidth-8))+'px'}};
+pm.addEventListener('click',()=>setTimeout(()=>pm.classList.remove('on'),0));
+document.addEventListener('pointerdown',e=>{if(pm.classList.contains('on')&&!e.target.closest('#vpm,#vmb'))pm.classList.remove('on')},true);
+// 3. Подсказка «?» по долгому нажатию на любую кнопку инструмента
+let lt=0,lh=0,sx=0,sy=0;
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.tw>.b:not(.gb),.hqw>.b');if(!b||e.target.closest('#vpm'))return;const q=b.parentElement.querySelector('.hq');if(!q)return;sx=e.clientX;sy=e.clientY;lt=setTimeout(()=>{q.click();lh=1},550)},true);
+document.addEventListener('pointermove',e=>{if(lt&&Math.hypot(e.clientX-sx,e.clientY-sy)>10){clearTimeout(lt);lt=0}},true);
+['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,()=>{clearTimeout(lt);lt=0;setTimeout(()=>{lh=0},400)},true));
+document.addEventListener('click',e=>{if(lh){lh=0;e.stopImmediatePropagation();e.preventDefault()}},true);
+})();
+</script>
+<style>
+/* ===== Визуальная доводка ===== */
+:root{color-scheme:light dark}html[data-theme=light]{color-scheme:light}html[data-theme=dark]{color-scheme:dark}
+:root{--sh1:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.06);--sh2:0 2px 6px rgba(0,0,0,.06),0 14px 40px rgba(0,0,0,.16);--r:18px}
+/* верх, холст и низ — единые карточки */
+html:not(.glass) body>.row{margin:6px 8px 0;border-radius:var(--r);background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh1)}
+html:not(.glass) #stage{margin:6px 8px;border-radius:var(--r);box-shadow:var(--sh1);background:radial-gradient(120% 90% at 50% 25%,color-mix(in srgb,var(--ac) 8%,var(--card)),var(--card) 70%)}
+html:not(.glass) body>.row.bt{margin:0 8px 6px}
+/* плавающие панели */
+#tb,#vr,#tp,#ol,#movePartsPanel{border-radius:var(--r);box-shadow:var(--sh2),inset 0 1px 0 rgba(255,255,255,.06)}
+.pc{border-radius:22px;box-shadow:var(--sh2)}#zm .pc,#lm .pc,#ad .pc{border-radius:22px 22px 0 0}
+.pc>b,#tp>b{font-size:11px;letter-spacing:.07em;text-transform:uppercase}
+/* кнопки и активные состояния */
+.b{border-radius:11px;font-weight:550}
+.b.on{background:linear-gradient(135deg,var(--tint),color-mix(in srgb,var(--tint) 60%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 35%,transparent)}
+#mn .b.on,.pc .b.on{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 55%,transparent)}
+#mn .b.on{box-shadow:0 6px 18px rgba(80,100,246,.35)}
+#zc,#sx,#po,#fxapply,#tp>.b:last-child,.pc .b.on[id]{background:linear-gradient(135deg,var(--ac),#7c5cf6);color:#fff;box-shadow:0 4px 14px rgba(80,100,246,.32)}
+.sp{background:linear-gradient(transparent,var(--bd),transparent);height:20px}
+/* цвета */
+.sw{box-shadow:inset 0 0 0 1px rgba(128,128,128,.3),0 1px 2px rgba(0,0,0,.12)}
+input[type=color]#c{box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--bd),0 3px 10px rgba(0,0,0,.18)}
+#vs i{box-shadow:inset 0 0 0 1px rgba(128,128,128,.28),0 1px 2px rgba(0,0,0,.1)}
+/* инфопилюля */
+#ib{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:var(--sh1);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+/* ползунки */
+input[type=range]:not(#cwo input){-webkit-appearance:none;appearance:none;height:20px;background:transparent}
+input[type=range]:not(#cwo input)::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--bd)}
+input[type=range]:not(#cwo input)::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 2px 6px rgba(0,0,0,.3),inset 0 0 0 5px #fff,inset 0 0 0 9px var(--ac)}
+input[type=range]:not(#cwo input)::-moz-range-track{height:4px;border-radius:2px;background:var(--bd)}
+input[type=range]:not(#cwo input)::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--ac);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+/* поля ввода */
+.fi:focus,.pc input[type=text]:focus,.pc textarea:focus,input.b[type=number]:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px var(--tint)}
+select.b{appearance:none;-webkit-appearance:none;padding-right:26px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23999' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center}
+/* строки списков и меню */
+.it,.lr{border-radius:14px}.it.on,.lr.on{background:linear-gradient(135deg,var(--tint),transparent)}
+#mn section{border-radius:20px}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--mu) 45%,transparent)}
+</style>
+<style>
+/* ===== Сырые моменты ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:root{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+button,.b,.sw,#vs i,.it,.lr,.tr{touch-action:manipulation}
+img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none}
+/* iOS не должен приближать страницу при фокусе в поле */
+@media(pointer:coarse){input:not([type=range]):not([type=color]):not([type=checkbox]),select,textarea{font-size:16px!important}}
+/* увеличенные зоны нажатия на телефоне, без смены внешнего вида */
+@media(pointer:coarse){.sw,#vs i,#vr .b,.tr,.lr i,.it i{position:relative}
+ .sw::after,#vs i::after{content:"";position:absolute;inset:-6px}
+ #vr .b{min-height:32px}.tr{min-height:30px}}
+/* подсказка, что строки прокручиваются */
+body>.row{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 calc(100% - 10px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 calc(100% - 10px),transparent)}
+</style>
+<script>
+(function init9(){
+try{tool;$('tp');closeTS;kvSet;flat;layerData;layers;curM}catch(e){return setTimeout(init9,300)}
+// :active на iPhone работает только при touch-слушателе
+document.addEventListener('touchstart',()=>{},{passive:true});
+// Esc закрывает меню «⋯» и панель настроек инструмента
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;const m=$('vpm');if(m)m.classList.remove('on');if($('tp').style.display==='flex')closeTS()});
+// iOS может выгрузить приложение при сворачивании: сохраняем сразу, не ждём паузу автосохранения
+const flush=()=>{try{clearTimeout(at);kvSet('auto',{m:curM,d:flat().toDataURL(),L:layers.length>1?layerData():undefined})}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
+addEventListener('pagehide',flush);
 })();
 </script>
 </body></html>
