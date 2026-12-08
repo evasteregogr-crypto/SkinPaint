@@ -1,4 +1,4 @@
-const V = 'sp-v37';
+const V = 'sp-v38';
 const PRE = [
   './',
   'index.html',
@@ -11,7 +11,9 @@ const PRE = [
 self.addEventListener('install', e => {
   e.waitUntil(
     caches.open(V)
-      .then(c => c.addAll(PRE))
+      .then(c => Promise.all(PRE.map(u =>
+        fetch(new Request(u, { cache: 'reload' })).then(r => r.ok && c.put(u, r)).catch(() => {})
+      )))
       .then(() => self.skipWaiting())
   );
 });
@@ -24,8 +26,10 @@ self.addEventListener('activate', e => {
   );
 });
 
-const isPage = u => {
-  const p = new URL(u).pathname;
+// Любая страница: навигация, адрес с / на конце, без расширения или index.html
+const isPage = r => {
+  if (r.mode === 'navigate' || r.destination === 'document') return true;
+  const p = new URL(r.url).pathname;
   return p.endsWith('/') || p.endsWith('/index.html');
 };
 
@@ -34,31 +38,61 @@ async function notifyUpdate() {
   list.forEach(k => k.postMessage({ t: 'upd' }));
 }
 
+// Ключ кэша один и тот же для любого адреса страницы (без ?параметров)
+const keyOf = r => {
+  const u = new URL(r.url);
+  u.search = '';
+  u.hash = '';
+  return u.href;
+};
+
+async function save(c, e, res, servedOld) {
+  const key = keyOf(e.request);
+  const old = await c.match(key);
+  const ot = old ? await old.clone().text() : null;
+  const nt = await res.clone().text();
+  await c.put(key, res.clone());
+  // Сообщаем об обновлении только если пользователю показали старую версию
+  if (servedOld && ot !== null && nt !== ot) await notifyUpdate();
+}
+
 async function page(e) {
   const c = await caches.open(V);
-  const old = await c.match(e.request, { ignoreSearch: true });
+  const key = keyOf(e.request);
+  const old = await c.match(key);
+
+  const net = fetch(e.request.url, { cache: 'no-store' }).then(r => {
+    if (!r || !r.ok) throw 0;
+    return r;
+  });
+
+  let timedOut = false;
+  const timer = new Promise(res => setTimeout(() => { timedOut = true; res(null); }, 4000));
+
   try {
-    const x = await Promise.race([
-      fetch(e.request, { cache: 'no-store' }),
-      new Promise((_, j) => setTimeout(j, 4000))
-    ]);
-    if (x && x.ok) {
-      const nt = await x.clone().text();
-      const ot = old ? await old.clone().text() : null;
-      await c.put(e.request, x.clone());
-      if (ot !== null && nt !== ot) {
-        await notifyUpdate();
-      }
+    const x = await Promise.race([net, timer]);
+    if (x) {
+      // Проверка из самой страницы (не загрузка): если версия изменилась, сообщаем
+      if (e.request.mode !== 'navigate') await save(c, e, x, true);
+      else await c.put(key, x.clone());
       return x;
     }
   } catch (_) {}
-  return old || fetch(e.request);
+
+  // Сеть медленная или недоступна: отдаём старое, но дожидаемся новой версии
+  if (old) {
+    e.waitUntil(
+      net.then(r => save(c, e, r, true)).catch(() => {})
+    );
+    return old;
+  }
+  return net.catch(() => fetch(e.request));
 }
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
 
-  if (isPage(e.request.url)) {
+  if (isPage(e.request)) {
     e.respondWith(page(e));
     return;
   }
