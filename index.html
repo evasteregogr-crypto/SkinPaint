@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>SkinPaint 3D</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#0e0e10"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SkinPaint"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
@@ -399,7 +399,7 @@ html.glass #movePartsPanel{bottom:calc(78px*var(--u));background:color-mix(in sr
 #fxdlg .fx-mode .b.on{background:var(--tint);color:var(--ac);box-shadow:none}
 </style>
 </head><body>
-<div id="spl"><div class="g"><i></i><i></i><i></i><i></i></div><div>SkinPaint <span>3D</span></div></div><script>setTimeout(function(){var e=document.getElementById("spl");if(e){e.style.opacity=0;setTimeout(function(){e.remove()},500)}},8000)</script>
+<div id="splashScreen"><div class="g"><i></i><i></i><i></i><i></i></div><div>SkinPaint <span>3D</span></div></div><script>setTimeout(function(){var e=document.getElementById("splashScreen");if(e){e.style.opacity=0;setTimeout(function(){e.remove()},500)}},8000)</script>
 
 <div class="row">
 <button class="b ic" id="mnb" title="Меню" aria-label="Меню"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><i class="sp"></i><button class="b on" id="t3">3D</button><button class="b" id="t2">2D</button><i class="sp"></i><button class="b ic on" id="gr" title="Сетка пикселей" aria-label="Сетка пикселей"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></svg></button><button class="b ic" id="zr" title="Вернуть вид по центру" aria-label="Вернуть вид по центру"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg></button><button class="b ic" id="zb" title="Позы и анимация персонажа" aria-label="Позы и анимация персонажа"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v7M5 10l7-1.5 7 1.5M12 14l-3.5 7M12 14l3.5 7"/></svg></button><button class="b ic" id="olb" title="Части модели: скрыть или показать" aria-label="Части модели: скрыть или показать"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></button><button class="b ic" id="rfb" title="Референс" aria-label="Референс"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-5 4 4 3-3 4 4"/></svg></button><button class="b ic" id="ly" title="Слои" aria-label="Слои"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg></button><i class="sp"></i><button class="b ic" id="un" title="Отменить" aria-label="Отменить"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button><button class="b ic" id="rd" title="Повторить" aria-label="Повторить"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button><i class="sp"></i><button class="b ic" id="im" title="Открыть картинку (PNG)" aria-label="Открыть картинку (PNG)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/></svg></button><button class="b ic" id="sv" title="Сохранить или скачать" aria-label="Сохранить или скачать"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button><button class="b ic" id="fxbtn" title="Эффекты" aria-label="Эффекты"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9.5" r="5"/><circle cx="15" cy="9.5" r="5"/><circle cx="12" cy="15" r="5"/></svg></button><button class="b ic" id="st" title="Настройки" aria-label="Настройки"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
@@ -1536,12 +1536,12 @@ if(en)tr(document.body);
 </script>
 <style>
 /* ===== SkinPaint polish: мелкие приятные детали ===== */
-#spl{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--bg);color:var(--fg);transition:opacity .45s;font:800 22px -apple-system,system-ui,sans-serif;letter-spacing:-.02em}
-#spl .g{display:grid;grid-template-columns:repeat(2,18px);gap:4px}
-#spl .g i{width:18px;height:18px;border-radius:4px;background:var(--ac);animation:sph 1.1s ease-in-out infinite}
-#spl .g i:nth-child(2){animation-delay:.14s;background:#c04cf0}#spl .g i:nth-child(3){animation-delay:.42s;background:#c04cf0}#spl .g i:nth-child(4){animation-delay:.28s}
+#splashScreen{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--bg);color:var(--fg);transition:opacity .45s;font:800 22px -apple-system,system-ui,sans-serif;letter-spacing:-.02em}
+#splashScreen .g{display:grid;grid-template-columns:repeat(2,18px);gap:4px}
+#splashScreen .g i{width:18px;height:18px;border-radius:4px;background:var(--ac);animation:sph 1.1s ease-in-out infinite}
+#splashScreen .g i:nth-child(2){animation-delay:.14s;background:#c04cf0}#splashScreen .g i:nth-child(3){animation-delay:.42s;background:#c04cf0}#splashScreen .g i:nth-child(4){animation-delay:.28s}
 @keyframes sph{50%{transform:scale(.55);opacity:.5}}
-#spl span{background:linear-gradient(90deg,var(--ac),#c04cf0);-webkit-background-clip:text;background-clip:text;color:transparent}
+#splashScreen span{background:linear-gradient(90deg,var(--ac),#c04cf0);-webkit-background-clip:text;background-clip:text;color:transparent}
 /* тост: плавно выезжает */
 #ts{transform:translate(-50%,12px) scale(.96);transition:opacity .2s,transform .3s cubic-bezier(.2,.9,.3,1);box-shadow:0 8px 28px rgba(0,0,0,.18);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 #ts.on{transform:translate(-50%,0) scale(1)}
@@ -1575,7 +1575,7 @@ body[data-tool=rot] #v2:active,body[data-tool=rot] #v3 canvas:active{cursor:grab
 .md{overscroll-behavior:contain}
 /* плавная смена темы */
 html.tx *,html.tx *::before,html.tx *::after{transition:background-color .3s,border-color .3s,color .3s,box-shadow .3s!important}
-@media(prefers-reduced-motion:reduce){#tb .b.on,#c.pop,#spl .g i,#tp,#ol,#movePartsPanel,#fxp{animation:none}}
+@media(prefers-reduced-motion:reduce){#tb .b.on,#c.pop,#splashScreen .g i,#tp,#ol,#movePartsPanel,#fxp{animation:none}}
 </style>
 <script>
 (function init7(){
@@ -1586,7 +1586,7 @@ let spc=false,p3=null,pn=null,lx=null,hap=true,OL=null,OF=null,okey='',raf=0,las
 try{hap=localStorage.getItem('sp_hap')!=='0'}catch(e){}
 
 // 1. Заставка исчезает, когда редактор готов
-T(()=>{const s=$('spl');if(s)setTimeout(()=>{s.style.opacity=0;setTimeout(()=>s.remove(),500)},350)});
+T(()=>{const s=$('splashScreen');if(s)setTimeout(()=>{s.style.opacity=0;setTimeout(()=>s.remove(),500)},350)});
 
 // 2. Подсказки с горячими клавишами + текущий инструмент для курсоров
 T(()=>{const K={pen:'B',erase:'E',fill:'G',pick:'I',rot:'R',noise:'N',light:'L',shape:'U',sel:'M'};
@@ -1802,4 +1802,280 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 addEventListener('pagehide',flush);
 })();
 </script>
+<style id="polish-pack">
+html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;font-size:max(16px,1em)}
+canvas,img{-webkit-user-drag:none;-webkit-touch-callout:none}
+button,.b{-webkit-tap-highlight-color:transparent}
+.b:active{transform:scale(.94);transition:transform .08s}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+</style>
+<script id="polish-pack-js">
+(()=>{
+const ed=t=>t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);
+// без зума щипком и двойным тапом (iOS)
+['gesturestart','gesturechange','gestureend'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
+let lt=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<320&&!ed(e.target))e.preventDefault();lt=n},{passive:false});
+// без контекстного меню на холсте и картинках
+document.addEventListener('contextmenu',e=>{if(!ed(e.target))e.preventDefault()});
+// экран не гаснет, пока рисуешь
+let wl=null;const lock=async()=>{try{if('wakeLock' in navigator&&document.visibilityState==='visible'&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}};
+document.addEventListener('visibilitychange',lock);addEventListener('pointerdown',lock,{once:true,passive:true});lock();
+// тост о потере/возврате сети (PWA работает офлайн)
+const ts=document.getElementById('ts'),tt=m=>{if(!ts)return;ts.textContent=m;ts.classList.add('on');clearTimeout(tt.t);tt.t=setTimeout(()=>ts.classList.remove('on'),1800)};
+addEventListener('offline',()=>tt('Офлайн: всё работает'));addEventListener('online',()=>tt('Сеть появилась'));
+// защита от случайного закрытия вкладки на десктопе во время рисования
+let dirty=false;addEventListener('pointerup',()=>{dirty=true},{passive:true});
+})();
+</script>
+<style id="ergo-pack">
+#qd{position:absolute;right:8px;bottom:8px;z-index:4;display:flex;gap:3px;align-items:center;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--bd);box-shadow:0 6px 20px rgba(0,0,0,.28);touch-action:none}
+#qd .b{width:40px;height:40px;padding:0;font-size:19px;line-height:1;display:flex;align-items:center;justify-content:center;background:transparent}
+#qd .b.q2{width:32px;font-size:17px}
+#qd i{width:1px;height:28px;background:var(--bd)}
+#qd .b:disabled{opacity:.35}
+#qn{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:2;max-width:46%;padding:4px 12px;border-radius:999px;background:var(--card);border:1px solid var(--bd);font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;opacity:.85}
+@media (max-height:520px){#qd .b{width:36px;height:36px}}
+</style>
+<script id="ergo-pack-js">
+(()=>{
+const $=id=>document.getElementById(id),st=$('stage');if(!st)return;
+const clk=sel=>{const b=typeof sel==='string'?document.querySelector(sel):sel;if(b&&!b.disabled)b.click()};
+const toast=m=>{const t=$('ts');if(!t)return;t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1100)};
+const key=k=>document.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true}));
+// панель быстрых действий в зоне большого пальца
+const d=document.createElement('div');d.id='qd';
+d.innerHTML='<span id="qh" title="Перетащи (двойной тап — на место)">⠿</span><button class="b q2" id="qsm" aria-label="Кисть меньше">−</button><button class="b q2" id="qsp" aria-label="Кисть больше">+</button><i></i><button class="b" id="qpe" aria-label="Кисть или ластик">✎</button><i></i><button class="b q2" id="qx" aria-label="Скрыть панель">✕</button><i></i><button class="b" id="qun" aria-label="Отменить">↶</button><button class="b" id="qrd" aria-label="Повторить">↷</button>';
+st.appendChild(d);
+const n=document.createElement('div');
+const on=(id,f)=>$(id).addEventListener('click',f);
+const hold=(id,f)=>{const b=$(id);let t,iv;const stop=()=>{clearTimeout(t);clearInterval(iv)};b.addEventListener('pointerdown',e=>{e.preventDefault();f();stop();t=setTimeout(()=>{iv=setInterval(f,90)},380)});['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,stop))};
+hold('qsm',()=>key('['));hold('qsp',()=>key(']'));hold('qun',()=>clk('#un'));hold('qrd',()=>clk('#rd'));
+on('qpe',()=>{const cur=document.querySelector('#tb [data-t].on');clk(cur&&cur.dataset.t==='pen'?'[data-t=erase]':'[data-t=pen]')});
+// состояние: имя инструмента, значок, доступность undo/redo
+const sync=()=>{const c=document.querySelector('#tb [data-t].on');n.textContent=c?(c.getAttribute('aria-label')||c.title||'').replace(/\s*\(.\)$/,''):'';
+$('qpe').textContent=c&&c.dataset.t==='erase'?'⌫':'✎';
+$('qun').disabled=!!($('un')&&$('un').disabled);$('qrd').disabled=!!($('rd')&&$('rd').disabled)};
+const mo=new MutationObserver(sync);
+['tb','un','rd'].forEach(i=>{const e=$(i);if(e)mo.observe(e,{attributes:true,subtree:true,attributeFilter:['class','disabled']})});sync();
+// жесты: тап двумя пальцами — отменить, тремя — повторить
+let g=null;
+st.addEventListener('touchstart',e=>{const t=e.touches;if(t.length===1)g={n:1,t:Date.now(),x:t[0].clientX,y:t[0].clientY,m:0};
+if(g&&t.length>g.n)g.n=t.length;if(g&&t.length>=2)g.m=Math.max(g.m,0)},{passive:true,capture:true});
+st.addEventListener('touchmove',e=>{if(g&&Math.hypot(e.touches[0].clientX-g.x,e.touches[0].clientY-g.y)>14)g=null},{passive:true,capture:true});
+st.addEventListener('touchend',e=>{if(!g||e.touches.length)return;const ok=Date.now()-g.t<260,k=g.n;g=null;if(!ok)return;
+if(k===2){clk('#un');toast('↶ Отменено')}else if(k===3){clk('#rd');toast('↷ Повторено')}},{passive:true,capture:true});
+// горячие клавиши
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName||''))return;
+const m={b:'[data-t=pen]',e:'[data-t=erase]',g:'[data-t=fill]',i:'[data-t=pick]',m:'#mr',z:'#un',y:'#rd'}[e.key.toLowerCase()];
+if(m){clk(m);e.preventDefault()}});
+})();
+</script>
+<style id="ergo-pack2">
+#tb .b{width:40px;height:40px;font-size:18px}#tb .hd{width:40px}
+#tb .b,#vr .b,#qd .b,#sb .b{position:relative}
+#tb .b::after,#vr .b::after,#qd .b::after,#sb .b::after{content:"";position:absolute;inset:-3px}
+input[type=range]{min-height:28px}
+#qh{width:16px;text-align:center;opacity:.5;font-size:15px;line-height:1;cursor:grab;touch-action:none;padding:8px 0}
+#qd,#qn{transition:opacity .15s}
+#stage.drw #qd,#stage.drw #qn{opacity:.22;pointer-events:none}
+#ol>b,.mp-head{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+</style>
+<script id="ergo-pack2-js">
+(()=>{
+const $=id=>document.getElementById(id),st=$('stage'),qd=$('qd');if(!st||!qd)return;
+const K=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},W=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+// не мешать панели быстрых действий во время рисования
+const dr=e=>{if(e.target.closest&&e.target.closest('canvas'))st.classList.add('drw')},un=()=>st.classList.remove('drw');
+st.addEventListener('pointerdown',dr,{passive:true,capture:true});['pointerup','pointercancel'].forEach(n=>addEventListener(n,un,{passive:true}));
+// перетаскиваемая панель быстрых действий с прилипанием к краю
+const place=(fx,fy)=>{const r=st.getBoundingClientRect(),w=qd.offsetWidth,h=qd.offsetHeight;qd.style.right='auto';qd.style.bottom='auto';
+qd.style.left=cl(fx*r.width,6,r.width-w-6)+'px';qd.style.top=cl(fy*r.height,6,r.height-h-6)+'px'};
+const rst=()=>{qd.style.left=qd.style.top='';qd.style.right=qd.style.bottom='';W('qdpos',null)};
+let p=K('qdpos');if(p)place(p.x,p.y);
+const h=$('qh');let d=null;
+h.addEventListener('pointerdown',e=>{e.preventDefault();h.setPointerCapture(e.pointerId);const r=qd.getBoundingClientRect();d={dx:e.clientX-r.left,dy:e.clientY-r.top}});
+h.addEventListener('pointermove',e=>{if(!d)return;const r=st.getBoundingClientRect();place((e.clientX-d.dx-r.left)/r.width,(e.clientY-d.dy-r.top)/r.height)});
+h.addEventListener('pointerup',()=>{if(!d)return;d=null;const r=st.getBoundingClientRect(),q=qd.getBoundingClientRect(),w=r.width;
+const left=(q.left-r.left)+q.width/2<w/2;const fx=(left?6:w-q.width-6)/w;place(fx,(q.top-r.top)/r.height);W('qdpos',{x:fx,y:(q.top-r.top)/r.height})});
+h.addEventListener('dblclick',rst);
+addEventListener('resize',()=>{const p=K('qdpos');if(p)place(p.x,p.y)});
+// двигаемые панели (кроме верхней строки и цветов): за заголовок
+const mv=(id,hs,key)=>{const el=$(id);if(!el)return;const hd=el.querySelector(hs);if(!hd)return;let o=K(key)||{x:0,y:0},s=null;
+const ap=()=>{el.style.translate=o.x+'px '+o.y+'px'};ap();
+hd.addEventListener('pointerdown',e=>{if(e.target.closest('button,input'))return;hd.setPointerCapture(e.pointerId);s={x:e.clientX-o.x,y:e.clientY-o.y}});
+hd.addEventListener('pointermove',e=>{if(!s)return;o={x:e.clientX-s.x,y:e.clientY-s.y};ap();const r=el.getBoundingClientRect();
+o.x+=r.left<0?-r.left:Math.min(0,innerWidth-r.right);o.y+=r.top<0?-r.top:Math.min(0,innerHeight-r.bottom);ap()});
+hd.addEventListener('pointerup',()=>{if(s){s=null;W(key,o)}});hd.addEventListener('dblclick',()=>{o={x:0,y:0};ap();W(key,null)})};
+mv('ol','b','mv_ol');mv('movePartsPanel','.mp-head','mv_mp');
+})();
+</script>
+<style id="saved-drawer">
+#skd{position:fixed;top:0;right:0;bottom:0;width:min(380px,92vw);z-index:4;display:flex;flex-direction:column;background:var(--card);border-left:1px solid var(--bd);box-shadow:-8px 0 30px rgba(0,0,0,.35);padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));transform:translateX(105%);transition:transform .22s ease;visibility:hidden}
+#skd.on{transform:none;visibility:visible}
+#skd .sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:600}
+#skd #ms{flex:1;overflow:auto;align-content:start;min-height:0}
+#skdb{position:fixed;inset:0;z-index:3;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s}
+#skdb.on{opacity:1;pointer-events:auto}
+</style>
+<script id="saved-drawer-js">
+(()=>{
+const mn=document.getElementById('mn'),ms=document.getElementById('ms');if(!mn||!ms)return;
+const btn=document.createElement('button');btn.className='b';btn.id='svb';btn.textContent='Сохранённые скины';
+ms.replaceWith(btn);
+const bd=document.createElement('div');bd.id='skdb';
+const sd=document.createElement('div');sd.id='skd';
+sd.innerHTML='<div class="sh"><span>Сохранённые скины</span><button class="b" id="skdx" aria-label="Закрыть">✕</button></div>';
+sd.appendChild(ms);mn.appendChild(bd);mn.appendChild(sd);
+const set=on=>{sd.classList.toggle('on',on);bd.classList.toggle('on',on)};
+btn.addEventListener('click',()=>set(true));bd.addEventListener('click',()=>set(false));
+document.getElementById('skdx').addEventListener('click',()=>set(false));
+const cnt=()=>{const n=ms.querySelectorAll('.it').length;btn.textContent='Сохранённые скины'+(n?' · '+n:'')};
+new MutationObserver(cnt).observe(ms,{childList:true});cnt();
+const mb=document.getElementById('mnb');if(mb)mb.addEventListener('click',()=>set(false));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&sd.classList.contains('on')){set(false);e.stopImmediatePropagation()}},true);
+})();
+</script>
+<style id="tidy-pack">
+#tp{max-width:min(220px,calc(100% - 130px))}
+#tp label span{min-width:30px}
+#tp .r .b{flex:1 1 auto}
+#stage:has(#tp[style*="flex"]) #ib{display:none}
+#ib{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;padding:5px 9px;box-sizing:border-box}
+#qn{display:none}
+#qd{display:none}#stage.qon #qd{display:flex}
+#qt{position:absolute;right:8px;bottom:8px;z-index:4;width:34px;height:34px;padding:0;border-radius:12px;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;opacity:.55;background:var(--card)}
+#stage.qon #qt{display:none}
+</style>
+<script id="tidy-pack-js">
+(()=>{
+const st=document.getElementById('stage'),qd=document.getElementById('qd');if(!st||!qd)return;
+const t=document.createElement('button');t.className='b';t.id='qt';t.textContent='⚡';t.setAttribute('aria-label','Показать панель быстрых действий');st.appendChild(t);
+const get=()=>{try{return localStorage.getItem('qdon')==='1'}catch(e){return false}};
+const set=on=>{st.classList.toggle('qon',on);try{localStorage.setItem('qdon',on?'1':'0')}catch(e){}if(on)requestAnimationFrame(()=>dispatchEvent(new Event('resize')))};
+set(get());
+t.addEventListener('click',()=>set(true));
+document.getElementById('qx').addEventListener('click',()=>set(false));
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName||''))return;if(e.key.toLowerCase()==='q'){set(!st.classList.contains('qon'))}});
+})();
+</script>
+<script id="ib-fit-js">
+(()=>{
+const st=document.getElementById('stage'),ib=document.getElementById('ib');if(!st||!ib)return;
+const vis=e=>e&&e.offsetParent!==null||e&&getComputedStyle(e).position==='fixed';
+// ставим плашку в свободный промежуток между левой и правой панелью
+const fit=()=>{const R=st.getBoundingClientRect(),y0=ib.offsetTop,y1=y0+ib.offsetHeight;let lb=6,rb=R.width-6;
+['tb','vr','tp','ol'].forEach(id=>{const e=document.getElementById(id);if(!e||getComputedStyle(e).display==='none')return;const r=e.getBoundingClientRect();
+if(r.bottom-R.top<y0||r.top-R.top>y1)return;const l=r.left-R.left,rt=r.right-R.left;
+if(l+rt<R.width)lb=Math.max(lb,rt+6);else rb=Math.min(rb,l-6)});
+const w=Math.max(60,rb-lb);ib.style.transform='none';ib.style.left=lb+'px';ib.style.maxWidth=w+'px'};
+const run=()=>requestAnimationFrame(fit);
+addEventListener('resize',run);new ResizeObserver(run).observe(st);
+const mo=new MutationObserver(run);['tb','vr','tp','ol'].forEach(id=>{const e=document.getElementById(id);if(e)mo.observe(e,{attributes:true,attributeFilter:['style','class']})});
+mo.observe(ib,{childList:true,characterData:true,subtree:true});
+setInterval(fit,500);run();
+})();
+</script>
+<style id="swap-pack">
+#vsw{font-size:15px}
+#pmir{display:none;flex-direction:column;gap:4px;overflow-y:auto;overflow-x:hidden;padding:3px 2px;min-height:0;align-items:center}
+#pmir .sw,#pmir .sw.rc{flex:none;width:calc(32px*var(--u));height:calc(22px*var(--u));margin:0;border:0;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.28)}
+#bsh{display:none;gap:6px;align-items:center;flex:none}
+#bsh i{display:block;flex:none;width:calc(24px*var(--u));height:calc(24px*var(--u));border-radius:50%;box-shadow:inset 0 0 0 1px rgba(128,128,128,.3)}
+#bsh i.on{box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--ac)}
+body.vsw #vs{display:none}body.vsw #pmir{display:flex}
+body.vsw #cols>.sw{display:none}body.vsw #bsh{display:flex}
+#vr.hz #pmir{max-height:none;flex-direction:row;overflow-x:auto;overflow-y:hidden}
+</style>
+<script id="swap-pack-js">
+(()=>{
+const $=id=>document.getElementById(id),vr=$('vr'),vs=$('vs'),cols=$('cols'),vq=$('vq');if(!vr||!vs||!cols||!vq)return;
+const btn=document.createElement('button');btn.className='b';btn.id='vsw';btn.textContent='⇅';
+btn.title='Поменять местами палитру и оттенки';btn.setAttribute('aria-label','Поменять местами палитру и оттенки');vq.after(btn);
+const pm=document.createElement('div');pm.id='pmir';vs.after(pm);
+const bs=document.createElement('div');bs.id='bsh';cols.appendChild(bs);
+let raf=0;
+const sync=()=>{raf=0;
+const sw=[...cols.children].filter(n=>n.classList.contains('sw')),sh=[...vs.children];
+pm.textContent='';sw.forEach((o,k)=>{const e=document.createElement('div');e.className=o.className+' mir';e.style.cssText=o.style.cssText;e.textContent=o.textContent;
+e.addEventListener('click',()=>{const l=[...cols.children].filter(n=>n.classList.contains('sw'));if(l[k])l[k].click()});pm.appendChild(e)});
+bs.textContent='';sh.forEach((o,k)=>{const e=document.createElement('i');e.className=o.className;e.style.cssText=o.style.cssText;
+e.addEventListener('click',()=>{if(vs.children[k])vs.children[k].click()});bs.appendChild(e)})};
+const q=()=>{if(!raf)raf=requestAnimationFrame(sync)};
+new MutationObserver(m=>{if(m.some(x=>!(x.target.closest&&x.target.closest('#bsh'))))q()}).observe(cols,{childList:true,attributes:true,subtree:true,attributeFilter:['class','style']});
+new MutationObserver(q).observe(vs,{childList:true,attributes:true,subtree:true,attributeFilter:['class','style']});
+const set=on=>{document.body.classList.toggle('vsw',on);try{localStorage.setItem('vswap',on?'1':'0')}catch(e){}};
+btn.addEventListener('click',()=>set(!document.body.classList.contains('vsw')));
+let v=null;try{v=localStorage.getItem('vswap')}catch(e){}set(v==='1');sync();
+})();
+</script>
+<style id="bolt-pack">
+#qt{display:none!important}
+</style>
+<script id="bolt-pack-js">
+(()=>{
+const $=id=>document.getElementById(id),st=$('stage'),qt=$('qt'),qx=$('qx'),ly=$('ly'),un=$('un');if(!st||!qt||!qx||!(ly||un))return;
+const b=document.createElement('button');b.className='b ic';b.id='qbt';b.title='Быстрые действия';b.setAttribute('aria-label','Быстрые действия');
+b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2z"/></svg>';
+($('st')?$('st').before(b):(ly||un.previousElementSibling).after(b));
+const sync=()=>b.classList.toggle('on',st.classList.contains('qon'));
+b.addEventListener('click',()=>{st.classList.contains('qon')?qx.click():qt.click()});
+new MutationObserver(sync).observe(st,{attributes:true,attributeFilter:['class']});sync();
+})();
+</script>
+<style id="mn-redesign">
+#mn{padding:max(14px,env(safe-area-inset-top)) 14px max(22px,env(safe-area-inset-bottom))}
+#mn::before,#mn::after{opacity:.14}
+#mn>.hero,#mn>.cols,#mn>#gsec{max-width:680px;margin-left:auto;margin-right:auto}
+/* шапка: компактная и спокойная */
+#mn .hero{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center;padding:4px 2px 0;margin-bottom:14px}
+#mn .hero .cw{width:68px;height:68px}
+#mn .hero h1{font-size:24px;letter-spacing:-.02em}
+#mn .hero p{font-size:12px;margin-top:3px}
+#mn .hero>.r{grid-column:1/-1;display:flex;flex-direction:row;align-items:stretch;flex-wrap:wrap;gap:8px;margin-top:14px}
+#mn .hero>.r .b[data-a=close]{order:-1;flex:1 1 100%;min-height:48px;font-size:15px}
+#mn .hero>.r .b:not([data-a=close]){flex:1 1 0;min-height:36px;font-size:12px;font-weight:500;color:var(--mu)}
+/* кнопки и поля: плоские, одна главная на раздел */
+#mn .b{min-height:42px;padding:9px 14px;border-radius:12px;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;text-align:center}
+#mn .b:not(.on){background:transparent}
+#mn .b.on{box-shadow:none}
+#mn .fi{height:42px;border-radius:12px;background:transparent}
+/* карточки */
+#mn .cols{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:10px}
+@media(min-width:700px){#mn .cols{grid-template-columns:1fr 1fr}}
+#mn section{gap:10px;padding:14px;border-radius:20px;background:var(--card);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+#mn h4{display:flex;align-items:center;justify-content:space-between;margin:0;font-size:11px;letter-spacing:.09em;color:var(--mu)}
+#mn #ml{gap:6px}
+#mn #ml .it{min-height:48px;padding:6px 10px}
+#mn #gsec{margin-top:0!important}
+/* кнопки из одних кнопок — одним рядом; вторичные тише */
+#mn section>.r:not(:has(input))>.b{flex:1 1 0;min-height:38px;font-size:13px;font-weight:500;color:var(--mu)}
+/* «Сохранённые скины» */
+#mn #svb{justify-content:space-between;min-height:46px;font-size:14px}
+#mn #svb::after{content:"›";font-size:20px;line-height:1;color:var(--mu)}
+/* генератор градиентов спрятан, пока не нужен */
+#mn #gsec h4{cursor:pointer;-webkit-user-select:none;user-select:none}
+#mn #gsec h4::after{content:"⌄";font-size:16px;line-height:1;transition:transform .2s}
+#mn #gsec.open h4::after{transform:rotate(180deg)}
+#mn #gsec:not(.open)>:not(h4){display:none}
+#mn #gsec:not(.open){padding-top:12px;padding-bottom:12px}
+#mn #gp{height:40px;border-radius:12px}
+#mn #gsec input[type=color]{width:40px;height:40px}
+/* окно со скинами справа */
+#skd{border-radius:22px 0 0 22px;width:min(400px,94vw)}
+#skd .sh{font-size:15px}
+#skd #ms{gap:8px}
+</style>
+<script id="mn-redesign-js">
+(()=>{const nk=document.getElementById('nkn'),row=nk&&nk.closest('.r'),sec=row&&row.closest('section');
+if(sec){const n=document.createElement('section'),t=document.createElement('h4');t.textContent='Найти скин';n.appendChild(t);n.appendChild(row);sec.before(n)}
+const g=document.getElementById('gsec');if(!g)return;const h=g.querySelector('h4');if(!h)return;
+h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded','false');
+const t=()=>{g.classList.toggle('open');h.setAttribute('aria-expanded',g.classList.contains('open'))};
+h.addEventListener('click',t);h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}})})();
+</script>
+
 </body></html>
