@@ -1,4 +1,4 @@
-const V = 'sp-v38';
+const V = 'sp-v39';
 const PRE = [
   './',
   'index.html',
@@ -61,7 +61,7 @@ async function page(e) {
   const key = keyOf(e.request);
   const old = await c.match(key);
 
-  const net = fetch(e.request.url, { cache: 'no-store' }).then(r => {
+  const net = fetch(e.request.url, { cache: 'no-cache' }).then(r => {
     if (!r || !r.ok) throw 0;
     return r;
   });
