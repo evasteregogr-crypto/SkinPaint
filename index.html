@@ -1573,7 +1573,7 @@ function close(){if(tg){const h=hex(...hsv2rgb(H,S,V));RC=[h].concat(RC.filter(x
 document.addEventListener('click',e=>{if(ov&&ov.style.display==='flex')return;
  const el=document.elementFromPoint(e.clientX,e.clientY);if(!el)return;
  for(const t of document.querySelectorAll('input[type=color]')){if(!t.getClientRects().length)continue;const r=t.getBoundingClientRect();
-  if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom&&t.parentElement&&t.parentElement.contains(el)){e.preventDefault();e.stopPropagation();open(t);return}}},true);
+  if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom&&t.parentElement&&t.parentElement.contains(el)){e.preventDefault();e.stopPropagation();if(window.__cpOpen)window.__cpOpen(t);else open(t);return}}},true);
 })();
 </script>
 <style>#fxp{display:none;position:fixed;right:8px;top:calc(52px + env(safe-area-inset-top,0px));z-index:6;flex-direction:column;gap:6px;max-width:240px;padding:8px;background:var(--card);border:1px solid var(--bd);border-radius:12px}#fxp .b{text-align:left}</style>
@@ -1694,7 +1694,7 @@ const v=$('vr'),c=$('c');if(v&&c){c.style.display='none';
  l2r=(h,s,l)=>{const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))))};return[f(0),f(8),f(4)]},
  hex=a=>'#'+a.map(x=>x.toString(16).padStart(2,'0')).join(''),rgb=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]},
  SW=['#000000','#1d1d21','#474f52','#9d9d97','#f9fffe','#b02e26','#f9801d','#fed83d','#80c71f','#5e7c16','#3ab3da','#169c9c','#3c44aa','#8932b8','#c74ebd','#f38baa','#835432','#a1887f','#e0ac82','#f5cba7','#8d5a3b','#4a2f1b','#2b1b0e','#ffd7b5','#7fb238','#ffeb3b','#ff5722','#9c27b0','#2196f3','#00bcd4','#4caf50','#795548'];
- let H=0,S=1,V=1,md=0;try{md=+localStorage.getItem('sp_cpm')||0}catch(e){}
+ let H=0,S=1,V=1,md=0,T=null;try{md=+localStorage.getItem('sp_cpm')||0}catch(e){}
  const sl=(id,l,mx,bg)=>`<div style="font-size:11px;opacity:.7">${l}</div><input class="cps" id="${id}" type="range" min="0" max="${mx}" value="0" style="background:${bg}">`;
  const P=document.createElement('div');P.id='cph';P.style.cssText='display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(58px*var(--u,1) + env(safe-area-inset-bottom,0px));width:min(calc(100% - 16px),340px);max-height:72vh;overflow-y:auto;box-sizing:border-box;z-index:30;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:10px;box-shadow:0 4px 20px rgba(0,0,0,.25)';
  const GR='linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)',BK='linear-gradient(90deg,#000,#fff)';
@@ -1704,7 +1704,7 @@ const v=$('vr'),c=$('c');if(v&&c){c.style.display='none';
 <div data-v="2">${sl('cr','R',255,'linear-gradient(90deg,#000,#f00)')}${sl('cg','G',255,'linear-gradient(90deg,#000,#0f0)')}${sl('cb','B',255,'linear-gradient(90deg,#000,#00f)')}</div>
 <div data-v="3">${sl('ch','H',360,GR)}${sl('cs','S',100,BK)}${sl('cl','L',100,BK)}</div>
 <div data-v="4" class="sg">${SW.map(h=>`<i data-h="${h}" style="background:${h}"></i>`).join('')}</div>
-<div style="display:flex;gap:8px;align-items:center;margin-top:10px"><i id="cpv" style="flex:none;width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(128,128,128,.4)"></i><input id="cpx" class="b" style="flex:1;min-width:0;text-align:center;font-family:monospace" maxlength="7"><button class="b on" id="cpo">Готово</button></div>`;
+<div style="display:flex;gap:8px;align-items:center;margin-top:10px"><i id="cpv" style="flex:none;width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(128,128,128,.4)"></i><input id="cpx" class="b" style="flex:1;min-width:0;text-align:center;font-family:monospace" maxlength="7"><button class="b" id="cpc" title="Скопировать код цвета" aria-label="Скопировать код цвета" style="flex:none;padding:8px 10px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button><button class="b on" id="cpo">Готово</button></div>`;
  const q=i=>P.querySelector('#'+i),w=q('cw'),gw=w.getContext('2d'),sq=q('cq'),gq=sq.getContext('2d'),hx=q('cpx'),pv=q('cpv');
  const K=Math.min(3,Math.max(2,Math.ceil(window.devicePixelRatio||2)));w.width=w.height=200*K;sq.width=200*K;sq.height=120*K;let ring=null;
  const mkRing=()=>{const n=200*K,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),im=g.createImageData(n,n),d=im.data,ro=100*K,ri=76*K,m=n/2;
@@ -1722,7 +1722,7 @@ const v=$('vr'),c=$('c');if(v&&c){c.style.display='none';
  vw=(id,x)=>{q(id).value=Math.round(x)},
  show=()=>{P.querySelectorAll('[data-v]').forEach(e=>e.style.display=+e.dataset.v===md?(md===4?'grid':'block'):'none');P.querySelectorAll('[data-m]').forEach(e=>e.classList.toggle('on',+e.dataset.m===md));
   if(md===0)dw();if(md===1){vw('cqh',H);dq()}if(md===2){const a=h2r(H,S,V);vw('cr',a[0]);vw('cg',a[1]);vw('cb',a[2])}if(md===3){const a=h2r(H,S,V),l=r2l(...a);vw('ch',l[0]);vw('cs',l[1]*100);vw('cl',l[2]*100)}},
- ap=()=>{const t=hex(h2r(H,S,V));hx.value=t;pv.style.background=t;setColor(t);show()},
+ ap=()=>{const t=hex(h2r(H,S,V));hx.value=t;pv.style.background=t;if(T){T.value=t;T.dispatchEvent(new Event('input',{bubbles:true}))}else setColor(t);show()},
  fr=t=>{[H,S,V]=r2h(...rgb(t))};
  P.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{md=+b.dataset.m;try{localStorage.setItem('sp_cpm',md)}catch(e){}show()});
  const drag=(el,f)=>{el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);el.dn=1;f(e)};el.onpointermove=e=>{if(el.dn)f(e)};el.onpointerup=el.onpointercancel=()=>{el.dn=0}};
@@ -1733,10 +1733,15 @@ const v=$('vr'),c=$('c');if(v&&c){c.style.display='none';
  const rg=()=>{[H,S,V]=r2h(+q('cr').value,+q('cg').value,+q('cb').value);ap()};['cr','cg','cb'].forEach(i=>q(i).oninput=rg);
  const hl=()=>{[H,S,V]=r2h(...l2r(+q('ch').value,q('cs').value/100,q('cl').value/100));ap()};['ch','cs','cl'].forEach(i=>q(i).oninput=hl);
  P.querySelectorAll('[data-h]').forEach(e=>e.onclick=()=>{fr(e.dataset.h);ap()});
- hx.oninput=()=>{let v=(hx.value||'').trim().replace(/^#/,'');if(/^[0-9a-f]{3}$/i.test(v))v=v.replace(/./g,c=>c+c);if(/^[0-9a-f]{6}$/i.test(v)){const t='#'+v.toLowerCase();fr(t);pv.style.background=t;setColor(t);show()}};
- q('cpo').onclick=()=>{P.style.display='none'};
- dot.onclick=()=>{if(P.style.display==='block'){P.style.display='none';return}fr(c.value);hx.value=c.value;pv.style.background=c.value;P.style.display='block';show();if(en)tr(P)};
- document.body.appendChild(P)}}
+ hx.oninput=()=>{let v=(hx.value||'').trim().replace(/^#/,'');if(/^[0-9a-f]{3}$/i.test(v))v=v.replace(/./g,c=>c+c);if(/^[0-9a-f]{6}$/i.test(v)){const t='#'+v.toLowerCase();fr(t);pv.style.background=t;if(T){T.value=t;T.dispatchEvent(new Event('input',{bubbles:true}))}else setColor(t);show()}};
+ q('cpo').onclick=()=>{if(T){T.dispatchEvent(new Event('change',{bubbles:true}));T=null}P.style.display='none'};
+ dot.onclick=()=>{if(P.style.display==='block'&&!T){P.style.display='none';return}if(T){T.dispatchEvent(new Event('change',{bubbles:true}));T=null}P.style.zIndex='30';fr(c.value);hx.value=c.value;pv.style.background=c.value;P.style.display='block';show();if(en)tr(P)};
+ window.__cpOpen=t=>{if(T&&T!==t)T.dispatchEvent(new Event('change',{bubbles:true}));T=t;const v=/^#[0-9a-f]{6}$/i.test(t.value)?t.value:'#000000';fr(v);hx.value=v;pv.style.background=v;P.style.zIndex='80';P.style.display='block';show();if(en)tr(P)};
+  /* кнопка «скопировать» рядом с кодом цвета */
+  q('cpc').onclick=()=>{const h=(hx.value||'').trim();if(!/^#?[0-9a-f]{6}$/i.test(h)){toast('Нет цвета для копирования');return}const t=h[0]==='#'?h:'#'+h,ok=()=>toast('Скопировано '+t),
+   fb=()=>{const x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;left:-99px;top:0;opacity:0';document.body.appendChild(x);x.select();x.setSelectionRange(0,9);let r=false;try{r=document.execCommand('copy')}catch(e){}x.remove();r?ok():toast('Не удалось скопировать')};
+   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb()};
+  document.body.appendChild(P)}}
 {const im=new Image();im.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none';document.body.appendChild(im);
  const stl=document.createElement('style');document.head.appendChild(stl);let bp='',url='';try{bp=localStorage.getItem('sp_bgp')||''}catch(e){}
  
@@ -2343,4 +2348,5 @@ const mk=(n,v)=>{const x=document.createElement('button');x.className='b'+(on===
 mk('Вкл',true);mk('Выкл',false);row.after(lab,r);
 })();
 </script>
+
 </body></html>
