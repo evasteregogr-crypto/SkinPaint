@@ -398,6 +398,102 @@ html.glass #movePartsPanel{bottom:calc(78px*var(--u));background:color-mix(in sr
 #fxdlg .fx-mode .b{flex:1;border-radius:0;box-shadow:none;font-size:13px}
 #fxdlg .fx-mode .b.on{background:var(--tint);color:var(--ac);box-shadow:none}
 </style>
+
+<style id="blockbench-menu-theme">
+/* Compact Blockbench-inspired project/menu styling */
+#mn{
+  --mn-bg:#202226;--mn-panel:#292c31;--mn-panel2:#24272c;
+  --mn-line:#3b3f46;--mn-text:#e5e7eb;--mn-muted:#a1a6af;
+  --mn-blue:#3987e8;
+  background:var(--mn-bg)!important;color:var(--mn-text)!important;
+  padding:max(12px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom))!important;
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+#mn::before,#mn::after{display:none!important}
+#mn>.hero,#mn>.cols,#mn>#gsec{max-width:980px;margin-left:auto;margin-right:auto}
+#mn .hero{
+  display:flex!important;align-items:center!important;gap:14px!important;
+  padding:10px 12px!important;margin:0 auto 12px!important;
+  background:var(--mn-panel)!important;border:1px solid var(--mn-line)!important;
+  border-radius:8px!important;animation:none!important;
+}
+#mn .hero .cw{width:48px!important;height:48px!important;animation:none!important}
+#mn .cube{width:34px!important;height:34px!important;animation:none!important;transform:rotateX(-18deg) rotateY(-28deg)!important}
+#mn .cube .f1{transform:translateZ(17px)!important}
+#mn .cube .f2{transform:rotateY(180deg) translateZ(17px)!important}
+#mn .cube .f3{transform:rotateY(90deg) translateZ(17px)!important}
+#mn .cube .f4{transform:rotateY(-90deg) translateZ(17px)!important}
+#mn .cube .f5{transform:rotateX(90deg) translateZ(17px)!important}
+#mn .cube .f6{transform:rotateX(-90deg) translateZ(17px)!important}
+#mn .hero h1{font-size:19px!important;font-weight:650!important;letter-spacing:0!important;color:var(--mn-text)!important}
+#mn .hero h1 span{background:none!important;color:#69aaff!important}
+#mn .hero p{color:var(--mn-muted)!important;font-size:11px!important}
+#mn .hero>.r{margin-left:auto!important;display:flex!important;flex-direction:row!important;gap:7px!important;align-items:center!important}
+#mn .hero>.r .b[data-a=close]{order:0!important;flex:0 0 auto!important;min-height:36px!important;padding:0 16px!important;background:var(--mn-blue)!important;color:#fff!important}
+#mn .hero>.r .b:not([data-a=close]){min-height:36px!important;color:var(--mn-muted)!important}
+#mn .cols{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin-bottom:10px!important}
+#mn section{
+  background:var(--mn-panel)!important;border:1px solid var(--mn-line)!important;
+  border-radius:8px!important;padding:12px!important;gap:9px!important;
+  box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  animation:none!important;overflow:hidden;
+}
+#mn h4{
+  color:#c5cad2!important;font-size:11px!important;font-weight:700!important;
+  letter-spacing:.08em!important;text-transform:uppercase!important;
+  padding-bottom:7px!important;border-bottom:1px solid var(--mn-line)!important;
+}
+#mn .b{
+  min-height:34px!important;height:auto!important;padding:7px 11px!important;
+  border:1px solid var(--mn-line)!important;border-radius:6px!important;
+  background:#32363d!important;color:var(--mn-text)!important;
+  box-shadow:none!important;font-size:12px!important;font-weight:550!important;
+  transition:background .12s,border-color .12s!important;
+}
+#mn .b:hover{background:#3a4049!important;border-color:#59616d!important}
+#mn .b.on,#mn .hero>.r .b[data-a=close]{
+  background:#245d9f!important;border-color:#3987e8!important;color:#fff!important;
+  box-shadow:inset 0 0 0 1px rgba(120,180,255,.12)!important;
+}
+#mn .fi{
+  min-height:36px!important;height:36px!important;padding:0 10px!important;
+  background:#202328!important;border:1px solid var(--mn-line)!important;
+  border-radius:6px!important;color:var(--mn-text)!important;font-size:12px!important;
+}
+#mn .fi::placeholder{color:#858c97!important}
+#mn #ml{gap:5px!important}
+#mn #ml .it{
+  min-height:40px!important;padding:5px 8px!important;border-radius:6px!important;
+  background:#24272c!important;border:1px solid var(--mn-line)!important;
+  box-shadow:none!important;transform:none!important;
+}
+#mn #ml .it.on{border-color:var(--mn-blue)!important;background:#26384d!important}
+#mn #ms{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+#mn #ms .it{
+  min-height:88px!important;padding:7px 4px!important;border-radius:6px!important;
+  background:#24272c!important;border:1px solid var(--mn-line)!important;
+  box-shadow:none!important;transform:none!important;font-size:11px!important;
+}
+#mn #ms .it canvas.pv,#mn #ms .it>img{width:42px!important;height:54px!important}
+#mn #ms .it.on{border-color:var(--mn-blue)!important;background:#26384d!important}
+#mn #gsec{margin-top:0!important}
+#mn #gsec h4{cursor:pointer!important}
+#mn #gp{height:30px!important;border-radius:6px!important;box-shadow:inset 0 0 0 1px var(--mn-line)!important}
+#mn input[type=color]{width:32px!important;height:32px!important}
+#mn label{color:var(--mn-muted)!important;font-size:12px!important}
+#mn input[type=range]{accent-color:var(--mn-blue)!important}
+#mn::-webkit-scrollbar{width:8px}
+#mn::-webkit-scrollbar-thumb{background:#4a4f58;border-radius:4px}
+@media(max-width:620px){
+  #mn .hero{flex-wrap:wrap!important}
+  #mn .hero>.r{width:100%!important;margin:4px 0 0!important}
+  #mn .hero>.r .b[data-a=close]{flex:1!important}
+  #mn .cols{grid-template-columns:1fr!important}
+  #mn #ms{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(prefers-reduced-motion:reduce){#mn *{transition:none!important}}
+</style>
+
 </head><body>
 <div id="splashScreen"><div class="g"><i></i><i></i><i></i><i></i></div><div>SkinPaint <span>3D</span></div></div><script>setTimeout(function(){var e=document.getElementById("splashScreen");if(e){e.style.opacity=0;setTimeout(function(){e.remove()},500)}},8000)</script>
 
@@ -908,7 +1004,7 @@ function syncGrid(){if(tex.image!==S){tex.image=S;tex.needsUpdate=true}
  const all=base.concat(over);
  if(!cfg.g3){all.forEach(m=>{if(m.userData.gm)m.userData.gm.visible=false});return}
  const u=gMat.uniforms;u.uPR.value=Math.max(1,Math.round(R.getPixelRatio()*.75));u.uS.value.set(TW,TH);u.uStep.value=cfg.gs;u.uA.value=cfg.ga/100;u.tMap.value=tex;
- all.forEach(m=>{let o=m.userData.gm;if(!o){o=new THREE.Mesh(m.geometry,gMat);o.renderOrder=3;m.add(o);m.userData.gm=o}o.visible=over.includes(m)?layer===1:true})}
+ all.forEach(m=>{let o=m.userData.gm;if(!o){o=new THREE.Mesh(m.geometry,gMat);o.renderOrder=3;m.add(o);m.userData.gm=o}o.visible=over.includes(m)?layer===1:layer===0})}
 function drawUV(){const g=$('uvm').getContext('2d'),kx=128/TW,ky=128/TH;g.imageSmoothingEnabled=false;g.clearRect(0,0,128,128);g.drawImage(S,0,0,128,128);g.strokeStyle='rgba(47,124,246,.85)';g.lineWidth=1;rects.forEach(r=>g.strokeRect(r[0]*kx+.5,r[1]*ky+.5,(r[2]-r[0])*kx-1,(r[3]-r[1])*ky-1));if(hl){g.fillStyle='rgba(255,200,0,.35)';g.fillRect(hl[0]*kx,hl[1]*ky,(hl[2]-hl[0])*kx,(hl[3]-hl[1])*ky)}}
 
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('skinpaint',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -1128,7 +1224,7 @@ renderCols();
  const r1=v=>Math.round(v*10)/10;
  const syncInputs=()=>{const o=cur();if(o)AX.forEach((k,i)=>inputs[i].value=String(r1(o.position[k])))};
  const clearHelper=()=>{if(helper){scene.remove(helper);helper.geometry.dispose();helper.material.dispose();helper=null}};
- const updateHelper=()=>{const o=cur();if(!o){clearHelper();return}if(!helper){helper=new THREE.BoxHelper(o,accent());scene.add(helper)}else{helper.setFromObject(o);helper.material.color.set(accent())}helper.update()};
+ const updateHelper=()=>{const o=cur();if(!o){clearHelper();return}if(!helper){helper=new THREE.BoxHelper(o,accent());helper.material.depthTest=true;helper.material.depthWrite=false;helper.material.transparent=true;helper.material.opacity=.72;scene.add(helper)}else{helper.setFromObject(o);helper.material.color.set(accent())}helper.update()};
  // Панель встаёт по центру снизу и сама поднимается над панелью инструментов/видов, если те пристыкованы вниз
  const place=()=>{if(panel.style.display==='none')return;panel.style.bottom='';if(panel._x||panel._y)return;
   for(let n=0;n<4;n++){const r=panel.getBoundingClientRect();let need=0;
@@ -1640,7 +1736,7 @@ cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p||p3||P.si
  const dx=e.clientX-p.x,dy=e.clientY-p.y,n=Math.min(24,Math.floor(Math.hypot(dx,dy)/2));for(let i=1;i<n;i++)hit({clientX:p.x+dx*i/n,clientY:p.y+dy*i/n},false)},true);
 
 // 7. 3D: контур пикселя (или кисти) под курсором, как в Blockbench
-T(()=>{OL=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xffffff,depthTest:false,transparent:true}));OL.renderOrder=999;OL.frustumCulled=false;OL.visible=false;scene.add(OL);OF=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.3,depthTest:false,side:THREE.DoubleSide}));OF.renderOrder=998;OF.frustumCulled=false;OF.visible=false;scene.add(OF)});
+T(()=>{OL=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xffffff,depthTest:true,transparent:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));OL.renderOrder=999;OL.frustumCulled=false;OL.visible=false;scene.add(OL);OF=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.3,depthTest:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));OF.renderOrder=998;OF.frustumCulled=false;OF.visible=false;scene.add(OF)});
 function hideOL(){okey='';if(OL&&OL.visible){OL.visible=false;if(OF)OF.visible=false;req()}}
 function updOL(){raf=0;const e=lastE;if(!OL||!e||view!=='3d'||!(INK.has(tool)||ONE.has(tool))||P.size>1||window.__rec)return hideOL();
  try{const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);cam.position.copy(cp);cam.updateMatrixWorld();scene.updateMatrixWorld(true);rc.setFromCamera(ndc,cam);
