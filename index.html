@@ -629,7 +629,7 @@ function initSkin(){X.clearRect(0,0,TW,TH);
  X.fillStyle='#fff';X.fillRect(10,13,2,1);X.fillRect(12,13,0,0);X.fillRect(12+4,13,2,1);
  X.fillStyle='#3b3b8c';X.fillRect(11,13,1,1);X.fillRect(17,13,1,1)}
 initSkin();
-const DEFSKIN="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAQKADAAQAAAABAAAAQAAAAABGUUKwAAACxUlEQVR4Ae1bv0sDMRS+SkGhm4ItVERR8V/o3tHNxcXd3dk/QR10ciqC4qSTq3txroOg+AMLrbh2cFIT+SD3mrskzfV+cO9Aci8v70vyJb68eM9KYHhue28/cU06R6dx6uC6c1iJbZCxsmrTf2t9Sdus+/Qh65v1hlbfHw609XmqnMnTYLIYCxOQBet56pN3QJ5WI4uxWJ0C8PZRAyyCt48ae7U9OIo95696C1G2sv58Yz5Wf/m8H4s/t3acaZwgd0CrvqidRHf4KetXGjWt/nUwkvW11WWtfvTyLutnm5ta/Xf/UVufZiU7QRu2t5tBIH7wUBn1RSxLvwOsToGbfnhtqRzWFkviHSDWC94+au3g7aP08PZR+jx4+6ixjZ3B9P5P7/um+z21px1TPKp3xad4Jnvan9YH4P6PCBD3fduID/a0M4pH9a74FM/WXu2XfYDKBt7BLGRXZqk9cFC64sEOJcX3wavQu0Cjt4d+ZHl2fxKSqztfIXmrpkRIfxpqH2r8J5jwaHsTvgnPdNcI3QVwGiD2h/dHrA9vj9ge3h13CWpPJ2PCo+1N+CY82FNcVS69D2AC1O1QxnfeAWVcdXXOvANUNsr4zjugjKuuzllGgojgoECEBRkRIGQaYZnsYYfShId2KE34rnjA5ZIZYAaYAWaAGWAGmAFmgBlgBpgBZoAZYAbKycBYfoAvDTQ/wPX7va+96/in8jdBkR+g5giI/ALkGNgM0Nfepg+0mQoBAC9Cqc0Q8R247/d7X3uX8XsTQPMLaG4xzSWmucP0+7+rven7v4mMRH4FRH4AcgREhyK/ADkGQhb5BcgxELLIL0COgZCp/UXbzV5gTPokQsCknevsxOTTfHJHgJj8wUN6FOSSgPSmHwRMQJps2/S1e/f/Txg2bZNowzsgCRaLjME7oMirl8TYvUNhMQjf7/e+9j5E/AI6lw3EJ17uNQAAAABJRU5ErkJggg==";
+const DEFSKIN="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAQKADAAQAAAABAAAAQAAAAABGUUKwAAACqElEQVR4Ae1avUoDQRC+SEAhnYIJRERR8RXSW9rZ+Aj2Poex0MoqWIiVVj5EsL5GUPzBQCK2Kaw0u/DB3mTvdjebuHvcHMje7Ox8s/ftZm7Wm1piuB7S99+iIb3uZZE6ueud1QoHBFbWbfx3dje0w/rPn7K/3Wxp9YPRUNsfU+dSTJMJMRcmIATrMfnkHRDTaoSYi9VbANE+b4JliPZ5c68fDLuF7/nbdC3PVvZf760W6m9eTgvxV3bOg+YJcgd0muvah+iPvmT/Vquh1b8Nx7K/sb2p1Y9fP2T/cntfq/8ZPGn7/7OTg6AN20ftJBF/uKiM/jK2ld8BVm+B+0F2bamc1ZZL4h0g1gvRPm/tEO3z9Ij2efoYon3e3KbewfT8T8/7pvM9taeOKR7Vu+JTPJM99aeNATj/IwPEed8244M9dUbxqN4Vn+LZ2qt+OQaobOAezEJ2ZZbaAwetKx7s0FJ8H7waPQu00hP4ke3V40VGrh9/Z+TDhpIhTTTUPjN4Ipjw6HgTvgnPdNbInAXwNkDuj+iPXB/RHrk9ojvOEtSePowJj4434ZvwYE9xVbnyMYAJULdDFe95B1Rx1dVn5h2gslHFe94BVVx19ZllJogMDgpkWJCRAUKmGZbJHnZoTXgYh9aE74oHXG6ZAWaAGWAGmAFmgBlgBpgBZoAZYAaYAWagmgxM1Qf40kDrA1y/3/vau85/If8TFPUBao2AqC9AjYHNBH3tbXxgzEIIAHgZWm2FiO/Efb/f+9q7zN+bAFpfQGuLaS0xrR2m3/9d7U3f/01kzOUnIOoDUCMgHIr6AtQYCFnUF6DGQMiivgA1BkL2tRcYs15zIWBW5zHYMQExrELIOfAOCMl+DL55B8SwCiHnwDsgJPsx+PZOhcVD+H6/97X3IfIPyigIxGlhpKAAAAAASUVORK5CYII=";
 if(!(()=>{try{return localStorage.getItem('sp_auto')||localStorage.getItem('sp_hasauto')}catch(e){}})()){const i=new Image();i.onload=()=>{X.clearRect(0,0,TW,TH);X.drawImage(i,0,0,TW,TH);hist=[];hp=0;req()};i.src=DEFSKIN}
 // three
 const tex=new THREE.CanvasTexture(S);tex.magFilter=tex.minFilter=THREE.NearestFilter;tex.generateMipmaps=false;
@@ -968,6 +968,8 @@ function snapDock(el){const s=$('stage').getBoundingClientRect(),r=el.getBoundin
 let tree,nodes=[],selN=null,selM='c',lib=[],mods=[],fo={},curTex='';
 try{lib=JSON.parse(localStorage.getItem('sp_lib')||'[]');mods=JSON.parse(localStorage.getItem('sp_mod')||'[]')}catch(e){}
 const saveAll=()=>Promise.all([kvSet('lib',lib),kvSet('mods',mods)]).then(()=>true).catch(()=>{try{localStorage.setItem('sp_lib',JSON.stringify(lib));localStorage.setItem('sp_mod',JSON.stringify(mods));return true}catch(e){return false}});
+function ensureBuiltinSkins(){let changed=false;for(const b of BUILTIN_SKINS){if(!lib.some(x=>x.id===b.id)){lib.push(b);changed=true}}if(changed)saveAll()}
+
 const leaf=(n,ms)=>({n,ms,h:false}),fold=(n,ch)=>({n,ch,o:true});
 const setH=(n,h)=>{if(n.ms){n.h=h;n.ms.forEach(m=>m.visible=!h)}else n.ch.forEach(c=>setH(c,h))},allH=n=>n.ms?n.h:n.ch.length>0&&n.ch.every(allH);
 const rmN=(p,n)=>{const i=p.ch.indexOf(n);if(i>=0){p.ch.splice(i,1);return true}return p.ch.some(c=>c.ch&&rmN(c,n))},has=(a,b)=>a===b||(a.ch&&a.ch.some(c=>has(c,b)));
@@ -997,14 +999,14 @@ function openSaved(s){return new Promise((resolve,reject)=>{const i=new Image();
 const pv=s=>mods.some(m=>m.id===s.m)?'<img src="'+s.d+'">':'<canvas class="pv" width="96" height="128" data-id="'+s.id+'"></canvas>';
 function renderMenu(){const M=[{id:'c',n:'Создать скин'}].concat(mods);
  $('ml').innerHTML=M.map(m=>'<div class="it'+(selM===m.id?' on':'')+'" data-a="m" data-id="'+m.id+'">'+(m.x||!faceU?'':'<img src="'+faceU+'">')+'<span>'+E(m.n)+'</span>'+(m.x?'<i data-a="dm" data-id="'+m.id+'">✕</i>':'')+'</div>').join('');
- const fs=[...new Set(lib.map(s=>s.f||''))].sort(),o=[];fs.forEach(f=>{if(f)o.push('<div class="fh" data-a="tf" data-id="'+E(f)+'">'+(fo[f]?'▸ ':'▾ ')+E(f)+'</div>');if(!fo[f])lib.filter(s=>(s.f||'')===f).forEach(s=>o.push('<div class="it" data-a="o" data-id="'+s.id+'">'+pv(s)+'<span>'+E(s.n)+'</span><i data-a="mf" data-id="'+s.id+'">⤓</i><i data-a="ds" data-id="'+s.id+'">✕</i></div>'))});
+ const fs=[...new Set(lib.map(s=>s.f||''))].sort(),o=[];fs.forEach(f=>{if(f)o.push('<div class="fh" data-a="tf" data-id="'+E(f)+'">'+(fo[f]?'▸ ':'▾ ')+E(f)+'</div>');if(!fo[f])lib.filter(s=>(s.f||'')===f).forEach(s=>o.push('<div class="it" data-a="o" data-id="'+s.id+'">'+pv(s)+'<span>'+E(s.n)+'</span>'+(s.builtin?'':'<i data-a="mf" data-id="'+s.id+'">⤓</i><i data-a="ds" data-id="'+s.id+'">✕</i>')+'</div>'))});
  $('ms').innerHTML=o.join('')||'<div class="fh">Пока пусто</div>';if(!mini.on){mini.on=1;requestAnimationFrame(miniLoop)}}
 const openMenu=()=>{renderMenu();heroFaces();$('mn').style.display='block'},closeMenu=()=>{$('mn').style.display='none'};$('mnb').onclick=openMenu;
 $('mn').addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,id=t.dataset.id,s=lib.find(x=>x.id===id);
  if(a==='m')selM=id;else if(a==='dm'){askYes('Удалить модель?').then(y=>{if(y){mods=mods.filter(m=>m.id!==id);if(selM===id)selM='c';saveAll();renderMenu()}});return}
  else if(a==='json')$('jf').click();else if(a==='new'){if(mods.some(m=>m.id===selM)){useModel(selM);newSkin();closeMenu()}else openNew();return}else if(a==='close'){closeMenu();return}
  else if(a==='save'){openSave();return}
- else if(a==='o'&&s){openSaved(s);curId=s.id;closeMenu();return}else if(a==='ds'){askYes('Удалить скин?').then(y=>{if(y){lib=lib.filter(x=>x.id!==id);saveAll();renderMenu()}});return}
+ else if(a==='o'&&s){openSaved(s);curId=s.id;closeMenu();return}else if(a==='ds'){if(s&&s.builtin)return;askYes('Удалить скин?').then(y=>{if(y){lib=lib.filter(x=>x.id!==id);saveAll();renderMenu()}});return}
  else if(a==='mf'&&s){askText('Папка',s.f||'').then(f=>{if(f!==null){s.f=f.slice(0,30);saveAll();renderMenu()}});return}else if(a==='tf')fo[id]=!fo[id];else if(a==='bk'){dlf('skinpaint-backup.json',URL.createObjectURL(new Blob([JSON.stringify({lib,mods})],{type:'application/json'})));return}else if(a==='rs'){$('bf').click();return}saveAll();renderMenu()});
 $('jf').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{const tx=await f.text(),j=JSON.parse(tx),els=Array.isArray(j.elements)?j.elements:[];if(!els.some(x=>x&&Array.isArray(x.from)&&Array.isArray(x.to)))throw new Error('Файл не похож на модель Blockbench (.json/.bbmodel)');const id='j'+Date.now().toString(36);mods.push({id,n:j.name||f.name.replace(/\.\w+$/,''),j:tx,x:1});selM=id;await saveAll();renderMenu();toast('Модель импортирована')}catch(er){toast(er&&er.message&&er.message.includes('не похож')?er.message:'Не удалось импортировать модель JSON')}};
 skinTree();renderOl();openMenu();
@@ -1094,8 +1096,14 @@ var G=null;
 function grSync(){$('gr').classList.toggle('on',view==='3d'?!!cfg.g3:grid)}rows.push(grSync);
 mkCh('kg3','g3',[['Сетка выкл',false],['Сетка вкл',true]]);mkCh('kgs','gs',[['1 px',1],['2 px',2],['4 px',4],['8 px',8]]);mkSl('kga','ga','Яркость сетки',5,45,'%');
 const nw={a:'c',b:'d'};
+ const ALEX_SKIN="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAQKADAAQAAAABAAAAQAAAAABGUUKwAAACuklEQVR4Ae1avUoDQRBOJKCQTkEDEVFUfAV7SzsbH8He5zAWWlkFC7HSyocQ6zSC4g8GotimsFLn5IO9ydzuXu7ibrgJ6DozO9/OfbuZ23WnXnN8bnov37Yu3c6pzVy76h7VrR0CGxs+429vLIvdbh/eEn17qSXa++8DUR+TciamYELEogSEYD2mMXUFxDQbIWLxegsg22cFOA3ZPiv2xs6gY33PX/YWsnwT/fnmvNV+8XhoxZ9bPw66T0hWwPbSovgQt+8fiX611RTtz4Nhom+urYj24dNrop9tb4n2r/69qP9PpSZBH7b32rUa/eDDZeinsa38CvB6C1z303PL5bR1uiRdATRfyPZZc4dsn2VHts+yx5Dts2IbeQfz8z8/77vO99yfD8zxuD0Pvonl8uPjQBZzAM7/2AHivO+744M/BkHL8aBHmwffxPL1wzhmqznAZAN/g13IeRnm/sBBmxcPfmhN/KJYdX4WaPUOME7Snt2dpOTG/mdK3m0aO6RfC/dPdf4VXHi8vw3fhuV7xkidBfA2wN4f2R97fWR77O2R3XGW4P78YVx4vL8N34YFP44nyZXPAUqAtCyqpNMVUKXZlp5VV4DESpV0ugKqNNvSsyY7Qezg0AG7LMjYAULmOy2XP/zQuvDQD60NPy8WMLVVBpQBZUAZUAaUAWVAGVAGlAFlQBlQBpSB6jIwUh9QlApeH2De4RO26x7f9Dd9XX7jxj2R/wlSfYBZI0D1Bagx8AmU+/r4jNtnIgSMG0wIP7FCpGgg5v09YeW9wzf98/rmjb1wDphkfUEZ9/8uQkr5ClB9AGoEaECqL0CNAclUX4AaA5KpvgA1BiRL/qSnj+T7ZynndykElBNKGBQlIAzv8YyqKyCeuQgTia6AMLzHM6qugHjmIkwkpZwFbPf39FiuO3ybv8u3KG0/5AgF3/UrqPsAAAAASUVORK5CYII=";
+ const STEVE_SKIN="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAQKADAAQAAAABAAAAQAAAAABGUUKwAAACqElEQVR4Ae1avUoDQRC+SEAhnYIJRERR8RXSW9rZ+Aj2Poex0MoqWIiVVj5EsL5GUPzBQCK2Kaw0u/DB3mTvdjebuHvcHMje7Ox8s/ftZm7Wm1piuB7S99+iIb3uZZE6ueud1QoHBFbWbfx3dje0w/rPn7K/3Wxp9YPRUNsfU+dSTJMJMRcmIATrMfnkHRDTaoSYi9VbANE+b4JliPZ5c68fDLuF7/nbdC3PVvZf760W6m9eTgvxV3bOg+YJcgd0muvah+iPvmT/Vquh1b8Nx7K/sb2p1Y9fP2T/cntfq/8ZPGn7/7OTg6AN20ftJBF/uKiM/jK2ld8BVm+B+0F2bamc1ZZL4h0g1gvRPm/tEO3z9Ij2efoYon3e3KbewfT8T8/7pvM9taeOKR7Vu+JTPJM99aeNATj/IwPEed8244M9dUbxqN4Vn+LZ2qt+OQaobOAezEJ2ZZbaAwetKx7s0FJ8H7waPQu00hP4ke3V40VGrh9/Z+TDhpIhTTTUPjN4Ipjw6HgTvgnPdNbInAXwNkDuj+iPXB/RHrk9ojvOEtSePowJj4434ZvwYE9xVbnyMYAJULdDFe95B1Rx1dVn5h2gslHFe94BVVx19ZllJogMDgpkWJCRAUKmGZbJHnZoTXgYh9aE74oHXG6ZAWaAGWAGmAFmgBlgBpgBZoAZYAaYAWagmgxM1Qf40kDrA1y/3/vau85/If8TFPUBao2AqC9AjYHNBH3tbXxgzEIIAHgZWm2FiO/Efb/f+9q7zN+bAFpfQGuLaS0xrR2m3/9d7U3f/01kzOUnIOoDUCMgHIr6AtQYCFnUF6DGQMiivgA1BkL2tRcYs15zIWBW5zHYMQExrELIOfAOCMl+DL55B8SwCiHnwDsgJPsx+PZOhcVD+H6/97X3IfIPyigIxGlhpKAAAAAASUVORK5CYII=";
+const BUILTIN_SKINS=[
+ {id:'builtin-steve',n:'Стив',m:'c',d:STEVE_SKIN,builtin:true},
+ {id:'builtin-alex',n:'Алекс',m:'s',d:ALEX_SKIN,builtin:true}
+];
  const KOZHA='data:image/png;base64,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';let NWP=[];try{NWP=JSON.parse(localStorage.getItem('sp_pre')||'[]')}catch(e){}
- function nwBase(v){const src=v==='k'?KOZHA:v[0]==='p'&&NWP[+v.slice(1)]?NWP[+v.slice(1)].d:null;if(!src)return;const i=new Image();i.onload=()=>{X.clearRect(0,0,TW,TH);X.drawImage(i,0,0,TW,TH);req()};i.src=src}
+ function nwBase(v){const src=v==='k'?KOZHA:v==='alex'?ALEX_SKIN:v==='steve'?STEVE_SKIN:v==='d'?(mods.some(m=>m.id===nw.a)&&curTex?curTex:DEFSKIN):v&&v[0]==='p'&&NWP[+v.slice(1)]?NWP[+v.slice(1)].d:null;if(!src)return Promise.resolve();return new Promise(resolve=>{const i=new Image();i.onload=()=>{X.clearRect(0,0,TW,TH);X.drawImage(i,0,0,TW,TH);req();resolve()};i.onerror=()=>resolve();i.src=src})}
  function nwSavePreset(){
  if(NWP.length>=24){toast('Достигнут лимит: 24 пресета');return}
  askText('Название пресета','Мой пресет '+(NWP.length+1)).then(n=>{
@@ -1110,7 +1118,7 @@ const nw={a:'c',b:'d'};
 function nwRebuild(){
  const row=$('nwb');row.innerHTML='';
  const sl=document.createElement('select');sl.className='b';sl.id='nwsel';sl.style.flex='1';sl.style.minWidth='0';
- [['b','Пустой'],['d','Мой скин'],['k','Кожа']].concat(NWP.map((p,i)=>['p'+i,p.n])).forEach(([v,n])=>sl.add(new Option(n,v)));
+ [['b','Пустой'],['d','Стив'],['alex','Алекс'],['k','Кожа']].concat(NWP.map((p,i)=>['p'+i,p.n])).forEach(([v,n])=>sl.add(new Option(n,v)));
  sl.onchange=()=>{nw.b=sl.value;nwSync()};
  const save=document.createElement('button');save.className='b';save.id='nwsv';save.textContent='+ Пресет';save.onclick=nwSavePreset;
  const rename=document.createElement('button');rename.className='b';rename.id='nwrename';rename.textContent='Переименовать';
@@ -1143,9 +1151,15 @@ function nwRebuild(){
 [['nwa','a',[['Классика','c'],['Slim','s']]],['nwb','b',[['Пустой','b'],['Мой скин','d'],['Кожа','k']]]].forEach(([id,k,pre])=>pre.forEach(([n,v])=>{const b=document.createElement('button');b.className='b';b.textContent=n;b.dataset.v=v;b.onclick=()=>{nw[k]=v;nwSync()};$(id).appendChild(b)}));
 function nwSync(){[['nwa','a'],['nwb','b']].forEach(([id,k])=>$(id).querySelectorAll('.b').forEach(b=>b.classList.toggle('on',b.dataset.v===nw[k])));$('nwv').textContent=nwN()+' × '+nwN();const sl=$('nwsel');if(sl)sl.value=nw.b;const isPreset=!!(nw.b&&nw.b[0]==='p'&&NWP[+nw.b.slice(1)]);const dl=$('nwdel'),rn=$('nwrename'),pv=$('nwprev');if(dl)dl.style.display=isPreset?'':'none';if(rn)rn.style.display=isPreset?'':'none';if(pv){pv.style.display=isPreset?'block':'none';if(isPreset)pv.src=NWP[+nw.b.slice(1)].d}}
 PRE.forEach(([n],i)=>$('nwp').add(new Option(n,i)));
-function openNew(){$('nwt').value=64;nw.a=selM==='s'?'s':'c';nwRebuild();nwSync();$('nw').style.display='flex'}
+function openNew(){
+ $('nwt').value=64;
+ nw.a=mods.some(m=>m.id===selM)?selM:(selM==='s'?'s':'c');
+ const row=$('nwa');let custom=row.querySelector('[data-custom]');if(custom)custom.remove();
+ if(mods.some(m=>m.id===selM)){const m=mods.find(m=>m.id===selM),b=document.createElement('button');b.className='b';b.textContent=m.n;b.dataset.v=selM;b.dataset.custom='1';b.onclick=()=>{nw.a=selM;nwSync()};row.appendChild(b)}
+ nwRebuild();nwSync();$('nw').style.display='flex'
+}
 $('nwt').oninput=nwSync;$('nwx').onclick=()=>{$('nw').style.display='none'};
-$('nwy').onclick=()=>{$('nw').style.display='none';setTexSize(nwN(),nwN());useModel(nw.a);newSkin(nw.b!=='d');nwBase(nw.b);setPose(PRE[+$('nwp').value][1]);closeMenu()};
+$('nwy').onclick=async()=>{$('nw').style.display='none';setTexSize(nwN(),nwN());useModel(nw.a);await newSkin(true);await nwBase(nw.b);if(!mods.some(m=>m.id===nw.a))setPose(PRE[+$('nwp').value][1]);closeMenu()};
 
 const nwN=()=>Math.min(1024,Math.max(64,Math.round((+$('nwt').value||64)/64)*64));
 [64,128,256,512].forEach(n=>{const b=document.createElement('button');b.className='b';b.textContent=n;b.onclick=()=>{$('nwt').value=n;nwSync()};$('nwq').appendChild(b)});
@@ -1162,7 +1176,7 @@ function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('skinpaint'
 function kvGet(k){return idb().then(d=>new Promise(r=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r()})).catch(()=>undefined)}
 function kvSet(k,v){return idb().then(d=>new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)}))}
 var tt=0;function toast(t){const e=$('ts');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2400)}
-Promise.all([kvGet('lib'),kvGet('mods')]).then(([l,m])=>{if(Array.isArray(l))lib=l;if(Array.isArray(m))mods=m;if(!Array.isArray(l)&&lib.length)saveAll();if($('mn').style.display==='block')renderMenu()});
+Promise.all([kvGet('lib'),kvGet('mods')]).then(([l,m])=>{if(Array.isArray(l))lib=l;if(Array.isArray(m))mods=m;if(!Array.isArray(l)&&lib.length)saveAll();ensureBuiltinSkins();if($('mn').style.display==='block')renderMenu()});
 function openSave(){const c=lib.find(x=>x.id===curId);$('sdn').value=c?c.n:'';$('sdf').value=c?c.f||'':'';$('sdl').innerHTML=[...new Set(lib.map(s=>s.f).filter(Boolean))].map(f=>'<option value="'+E(f)+'">').join('');$('sdu').style.display=c?'':'none';$('sd').style.display='flex';setTimeout(()=>$('sdn').focus(),60)}
 function doSave(upd){const n=($('sdn').value.trim()||'Скин').slice(0,30),f=$('sdf').value.trim().slice(0,30),d=flat().toDataURL(),tl=window.FX2&&FX2.exportTimeline?FX2.exportTimeline():undefined;
  if(upd&&lib.some(x=>x.id===curId)){const s=lib.find(x=>x.id===curId);s.n=n;s.f=f;s.d=d;s.m=curM;s.L=layers.length>1?layerData():undefined;if(tl&&tl.length)s.tl=tl}else{const id=Date.now().toString(36);lib.unshift({id,n,f,m:curM,d,L:layers.length>1?layerData():undefined,tl});curId=id}
@@ -2375,8 +2389,9 @@ const wait=()=>{
  try{if(typeof openSaved!=='function'||typeof flat!=='function'||typeof layerData!=='function'||typeof useModel!=='function'||typeof newSkin!=='function'||typeof kvGet!=='function'||typeof kvSet!=='function')throw 0;init()}
  catch(e){setTimeout(wait,250)}
 };
-let tabs=[],active=0,presets=[],stateLoaded=false,stateResolve;
+let tabs=[],active=0,presets=[],stateLoaded=false,stateResolve,userTouched=false;
 const stateReady=new Promise(resolve=>{stateResolve=resolve});
+function finishState(){if(stateLoaded)return;stateLoaded=true;if(!tabs.length){tabs=[{id:Date.now(),name:'Скин 1',snap:snapshot()}];active=0}drawTabs();persist();stateResolve()}
 const safe=(fn,fallback)=>{try{return fn()}catch(e){return fallback}};
 function snapshot(){return {m:curM||'c',d:flat().toDataURL(),L:layers.length>1?layerData():undefined,tl:window.FX2&&FX2.exportTimeline?FX2.exportTimeline():undefined};}
 function toast2(s){if(typeof toast==='function')toast(s);else{const t=$('ts');if(t){t.textContent=s;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)}}}
@@ -2386,23 +2401,28 @@ function saveActive(){if(tabs[active]){try{tabs[active].snap=snapshot();persist(
 function switchTab(i){if(i===active||!tabs[i])return;saveActive();active=i;openSaved(tabs[i].snap);curId=null;drawTabs();persist();}
 function addTab(){if(!stateLoaded)return;saveActive();const model=tabs[active]?.snap?.m||curM||'c';try{useModel(model);newSkin(true);addCurrentAsTab()}catch(e){toast2('Не удалось создать вкладку')}}
 function addCurrentAsTab(name){if(!stateLoaded){toast2('Редактор ещё загружается');return}const snap=snapshot();const tab={id:(Date.now()+Math.random()),name:name||('Скин '+(tabs.length+1)),snap};tabs.push(tab);active=tabs.length-1;drawTabs();persist();return tab;}
-async function beginWizard(){await stateReady;if(!tabs.length){tabs=[{id:Date.now(),name:'Скин 1',snap:snapshot()}];active=0}saveActive();pendingCreate=true;try{openNew()}catch(e){pendingCreate=false;toast2('Не удалось открыть создание скина')}}
+async function beginWizard(){userTouched=true;await stateReady;if(!tabs.length){tabs=[{id:Date.now(),name:'Скин 1',snap:snapshot()}];active=0}saveActive();pendingCreate=true;try{openNew()}catch(e){pendingCreate=false;toast2('Не удалось открыть создание скина')}}
 let pendingCreate=false;
 function showAddMenu(){const d=$('workspaceAddMenu');if(d)d.style.display='flex'}
 function hideAddMenu(){const d=$('workspaceAddMenu');if(d)d.style.display='none'}
-async function createFromMenu(){await stateReady;saveActive();if(mods.some(m=>m.id===selM)){try{useModel(selM);newSkin();closeMenu();addCurrentAsTab()}catch(e){toast2('Не удалось создать скин')}}else beginWizard();}
+async function createFromMenu(){userTouched=true;await stateReady;saveActive();beginWizard()}
 function importModelToTab(){saveActive();hideAddMenu();$('jf').click();}
 function closeTab(i){if(tabs.length===1){toast2('Нельзя закрыть последнюю вкладку');return}const was=i===active;tabs.splice(i,1);if(i<active)active--;else if(was)active=Math.min(i,tabs.length-1);if(was){openSaved(tabs[active].snap);curId=null}drawTabs();persist()}
-function init(){if(ready)return;ready=true;
- const top=document.querySelector('body>.row');if(!top)return;
+function init(){if(ready)return;
+ const top=document.querySelector('body>.row');if(!top)return;ready=true;
  const bar=document.createElement('div');bar.id='workspaceTabs';bar.innerHTML='<button class="wadd" title="Новая вкладка">+</button><span class="wsp"></span><div class="wtools"><button id="wSave">Сохранить пресет</button><button id="wLoad">Пресеты</button></div>';
  top.after(bar);
  const add=document.createElement('div');add.id='workspaceAddMenu';add.innerHTML='<div class="wam-card"><b>Новая вкладка</b><button class="primary" data-create>Создать скин</button><button data-import>Импортировать JSON</button><button data-cancel>Отмена</button></div>';document.body.append(add);
- bar.querySelector('.wadd').addEventListener('click',async()=>{await stateReady;showAddMenu()});
+ bar.querySelector('.wadd').addEventListener('click',async()=>{userTouched=true;await stateReady;showAddMenu()});
  add.addEventListener('click',e=>{if(e.target===add||e.target.closest('[data-cancel]'))hideAddMenu();else if(e.target.closest('[data-create]')){hideAddMenu();beginWizard()}else if(e.target.closest('[data-import]'))importModelToTab()});
  $('wSave').addEventListener('click',savePreset);$('wLoad').addEventListener('click',showPresets);
  const initSnap=snapshot();
- kvGet('workspace_tabs_v1').then(async v=>{if(v&&Array.isArray(v.tabs)&&v.tabs.length){tabs=v.tabs;active=Math.max(0,Math.min(Number(v.active)||0,tabs.length-1));presets=Array.isArray(v.presets)?v.presets:[];if(tabs[active]&&tabs[active].snap){await openSaved(tabs[active].snap);curId=null}}else{tabs=[{id:Date.now(),name:'Скин 1',snap:initSnap}];active=0}}).catch(()=>{tabs=[{id:Date.now(),name:'Скин 1',snap:initSnap}];active=0}).finally(()=>{stateLoaded=true;drawTabs();persist();stateResolve()});
+ let restoreTimer=setTimeout(()=>{if(!stateLoaded){tabs=[{id:Date.now(),name:'Скин 1',snap:initSnap}];active=0;finishState()}},1200);
+ kvGet('workspace_tabs_v1').then(async v=>{
+  if(userTouched){finishState();return;}
+  if(v&&Array.isArray(v.tabs)&&v.tabs.length){tabs=v.tabs;active=Math.max(0,Math.min(Number(v.active)||0,tabs.length-1));presets=Array.isArray(v.presets)?v.presets:[];if(tabs[active]&&tabs[active].snap){await openSaved(tabs[active].snap);curId=null}}
+  else{tabs=[{id:Date.now(),name:'Скин 1',snap:initSnap}];active=0}
+ }).catch(()=>{if(!tabs.length){tabs=[{id:Date.now(),name:'Скин 1',snap:initSnap}];active=0}}).finally(()=>{clearTimeout(restoreTimer);if(!userTouched)finishState()});
  // Перед уходом/перезагрузкой фиксируем активный документ.
  addEventListener('pagehide',saveActive);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveActive()});
  // Сохраняем изменения в активную вкладку с небольшой задержкой.
@@ -2418,8 +2438,9 @@ function showPresets(){const old=$('workspacePresetDialog');if(old)old.remove();
 }
 // Подключаем создание из главного меню к системе вкладок.
 let menu=document.getElementById('mn');if(menu)menu.addEventListener('click',e=>{const t=e.target.closest('[data-a="new"]');if(!t)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();createFromMenu()},true);
-// После подтверждения окна «Новый скин» фиксируем новый документ отдельной вкладкой.
-const wizardButton=document.getElementById('nwy');if(wizardButton){wizardButton.addEventListener('click',()=>{if(!pendingCreate)return;saveActive();setTimeout(()=>{if(!pendingCreate)return;pendingCreate=false;try{addCurrentAsTab()}catch(e){toast2('Скин создан, но новую вкладку добавить не удалось')}},0)},true)}const wizardCancel=document.getElementById('nwx');if(wizardCancel)wizardCancel.addEventListener('click',()=>{pendingCreate=false});
+// Сначала полностью завершаем создание текстуры, затем фиксируем её отдельной вкладкой.
+const wizardButton=document.getElementById('nwy');if(wizardButton){const originalCreate=wizardButton.onclick;wizardButton.onclick=async function(e){const wasPending=pendingCreate;if(wasPending)saveActive();if(typeof originalCreate==='function')await originalCreate.call(this,e);if(wasPending){pendingCreate=false;try{addCurrentAsTab()}catch(err){toast2('Скин создан, но новую вкладку добавить не удалось')}}}}
+const wizardCancel=document.getElementById('nwx');if(wizardCancel)wizardCancel.addEventListener('click',()=>{pendingCreate=false});
 // Импорт модели из JSON также открывает новый рабочий таб после завершения импорта.
 const jsonInput=document.getElementById('jf');if(jsonInput){const oldImport=jsonInput.onchange;jsonInput.onchange=async function(e){const before=mods.length;if(typeof oldImport==='function')await oldImport.call(this,e);if(mods.length>before){try{useModel(selM);newSkin();addCurrentAsTab('Импорт · '+((mods.find(m=>m.id===selM)||{}).n||'JSON'))}catch(err){toast2('Модель импортирована, но вкладку создать не удалось')}}}}
 wait();
