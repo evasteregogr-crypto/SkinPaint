@@ -2353,4 +2353,62 @@ mk('Вкл',true);mk('Выкл',false);row.after(lab,r);
 })();
 </script>
 
+<style id="multi-workspace-style">
+#workspaceTabs{display:flex;align-items:center;gap:5px;min-height:42px;padding:5px 10px;background:var(--card);border-bottom:1px solid var(--bd);overflow-x:auto;scrollbar-width:thin;flex:none}
+#workspaceTabs .wt{display:flex;align-items:center;gap:4px;max-width:190px;min-width:74px;height:32px;padding:0 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg);font:600 12px system-ui;white-space:nowrap}
+#workspaceTabs .wt.active{background:var(--tint);border-color:var(--ac);color:var(--ac)}
+#workspaceTabs .wt span{overflow:hidden;text-overflow:ellipsis;flex:1}
+#workspaceTabs .wt .x{border:0;background:transparent;color:inherit;padding:0 2px;font-size:15px}
+#workspaceTabs .wadd{width:32px;min-width:32px;height:32px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg);font-size:20px}
+#workspaceTabs .wsp{width:1px;height:22px;background:var(--bd);margin:0 3px;flex:none}
+#workspaceTabs .wtools{display:flex;gap:4px;margin-left:auto;flex:none}
+#workspaceTabs .wtools button{height:30px;padding:0 9px;border:1px solid var(--bd);border-radius:7px;background:var(--bg);color:var(--fg);font:600 11px system-ui}
+@media(max-width:600px){#workspaceTabs{padding:4px 6px;gap:4px}#workspaceTabs .wtools button{padding:0 7px}}
+</style>
+<script id="multi-workspace-js">
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+let ready=false;
+const wait=()=>{
+ try{if(typeof openSaved!=='function'||typeof flat!=='function'||typeof layerData!=='function'||typeof useModel!=='function'||typeof newSkin!=='function'||typeof kvGet!=='function'||typeof kvSet!=='function')throw 0;init()}
+ catch(e){setTimeout(wait,250)}
+};
+let tabs=[],active=0,presets=[];
+const safe=(fn,fallback)=>{try{return fn()}catch(e){return fallback}};
+function snapshot(){return {m:curM||'c',d:flat().toDataURL(),L:layers.length>1?layerData():undefined,tl:window.FX2&&FX2.exportTimeline?FX2.exportTimeline():undefined};}
+function toast2(s){if(typeof toast==='function')toast(s);else{const t=$('ts');if(t){t.textContent=s;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)}}}
+function persist(){try{kvSet('workspace_tabs_v1',{tabs,active,presets}).catch(()=>{});}catch(e){}}
+function drawTabs(){const bar=$('workspaceTabs');if(!bar)return;bar.querySelectorAll('.wt').forEach(n=>n.remove());tabs.forEach((t,i)=>{const b=document.createElement('button');b.className='wt'+(i===active?' active':'');b.title=t.name;b.innerHTML='<span></span><i class="x" title="Закрыть вкладку">×</i>';b.querySelector('span').textContent=t.name;b.addEventListener('click',e=>{if(e.target.closest('.x')){e.stopPropagation();closeTab(i)}else switchTab(i)});bar.insertBefore(b,bar.querySelector('.wadd'))});}
+function saveActive(){if(tabs[active]){tabs[active].snap=snapshot();persist()}}
+function switchTab(i){if(i===active||!tabs[i])return;saveActive();active=i;openSaved(tabs[i].snap);curId=null;drawTabs();persist();}
+function addTab(){saveActive();const n=tabs.length+1;tabs.push({id:Date.now()+Math.random(),name:'Скин '+n,snap:snapshot()});active=tabs.length-1;
+ // Новый рабочий документ создаётся на той же модели, без копирования рисунка.
+ try{useModel(tabs[active].snap.m||'c');newSkin(true)}catch(e){}
+ tabs[active].snap=snapshot();drawTabs();persist();}
+function closeTab(i){if(tabs.length===1){toast2('Нельзя закрыть последнюю вкладку');return}const was=i===active;tabs.splice(i,1);if(i<active)active--;else if(was)active=Math.min(i,tabs.length-1);if(was){openSaved(tabs[active].snap);curId=null}drawTabs();persist()}
+function init(){if(ready)return;ready=true;
+ const top=document.querySelector('body>.row');if(!top)return;
+ const bar=document.createElement('div');bar.id='workspaceTabs';bar.innerHTML='<button class="wadd" title="Новая вкладка">+</button><span class="wsp"></span><div class="wtools"><button id="wSave">Сохранить пресет</button><button id="wLoad">Пресеты</button></div>';
+ top.after(bar);bar.querySelector('.wadd').addEventListener('click',addTab);
+ $('wSave').addEventListener('click',savePreset);$('wLoad').addEventListener('click',showPresets);
+ const initSnap=snapshot();
+ kvGet('workspace_tabs_v1').then(v=>{if(v&&Array.isArray(v.tabs)&&v.tabs.length){tabs=v.tabs;active=Math.max(0,Math.min(v.active||0,tabs.length-1));presets=Array.isArray(v.presets)?v.presets:[];if(tabs[active]&&tabs[active].snap){openSaved(tabs[active].snap);curId=null}}else{tabs=[{id:Date.now(),name:'Скин 1',snap:initSnap}];active=0}drawTabs();persist()}).catch(()=>{tabs=[{id:Date.now(),name:'Скин 1',snap:initSnap}];drawTabs()});
+ // Перед уходом/перезагрузкой фиксируем активный документ.
+ addEventListener('pagehide',saveActive);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveActive()});
+ // Сохраняем изменения в активную вкладку с небольшой задержкой.
+ let timer=0;const changed=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(tabs[active]){tabs[active].snap=snapshot();persist()}},700)};
+ document.addEventListener('pointerup',changed,{passive:true});document.addEventListener('keyup',e=>{if(!/INPUT|TEXTAREA/.test(e.target.tagName))changed()});
+}
+function savePreset(){try{const name=prompt('Название пресета:','Мой пресет');if(!name)return;const p={id:Date.now(),name:name.slice(0,50),snap:snapshot(),created:Date.now()};presets.unshift(p);persist();toast2('Пресет сохранён')}catch(e){toast2('Не удалось сохранить пресет')}}
+function showPresets(){const old=$('workspacePresetDialog');if(old)old.remove();const d=document.createElement('div');d.id='workspacePresetDialog';d.className='md';d.style.display='flex';d.style.zIndex='80';const pc=document.createElement('div');pc.className='pc';pc.innerHTML='<b>Сохранённые пресеты</b><div class="wplist"></div><div class="r"><button class="b" data-close>Закрыть</button><button class="b" data-export>Экспорт</button><button class="b" data-import>Импорт</button></div><input type="file" accept="application/json,.json" hidden>';d.appendChild(pc);const list=pc.querySelector('.wplist');list.style.cssText='display:flex;flex-direction:column;gap:6px;overflow:auto;min-height:30px';
+ const refresh=()=>{list.textContent='';if(!presets.length){list.textContent='Пока нет сохранённых пресетов';return}presets.forEach(p=>{const row=document.createElement('div');row.style.cssText='display:flex;gap:6px;align-items:center';const name=document.createElement('span');name.textContent=p.name;name.style.cssText='flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis';const load=document.createElement('button');load.className='b on';load.textContent='Загрузить';load.onclick=()=>{openSaved(p.snap);curId=null;tabs[active].snap=p.snap;d.remove();drawTabs();persist();toast2('Пресет загружен')};const del=document.createElement('button');del.className='b';del.textContent='×';del.title='Удалить';del.onclick=()=>{presets=presets.filter(x=>x.id!==p.id);persist();refresh()};row.append(name,load,del);list.append(row)})};refresh();
+ pc.querySelector('[data-close]').onclick=()=>d.remove();pc.querySelector('[data-export]').onclick=()=>{const blob=new Blob([JSON.stringify({format:'skinpaint-presets-v1',presets},null,2)],{type:'application/json'});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='presets.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)};
+ const fi=pc.querySelector('input[type=file]');pc.querySelector('[data-import]').onclick=()=>fi.click();fi.onchange=async()=>{const f=fi.files&&fi.files[0];if(!f)return;try{const x=JSON.parse(await f.text()),arr=Array.isArray(x)?x:x.presets;if(!Array.isArray(arr))throw 0;presets=[...arr.filter(p=>p&&p.snap&&p.snap.d),...presets];persist();refresh();toast2('Пресеты импортированы')}catch(e){toast2('Неверный файл пресетов')}};
+ d.addEventListener('click',e=>{if(e.target===d)d.remove()});document.body.append(d);
+}
+wait();
+})();
+</script>
+
 </body></html>
