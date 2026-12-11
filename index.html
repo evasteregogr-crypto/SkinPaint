@@ -993,7 +993,7 @@ function useModel(id){selM=id;curM=id;armSync();layer=0;const m=mods.find(x=>x.i
  if(m){try{buildJson(JSON.parse(m.j),m)}catch(e){toast('Не удалось прочитать модель');return useModel('c')}}else{if(TW%64||TH!==TW)setTexSize(64,64);buildSkin(id==='s');skinTree();setPose(pose)}selN=null;renderOl();req()}
 function newSkin(blank){resetLayers();curId=null;hist=[];hp=0;snap=null;updHist();X.clearRect(0,0,TW,TH);if(blank){if(window.FX2&&FX2.resetTimeline)FX2.resetTimeline();req();return}
  if(mods.some(m=>m.id===selM)){X.fillStyle='#bdbdbd';X.fillRect(0,0,TW,TH);if(curTex){const i=new Image();i.onload=()=>{X.clearRect(0,0,TW,TH);X.drawImage(i,0,0,TW,TH);if(window.FX2&&FX2.resetTimeline)FX2.resetTimeline();req()};i.src=curTex}else if(window.FX2&&FX2.resetTimeline)FX2.resetTimeline()}else{const i=new Image();i.onload=()=>{X.clearRect(0,0,TW,TH);X.drawImage(i,0,0,TW,TH);if(window.FX2&&FX2.resetTimeline)FX2.resetTimeline();req()};i.src=DEFSKIN}req()}
-function openSaved(s){const i=new Image();i.onload=()=>{setTexSize(i.width,i.height);useModel(s.m==='s'||mods.some(m=>m.id===s.m)?s.m:'c');resetLayers();X.clearRect(0,0,TW,TH);X.drawImage(i,0,0,TW,TH);hist=[];hp=0;snap=null;updHist();req();if(window.FX2&&FX2.importTimeline)FX2.importTimeline(s.tl&&s.tl.length?s.tl:[s.d]);if(s.L&&s.L.length)loadLayers(s.L)};i.src=s.d}
+function openSaved(s){return new Promise((resolve,reject)=>{const i=new Image();i.onload=async()=>{try{setTexSize(i.width,i.height);useModel(s.m==='s'||mods.some(m=>m.id===s.m)?s.m:'c');resetLayers();X.clearRect(0,0,TW,TH);X.drawImage(i,0,0,TW,TH);hist=[];hp=0;snap=null;updHist();req();if(window.FX2&&FX2.importTimeline)FX2.importTimeline(s.tl&&s.tl.length?s.tl:[s.d]);if(s.L&&s.L.length)await Promise.resolve(loadLayers(s.L));req();resolve()}catch(e){reject(e)}};i.onerror=()=>reject(new Error('Не удалось загрузить сохранённый скин'));i.src=s.d})}
 const pv=s=>mods.some(m=>m.id===s.m)?'<img src="'+s.d+'">':'<canvas class="pv" width="96" height="128" data-id="'+s.id+'"></canvas>';
 function renderMenu(){const M=[{id:'c',n:'Создать скин'}].concat(mods);
  $('ml').innerHTML=M.map(m=>'<div class="it'+(selM===m.id?' on':'')+'" data-a="m" data-id="'+m.id+'">'+(m.x||!faceU?'':'<img src="'+faceU+'">')+'<span>'+E(m.n)+'</span>'+(m.x?'<i data-a="dm" data-id="'+m.id+'">✕</i>':'')+'</div>').join('');
@@ -2375,21 +2375,22 @@ const wait=()=>{
  try{if(typeof openSaved!=='function'||typeof flat!=='function'||typeof layerData!=='function'||typeof useModel!=='function'||typeof newSkin!=='function'||typeof kvGet!=='function'||typeof kvSet!=='function')throw 0;init()}
  catch(e){setTimeout(wait,250)}
 };
-let tabs=[],active=0,presets=[];
+let tabs=[],active=0,presets=[],stateLoaded=false,stateResolve;
+const stateReady=new Promise(resolve=>{stateResolve=resolve});
 const safe=(fn,fallback)=>{try{return fn()}catch(e){return fallback}};
 function snapshot(){return {m:curM||'c',d:flat().toDataURL(),L:layers.length>1?layerData():undefined,tl:window.FX2&&FX2.exportTimeline?FX2.exportTimeline():undefined};}
 function toast2(s){if(typeof toast==='function')toast(s);else{const t=$('ts');if(t){t.textContent=s;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)}}}
 function persist(){try{kvSet('workspace_tabs_v1',{tabs,active,presets}).catch(()=>{});}catch(e){}}
 function drawTabs(){const bar=$('workspaceTabs');if(!bar)return;bar.querySelectorAll('.wt').forEach(n=>n.remove());tabs.forEach((t,i)=>{const b=document.createElement('button');b.className='wt'+(i===active?' active':'');b.title=t.name;b.innerHTML='<span></span><i class="x" title="Закрыть вкладку">×</i>';b.querySelector('span').textContent=t.name;b.addEventListener('click',e=>{if(e.target.closest('.x')){e.stopPropagation();closeTab(i)}else switchTab(i)});bar.insertBefore(b,bar.querySelector('.wadd'))});}
-function saveActive(){if(tabs[active]){tabs[active].snap=snapshot();persist()}}
+function saveActive(){if(tabs[active]){try{tabs[active].snap=snapshot();persist()}catch(e){console.warn('Не удалось сохранить вкладку',e)}}}
 function switchTab(i){if(i===active||!tabs[i])return;saveActive();active=i;openSaved(tabs[i].snap);curId=null;drawTabs();persist();}
-function addTab(){saveActive();const model=tabs[active]&&tabs[active].snap&&tabs[active].snap.m||curM||'c';try{useModel(model);newSkin(true)}catch(e){}addCurrentAsTab();}
-function addCurrentAsTab(name){const snap=snapshot();tabs.push({id:Date.now()+Math.random(),name:name||('Скин '+(tabs.length+1)),snap});active=tabs.length-1;drawTabs();persist();}
-function beginWizard(){saveActive();pendingCreate=true;try{openNew()}catch(e){pendingCreate=false;toast2('Не удалось открыть создание скина')}}
+function addTab(){if(!stateLoaded)return;saveActive();const model=tabs[active]?.snap?.m||curM||'c';try{useModel(model);newSkin(true);addCurrentAsTab()}catch(e){toast2('Не удалось создать вкладку')}}
+function addCurrentAsTab(name){if(!stateLoaded){toast2('Редактор ещё загружается');return}const snap=snapshot();const tab={id:(Date.now()+Math.random()),name:name||('Скин '+(tabs.length+1)),snap};tabs.push(tab);active=tabs.length-1;drawTabs();persist();return tab;}
+async function beginWizard(){await stateReady;if(!tabs.length){tabs=[{id:Date.now(),name:'Скин 1',snap:snapshot()}];active=0}saveActive();pendingCreate=true;try{openNew()}catch(e){pendingCreate=false;toast2('Не удалось открыть создание скина')}}
 let pendingCreate=false;
 function showAddMenu(){const d=$('workspaceAddMenu');if(d)d.style.display='flex'}
 function hideAddMenu(){const d=$('workspaceAddMenu');if(d)d.style.display='none'}
-function createFromMenu(){saveActive();if(mods.some(m=>m.id===selM)){try{useModel(selM);newSkin();closeMenu();addCurrentAsTab()}catch(e){toast2('Не удалось создать скин')}}else beginWizard();}
+async function createFromMenu(){await stateReady;saveActive();if(mods.some(m=>m.id===selM)){try{useModel(selM);newSkin();closeMenu();addCurrentAsTab()}catch(e){toast2('Не удалось создать скин')}}else beginWizard();}
 function importModelToTab(){saveActive();hideAddMenu();$('jf').click();}
 function closeTab(i){if(tabs.length===1){toast2('Нельзя закрыть последнюю вкладку');return}const was=i===active;tabs.splice(i,1);if(i<active)active--;else if(was)active=Math.min(i,tabs.length-1);if(was){openSaved(tabs[active].snap);curId=null}drawTabs();persist()}
 function init(){if(ready)return;ready=true;
@@ -2397,11 +2398,11 @@ function init(){if(ready)return;ready=true;
  const bar=document.createElement('div');bar.id='workspaceTabs';bar.innerHTML='<button class="wadd" title="Новая вкладка">+</button><span class="wsp"></span><div class="wtools"><button id="wSave">Сохранить пресет</button><button id="wLoad">Пресеты</button></div>';
  top.after(bar);
  const add=document.createElement('div');add.id='workspaceAddMenu';add.innerHTML='<div class="wam-card"><b>Новая вкладка</b><button class="primary" data-create>Создать скин</button><button data-import>Импортировать JSON</button><button data-cancel>Отмена</button></div>';document.body.append(add);
- bar.querySelector('.wadd').addEventListener('click',showAddMenu);
+ bar.querySelector('.wadd').addEventListener('click',async()=>{await stateReady;showAddMenu()});
  add.addEventListener('click',e=>{if(e.target===add||e.target.closest('[data-cancel]'))hideAddMenu();else if(e.target.closest('[data-create]')){hideAddMenu();beginWizard()}else if(e.target.closest('[data-import]'))importModelToTab()});
  $('wSave').addEventListener('click',savePreset);$('wLoad').addEventListener('click',showPresets);
  const initSnap=snapshot();
- kvGet('workspace_tabs_v1').then(v=>{if(v&&Array.isArray(v.tabs)&&v.tabs.length){tabs=v.tabs;active=Math.max(0,Math.min(v.active||0,tabs.length-1));presets=Array.isArray(v.presets)?v.presets:[];if(tabs[active]&&tabs[active].snap){openSaved(tabs[active].snap);curId=null}}else{tabs=[{id:Date.now(),name:'Скин 1',snap:initSnap}];active=0}drawTabs();persist()}).catch(()=>{tabs=[{id:Date.now(),name:'Скин 1',snap:initSnap}];drawTabs()});
+ kvGet('workspace_tabs_v1').then(async v=>{if(v&&Array.isArray(v.tabs)&&v.tabs.length){tabs=v.tabs;active=Math.max(0,Math.min(Number(v.active)||0,tabs.length-1));presets=Array.isArray(v.presets)?v.presets:[];if(tabs[active]&&tabs[active].snap){await openSaved(tabs[active].snap);curId=null}}else{tabs=[{id:Date.now(),name:'Скин 1',snap:initSnap}];active=0}}).catch(()=>{tabs=[{id:Date.now(),name:'Скин 1',snap:initSnap}];active=0}).finally(()=>{stateLoaded=true;drawTabs();persist();stateResolve()});
  // Перед уходом/перезагрузкой фиксируем активный документ.
  addEventListener('pagehide',saveActive);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveActive()});
  // Сохраняем изменения в активную вкладку с небольшой задержкой.
@@ -2418,7 +2419,7 @@ function showPresets(){const old=$('workspacePresetDialog');if(old)old.remove();
 // Подключаем создание из главного меню к системе вкладок.
 let menu=document.getElementById('mn');if(menu)menu.addEventListener('click',e=>{const t=e.target.closest('[data-a="new"]');if(!t)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();createFromMenu()},true);
 // После подтверждения окна «Новый скин» фиксируем новый документ отдельной вкладкой.
-const wizardButton=document.getElementById('nwy');if(wizardButton){const oldWizard=wizardButton.onclick;wizardButton.onclick=function(e){if(pendingCreate)saveActive();if(typeof oldWizard==='function')oldWizard.call(this,e);if(pendingCreate){pendingCreate=false;addCurrentAsTab();}}}const wizardCancel=document.getElementById('nwx');if(wizardCancel)wizardCancel.addEventListener('click',()=>{pendingCreate=false});
+const wizardButton=document.getElementById('nwy');if(wizardButton){const oldWizard=wizardButton.onclick;wizardButton.onclick=function(e){if(!pendingCreate){if(typeof oldWizard==='function')return oldWizard.call(this,e);return}saveActive();if(typeof oldWizard==='function')oldWizard.call(this,e);pendingCreate=false;addCurrentAsTab();}}const wizardCancel=document.getElementById('nwx');if(wizardCancel)wizardCancel.addEventListener('click',()=>{pendingCreate=false});
 // Импорт модели из JSON также открывает новый рабочий таб после завершения импорта.
 const jsonInput=document.getElementById('jf');if(jsonInput){const oldImport=jsonInput.onchange;jsonInput.onchange=async function(e){const before=mods.length;if(typeof oldImport==='function')await oldImport.call(this,e);if(mods.length>before){try{useModel(selM);newSkin();addCurrentAsTab('Импорт · '+((mods.find(m=>m.id===selM)||{}).n||'JSON'))}catch(err){toast2('Модель импортирована, но вкладку создать не удалось')}}}}
 wait();
