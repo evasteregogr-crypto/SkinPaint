@@ -3097,7 +3097,7 @@ body.no-stat #bbStat{display:none!important}
  /* ---------- 3–4. Кнопки: слой / грань / часть ---------- */
  const mk=(id,t,title,fn)=>{const b=document.createElement('button');b.className='b b1';b.id=id;b.type='button';b.title=title;b.setAttribute('aria-label',title);b.textContent=t;b.onclick=fn;return b};
  const sync=()=>{
-  bL.textContent=layer?'Вн':'Осн';bL.classList.toggle('on',!!layer);
+  {const t=layer?'Вн':'Осн';if(bL.textContent!==t)bL.textContent=t}bL.classList.toggle('on',!!layer);
   bK.classList.toggle('on',lockOn);bS.classList.toggle('on',soloOn||soloArm);
   if(soloOn&&prev&&base.length&&!prev.has(base[0])){prev=null;soloOn=false}
  };
@@ -3235,11 +3235,11 @@ body.b3c #b3R{display:flex}
   dx=Math.round(dx);dy=Math.round(dy);
   if(el.id==='qd'){if(el.style.left){el.style.left=(parseFloat(el.style.left)+dx)+'px';el.style.top=(parseFloat(el.style.top)+dy)+'px'}return}
   if(KEYS[el.id]){const m=(el.style.translate||'').match(/(-?[\d.]+)px\s+(-?[\d.]+)px/),x=(m?+m[1]:0)+dx,y=(m?+m[2]:0)+dy;el.style.translate=x+'px '+y+'px';LS(KEYS[el.id],JSON.stringify({x,y}));return}
-  el._x=(el._x||0)+dx;el._y=(el._y||0)+dy;el.style.transform='translate('+el._x+'px,'+el._y+'px)';
+  const z=(el.id==='tb'||el.id==='vr')?(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui'))||1):1;el._x=(el._x||0)+dx/z;el._y=(el._y||0)+dy/z;el.style.transform='translate('+el._x+'px,'+el._y+'px)';
  }
  const clampAll=()=>{['tb','vr','qd','ol','movePartsPanel','tp'].forEach(i=>clamp(g(i)));document.querySelectorAll('.pc').forEach(el=>{if(el._x||el._y)clamp(el)})};
  let ct=0;const soon=()=>{clearTimeout(ct);ct=setTimeout(clampAll,180)};
- addEventListener('resize',soon);addEventListener('orientationchange',soon);document.addEventListener('pointerup',soon,true);
+ addEventListener('resize',soon);addEventListener('orientationchange',soon);
  function resetPanels(){
   ['tb','vr','tp'].forEach(i=>{const el=g(i);if(!el)return;el._x=el._y=0;el.style.transform='';el.classList.remove('hz')});
   document.querySelectorAll('.pc').forEach(el=>{el._x=el._y=0;el.style.transform=''});
@@ -3386,6 +3386,46 @@ body.b3c #b5m{display:none!important}
  m.addEventListener('click',e=>{if(e.target.closest('.b'))setTimeout(()=>open(false),0)});
  document.addEventListener('pointerdown',e=>{if(m.classList.contains('on')&&!e.target.closest('#b5m,#b5T'))open(false)},true);
  addEventListener('resize',()=>open(false));
+})();
+</script>
+<style id="calm-style">
+/* Без дёрганья: нет залипающего hover-масштаба на тач-экране, нет «пружинки»/сжатия на панелях, нет микро-прокрутки */
+@media (hover:none),(pointer:coarse){.sw:hover,#vs i:hover,#pmir .sw:hover,#bsh i:hover,#tb .b:hover{transform:none!important}}
+#tb .b.on{animation:none!important}
+#tb .b:active,#vr .b:active,#vs i:active,#pmir .sw:active,#bsh i:active,.sw:active{transform:none!important}
+#tb .b,#vr .b,#vs i,#pmir .sw,.sw{transition:background-color .12s,color .12s,box-shadow .12s!important}
+#vs,#pmir,#tb{overscroll-behavior:contain;overflow-anchor:none;scrollbar-width:none}
+#vs::-webkit-scrollbar,#pmir::-webkit-scrollbar{display:none}
+#vs,#pmir{padding:3px!important}
+#vs i::after,#pmir .sw::after{inset:-2px!important}
+#tb:not(.hz){touch-action:pan-y}
+</style>
+<style id="fix1-style">
+/* дерганье: панель с оттенками и инструментами не меняет размер/не перерисовывается */
+#vs,#pmir,#tp,#ol,#olt{scrollbar-width:none}
+#vs::-webkit-scrollbar,#pmir::-webkit-scrollbar,#tp::-webkit-scrollbar,#ol::-webkit-scrollbar,#olt::-webkit-scrollbar{display:none}
+#tp{animation:none!important}
+@media(hover:none){.sw:hover,#vs i:hover{transform:none!important}}
+#tb .tw.on .gb{position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;min-width:0;padding:0;border-radius:50%;background:var(--card);border:1px solid var(--bd);box-shadow:0 1px 4px rgba(0,0,0,.35);z-index:1}
+#tb .tw.on .gb svg{width:11px;height:11px}
+#tb .tw .gb::after{inset:-6px}
+/* быстрое меню: компактное, по центру снизу, не лезет на инструменты */
+#qd{flex-wrap:wrap;justify-content:center;max-width:min(214px,calc(100% - 132px))}
+#qd i{display:none}
+#stage.qon #qd:not([style*="left"]){left:50%;right:auto;transform:translateX(-50%)}
+/* 3D-превью в 2D: всё остальное поднимается над ним */
+#stage.pv #qd:not([style*="left"]){bottom:calc(var(--pvh,0px) + 8px)}
+#stage.pv #tb,#stage.pv #vr,#stage.pv #tp,#stage.pv #ol{max-height:calc(100% - var(--pvh,0px) - 12px)}
+#stage.pv #bbStat{bottom:calc(var(--pvh,0px) + 8px)!important}
+#stage.pv #hint{bottom:calc(var(--pvh,0px) + 10px)!important}
+</style>
+<script id="fix1-js">
+(function f1(){
+ const st=document.getElementById('stage'),box=document.getElementById('pv2');
+ if(!st||!box)return setTimeout(f1,300);
+ const upd=()=>{const on=box.style.display==='block'&&box.offsetHeight>0;st.classList.toggle('pv',on);st.style.setProperty('--pvh',on?box.offsetHeight+'px':'0px')};
+ new MutationObserver(upd).observe(box,{attributes:true,attributeFilter:['style']});
+ new ResizeObserver(upd).observe(box);upd();
 })();
 </script>
 </body></html>
