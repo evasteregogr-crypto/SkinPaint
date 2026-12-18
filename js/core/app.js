@@ -170,7 +170,7 @@ const P=new Map(),rc=new THREE.Raycaster(),ndc=new THREE.Vector2();let pd=0;
 const dist=()=>{const a=[...P.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1};
 function rot(dx,dy){pivot.rotation.y+=dx*.01;pivot.rotation.x=Math.max(-1.5,Math.min(1.5,pivot.rotation.x+dy*.01));req()}
 function pan(dx,dy){const u=2*Math.tan(cam.fov*Math.PI/360)*Math.max(Math.abs(cp.z),3)/cv.clientHeight;cp.x-=dx*u;cp.y+=dy*u;req()}
-function zoomAt(cx,cy,f){const r=cv.getBoundingClientRect(),nx=(cx-r.left)/r.width*2-1,ny=-((cy-r.top)/r.height)*2+1,t=Math.tan(cam.fov*Math.PI/360),m=(1-1/f)*Math.max(Math.abs(cp.z),1.5);
+function zoomAt(cx,cy,f){const r=cv.getBoundingClientRect(),nx=(cx-r.left)/r.width*2-1,ny=-((cy-r.top)/r.height)*2+1,t=Math.tan(cam.fov*Math.PI/360),m0=(1-1/f)*Math.max(Math.abs(cp.z),1.5),m=cp.z-Math.max(3,Math.min(400,cp.z-m0));
  cp.x+=nx*t*cam.aspect*m;cp.y+=ny*t*m;cp.z-=m;req()}
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.002))},{passive:false});
 function hit(e,first){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);
