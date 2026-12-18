@@ -1,7 +1,0 @@
-
-.it canvas.pv{width:36px;height:36px;object-fit:contain;flex:none;border-radius:6px;background:var(--bg)}
-#lm{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none;align-items:flex-end;padding:0}
-#lm .pc{pointer-events:auto;width:100%;max-width:520px;max-height:62%;overflow:auto;border-radius:18px 18px 0 0}#lm .pc>*{flex:none}
-.lr{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--bd);cursor:pointer}
-.lr.on{box-shadow:inset 0 0 0 1.5px var(--ac);background:var(--tint)}.lr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lr i{font-style:normal;padding:2px 8px;color:var(--ac)}.lr small{color:var(--mu)}

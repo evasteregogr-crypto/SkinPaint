@@ -1,7 +1,0 @@
-
-body.b3c>.row,body.b3c #workspaceTabs,body.b3c #tb,body.b3c #vr,body.b3c #qd,body.b3c #ib,body.b3c #bbStat,body.b3c #hint,body.b3c #gz,body.b3c #uvm,body.b3c #ol,body.b3c #tp,body.b3c #sb,body.b3c #movePartsPanel,body.b3c #cxit{display:none!important}
-#b3R{display:none;position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:8px;z-index:90;width:40px;height:40px;padding:0;border-radius:50%;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--bd);box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:.6}
-body.b3c #b3R{display:flex}
-#b3Set{display:flex;flex-direction:column;gap:6px}
-#b3Set .tg{flex:1 1 auto;display:flex;justify-content:space-between;gap:8px;text-align:left}
-#b3Set .tg i{font-style:normal;opacity:.7}

@@ -1,6 +1,0 @@
-
-#s2d{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none;align-items:flex-end;padding:0;z-index:40}
-#s2d .pc{pointer-events:auto;width:100%;max-width:520px;max-height:50%;overflow:auto;border-radius:18px 18px 0 0}
-#s2d .pc>*{flex:none}
-#s2d select.b{flex:1;min-width:0}
-#s2d .r .b{flex:1 1 auto}

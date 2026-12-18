@@ -1,8 +1,0 @@
-
-#b5m{display:none;position:fixed;right:8px;z-index:60;width:min(268px,calc(100vw - 16px));box-sizing:border-box;padding:6px;gap:4px;grid-template-columns:1fr 1fr;background:var(--card);border:1px solid var(--bd);border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.35);animation:pin .16s ease}
-#b5m.on{display:grid}
-#b5m .b{display:flex;align-items:center;justify-content:flex-start;gap:8px;width:auto;max-width:none;height:42px;padding:0 10px;font-size:12.5px;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden}
-#b5m .b svg{flex:none}
-#b5m .b span{overflow:hidden;text-overflow:ellipsis}
-#b5T.on{background:var(--tint);color:var(--ac)}
-body.b3c #b5m{display:none!important}
