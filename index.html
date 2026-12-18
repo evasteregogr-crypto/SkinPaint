@@ -3,28 +3,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>index</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#0e0e10"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Story E. Skin"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/01-base.css"><link rel="stylesheet" href="css/02-theme-colors.css"><link rel="stylesheet" href="css/03-ui-scale.css"><link rel="stylesheet" href="css/04-main-menu.css"><link rel="stylesheet" href="css/05-selection-bar.css"><link rel="stylesheet" href="css/06-touch-feedback.css"><link rel="stylesheet" href="css/07-dialog-new.css"><link rel="stylesheet" href="css/08-number-input.css"><link rel="stylesheet" href="css/09-dialog-save.css"><link rel="stylesheet" href="css/10-list-previews.css"><link rel="stylesheet" href="css/11-menu-rows.css"><link rel="stylesheet" href="css/12-menu-ranges.css"><link rel="stylesheet" href="css/13-side-panels.css">
-<link rel="stylesheet" href="css/14-move-parts-style.css">
-<link rel="stylesheet" href="css/15-compact-body-parts.css">
 
-<link rel="stylesheet" href="css/16-added-controls-native-style.css">
-
-<link rel="stylesheet" href="css/17-move-parts-tool-placement.css">
-<link rel="stylesheet" href="css/18-move-parts-polish.css">
-<link rel="stylesheet" href="css/19-fx-sheet.css">
-
-<link rel="stylesheet" href="css/20-blockbench-menu-theme.css">
-
-
-<link rel="stylesheet" href="css/21-skin-import-presets-style.css">
-
-
-<link rel="stylesheet" href="css/22-skinpaint-professional-ui.css">
-
-<link rel="stylesheet" href="css/23-body-part-uv-overlay-style.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/editor.css">
+<link rel="stylesheet" href="css/mobile.css">
+<link rel="stylesheet" href="css/polish.css">
 </head><body>
-<div id="splashScreen"><div class="g"><i></i><i></i><i></i><i></i></div><div>Story E. Skin</div></div><script src="js/core/splash-hide.js"></script>
-<script src="js/modules/02-gest-core.js"></script>
+<div id="splashScreen"><div class="g"><i></i><i></i><i></i><i></i></div><div>Story E. Skin</div></div><script src="js/core/boot.js"></script>
 
 <div class="row">
 <button class="b ic" id="mnb" title="Меню" aria-label="Меню"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button class="b on" id="t3">3D</button><button class="b" id="t2">2D</button><i class="sp"></i><button class="b ic on" id="gr" title="Сетка пикселей" aria-label="Сетка пикселей"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></svg></button><button class="b ic" id="parts2d" title="Контуры частей тела в 2D" aria-label="Контуры частей тела в 2D" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3a3 3 0 0 0-3 3v2a3 3 0 0 0-2 3v2a3 3 0 0 0 2 3v2a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-2a3 3 0 0 0 2-3v-2a3 3 0 0 0-2-3V6a3 3 0 0 0-3-3z"/><path d="M12 3v18M6 8h3m6 0h3M6 16h3m6 0h3"/></svg></button><button class="b" id="wsb" title="Модель: Wide ⇄ Slim" aria-label="Переключить модель Wide / Slim">Wide</button><button class="b ic" id="zr" title="Вернуть вид по центру" aria-label="Вернуть вид по центру"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg></button><button class="b ic" id="zb" title="Позы и анимация персонажа" aria-label="Позы и анимация персонажа"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M12 7v7M5 10l7-1.5 7 1.5M12 14l-3.5 7M12 14l3.5 7"/></svg></button><button class="b ic" id="olb" title="Части модели: скрыть или показать" aria-label="Части модели: скрыть или показать"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></button><button class="b ic" id="rfb" title="Референс" aria-label="Референс"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-5 4 4 3-3 4 4"/></svg></button><button class="b ic" id="ly" title="Слои" aria-label="Слои"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg></button><i class="sp"></i><button class="b ic" id="un" title="Отменить" aria-label="Отменить"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button><button class="b ic" id="rd" title="Повторить" aria-label="Повторить"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button><i class="sp"></i><button class="b ic" id="im" title="Открыть картинку (PNG)" aria-label="Открыть картинку (PNG)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/></svg></button><button class="b ic" id="sv" title="Сохранить или скачать" aria-label="Сохранить или скачать"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button><button class="b ic" id="fxbtn" title="Эффекты" aria-label="Эффекты"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9.5" r="5"/><circle cx="15" cy="9.5" r="5"/><circle cx="12" cy="15" r="5"/></svg></button><button class="b ic" id="st" title="Настройки" aria-label="Настройки"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
@@ -40,79 +27,25 @@
 <div id="pm" class="md"><div class="pc"><div id="pv1" class="sl"><select id="ps" class="b"></select><textarea id="pt" rows="8" placeholder="#rrggbb — по одному в строке"></textarea><div class="r"><button class="b" id="pn">Новая</button><button class="b" id="pd">Удалить</button><button class="b" id="pa">+ Текущий цвет</button><button class="b" id="pk">Из текстуры</button><button class="b" id="pf">Из файла</button><button class="b" id="pss">В сохранённые</button></div></div><div class="r"><button class="b on" id="po">Сохранить</button><button class="b" id="pc2">Закрыть</button></div><input type="file" id="pfi" accept=".txt,.gpl,.hex,.json,image/*" hidden></div></div>
 <div id="fxdlg" class="md"><div class="pc fxs"><div class="fx-grab"></div><div class="fx-head"><button class="b ic" id="fxcancel" title="Отмена" aria-label="Отмена"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span id="fxtitle">Эффекты</span><button class="b" id="fxapply" disabled>Готово</button></div><div class="fx-tabs" id="fxtabs"></div><div class="fx-grid" id="fxgrid"></div><div class="fx-hint" id="fxhint">Выбери эффект — он сразу покажется на модели</div><div class="fx-p" id="fxparams" style="display:none"><div class="fx-row"><span id="fxlbl">Сила</span><input type="range" id="fxamount"><span id="fxval"></span></div><div class="fx-sw" id="fxsw" style="display:none"></div><div class="fx-mode" id="fxmode"><button class="b on" data-m="new">Новым слоем</button><button class="b" data-m="layer">К этому слою</button></div></div></div></div>
 
-<script src="js/core/loader-three-and-hints.js"></script><link rel="stylesheet" href="css/24-color-wheel.css">
-<script src="js/modules/04-color-wheel.js"></script>
-<link rel="stylesheet" href="css/25-fx-panel.css">
-<script src="js/modules/05-fx-init.js"></script>
-<script src="js/modules/06-fx2-timeline-video-backup.js"></script>
-<link rel="stylesheet" href="css/26-polish.css">
-<script src="js/modules/07-touch-polish.js"></script>
-<link rel="stylesheet" href="css/27-declutter-full-mode.css">
-<script src="js/modules/08-toolbar-overflow.js"></script>
-<link rel="stylesheet" href="css/28-visual-finish.css">
-<link rel="stylesheet" href="css/29-raw-edges.css">
-<script src="js/modules/09-ergonomics-misc.js"></script>
-<link rel="stylesheet" href="css/30-polish-pack.css">
-<script src="js/modules/10-polish-pack-js.js"></script>
-<link rel="stylesheet" href="css/31-ergo-pack.css">
-<script src="js/modules/11-ergo-pack-js.js"></script>
-<link rel="stylesheet" href="css/32-ergo-pack2.css">
-<script src="js/modules/12-ergo-pack2-js.js"></script>
-<link rel="stylesheet" href="css/33-saved-drawer.css">
-<script src="js/modules/13-saved-drawer-js.js"></script>
-<link rel="stylesheet" href="css/34-tidy-pack.css">
-<script src="js/modules/14-tidy-pack-js.js"></script>
-<script src="js/modules/15-ib-fit-js.js"></script>
-<link rel="stylesheet" href="css/35-swap-pack.css">
-<script src="js/modules/16-swap-pack-js.js"></script>
-<link rel="stylesheet" href="css/36-bolt-pack.css">
-<script src="js/modules/17-bolt-pack-js.js"></script>
-<link rel="stylesheet" href="css/37-mn-redesign.css">
-<script src="js/modules/18-mn-redesign-js.js"></script>
-
-
-<script src="js/modules/19-double-tap-zoom.js"></script>
-
-<link rel="stylesheet" href="css/38-multi-workspace-style.css">
-<script src="js/modules/20-multi-workspace-js.js"></script>
-
-
-<script src="js/modules/21-live-3d-preview.js"></script>
-<link rel="stylesheet" href="css/39-mp-compact.css"><link rel="stylesheet" href="css/40-bb-editor-theme.css"><link rel="stylesheet" href="css/41-ergo-layout.css"><script src="js/modules/22-move-secondary-buttons.js"></script><link rel="stylesheet" href="css/42-micro-details.css"><script src="js/modules/23-micro-details-js.js"></script><link rel="stylesheet" href="css/43-ui-scale-layout.css"><script src="js/modules/24-ui-scale-layout-js.js"></script><link rel="stylesheet" href="css/44-themes-css.css"><script src="js/modules/25-themes-js.js"></script><link rel="stylesheet" href="css/45-b1-style.css">
-<script src="js/modules/26-b1-js.js"></script>
-<link rel="stylesheet" href="css/46-b2-style.css">
-<script src="js/modules/27-b2-js.js"></script>
-<link rel="stylesheet" href="css/47-b3-style.css">
-<script src="js/modules/28-b3-js.js"></script>
-<script src="js/modules/29-b4-js.js"></script>
-<link rel="stylesheet" href="css/48-b5-style.css">
-<script src="js/modules/30-b5-js.js"></script>
-<link rel="stylesheet" href="css/49-calm-style.css">
-<link rel="stylesheet" href="css/50-fix1-style.css">
-<script src="js/modules/31-fix1-js.js"></script>
-<script src="js/modules/32-fix2-js.js"></script>
-<link rel="stylesheet" href="css/51-bb2-style.css">
-<script src="js/modules/33-bb2-js.js"></script>
-<link rel="stylesheet" href="css/52-bb3-style.css">
-<script src="js/modules/34-s1-js.js"></script>
-<link rel="stylesheet" href="css/53-s2-style.css">
-<script src="js/modules/35-s2-js.js"></script>
-<link rel="stylesheet" href="css/54-s3-style.css">
-<script src="js/modules/36-s3-js.js"></script>
-<link rel="stylesheet" href="css/55-fix3-style.css">
-<script src="js/modules/37-fix3-js.js"></script>
-<script src="js/modules/38-qc-js.js"></script>
-<link rel="stylesheet" href="css/56-fix-ref.css">
-<link rel="stylesheet" href="css/57-gesture-settings.css">
-<script src="js/modules/39-gest-ui.js"></script>
-<link rel="stylesheet" href="css/58-fix-light.css">
-<link rel="stylesheet" href="css/59-fix-ring.css">
-<link rel="stylesheet" href="css/60-fix-shades.css">
-<link rel="stylesheet" href="css/61-cur-ring.css">
-<script src="js/modules/40-cur-ring-js.js"></script>
-<link rel="stylesheet" href="css/62-floor-style.css">
-<link rel="stylesheet" href="css/63-floor-style2.css">
-<script src="js/modules/41-floor-js.js"></script>
-<script src="js/modules/42-tod-js.js"></script>
-<script src="js/modules/43-gradbg-js.js"></script>
+<script src="js/core/util.js"></script>
+<script src="js/core/loader-three-and-hints.js"></script>
+<script src="js/editor/timeline/00-fx2-dict.js"></script>
+<script src="js/editor/timeline/01-color-wheel.js"></script>
+<script src="js/editor/timeline/02-fx-init.js"></script>
+<script src="js/editor/timeline/03-fx2-timeline-video.js"></script>
+<script src="js/ui/controls/01-touch-polish.js"></script>
+<script src="js/ui/controls/02-toolbar-ergonomics.js"></script>
+<script src="js/ui/controls/03-saved-tidy-fit-swap.js"></script>
+<script src="js/ui/workspace/01-doubletap-multiworkspace.js"></script>
+<script src="js/ui/workspace/02-live-3d-preview.js"></script>
+<script src="js/ui/workspace/03-secondary-microdetails-uiscale.js"></script>
+<script src="js/ui/workspace/04-themes.js"></script>
+<script src="js/editor/tools/01-b1-b2.js"></script>
+<script src="js/editor/tools/02-b3.js"></script>
+<script src="js/editor/tools/03-b4-b5-fixes.js"></script>
+<script src="js/editor/tools/04-s1.js"></script>
+<script src="js/editor/tools/05-s2.js"></script>
+<script src="js/editor/tools/06-s3.js"></script>
+<script src="js/editor/tools/07-fix3-qc.js"></script>
+<script src="js/ui/extras.js"></script>
 </body></html>
