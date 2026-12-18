@@ -1,0 +1,37 @@
+
+/* Кнопка перемещения частей — в самом низу панели инструментов */
+#tb #movePartsBtn{position:relative;margin-top:6px;flex:none}
+#tb #movePartsBtn::before{content:"";position:absolute;left:9px;right:9px;top:-4px;height:1px;background:var(--bd);pointer-events:none}
+#tb.hz #movePartsBtn{margin-top:0;margin-left:6px}
+#tb.hz #movePartsBtn::before{left:-4px;right:auto;top:9px;bottom:9px;width:1px;height:auto}
+/* Пока включено перемещение, другие инструменты не подсвечиваются (нет двух «активных» сразу) */
+body.mp-on #tb [data-t].on{background:transparent;color:var(--fg)}
+body.mp-on #tb .tw.on .gb{display:none}
+body.mp-on #hint{opacity:0}
+/* Панель: по центру снизу, не перекрывает панели слева/справа, под окнами меню */
+#movePartsPanel{z-index:4;box-sizing:border-box;left:calc((100% - min(280px,calc(100% - 132px)))/2);right:auto;bottom:26px;width:min(280px,calc(100% - 132px));max-height:calc(100% - 16px);overflow:auto;overscroll-behavior:contain;gap:6px;padding:10px;background:color-mix(in srgb,var(--card) calc(var(--pa)*100%),transparent);scrollbar-width:none}
+#movePartsPanel::-webkit-scrollbar{display:none}
+html.glass #movePartsPanel{bottom:calc(78px*var(--u));background:color-mix(in srgb,var(--card) calc(var(--pa)*55%),transparent);-webkit-backdrop-filter:blur(var(--bl)) saturate(1.6);backdrop-filter:blur(var(--bl)) saturate(1.6);border-color:color-mix(in srgb,var(--fg) 12%,transparent)}
+#movePartsPanel>.hd{flex:none;margin:-4px 0 -2px;touch-action:none;cursor:grab}
+#movePartsPanel .mp-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#movePartsTitle{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#movePartsPanel .mp-head .b{flex:none;height:28px;min-height:28px;padding:0 12px;background:var(--tint);color:var(--ac);box-shadow:none}
+#movePartsPanel.has-selection #movePartsHint{display:none}
+#movePartsHint{font-size:11px;line-height:1.3}
+#movePartsPanel.has-selection .mp-arrows{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#movePartsPanel .mp-arrows .b{width:auto;min-width:0;padding:0;height:32px;font-weight:600;font-variant-numeric:tabular-nums}
+#movePartsPanel .mp-step{justify-content:space-between;color:var(--mu)}
+#movePartsPanel .mp-step input{width:96px;text-align:center}
+#movePartsPanel .mp-step input,#movePartsPanel .mp-coords input{height:30px;font-size:13px}
+#movePartsPanel .mp-coords input{text-align:center;padding:0 4px}
+#movePartsPanel .mp-coords label{color:var(--mu)}
+#movePartsPanel .mp-actions .b{height:32px;min-height:32px;padding:0 8px;font-size:12px;color:var(--ac);background:transparent;box-shadow:inset 0 0 0 1px var(--bd)}
+#movePartsPanel .mp-actions .b:active{background:var(--tint)}
+#movePartsPanel .mp-modes,#movePartsPanel .mp-rot{display:none}
+#movePartsPanel.has-selection .mp-modes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#movePartsPanel.has-selection .mp-rot{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:center}
+#movePartsPanel .mp-rot label{display:flex;flex-direction:column;gap:2px;color:var(--mu);font-size:11px}
+#movePartsPanel .mp-rot input{width:100%;min-width:0;box-sizing:border-box;height:30px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg);padding:0 4px;text-align:center;font-size:13px}
+#movePartsPanel .mp-modes .b.on{background:var(--tint);color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+
+@media(max-width:520px){#movePartsPanel{padding:8px;gap:5px;width:min(280px,calc(100% - 132px))}}

@@ -1,0 +1,7 @@
+
+/* шахматка Blockbench и в 3D, и в 2D */
+:root[data-bg="blockbench"] #stage{background:conic-gradient(#111418 25%,#161a1f 0 50%,#111418 0 75%,#161a1f 0) 0 0/32px 32px!important}
+:root[data-bg="blockbench"] #v2{background:none}
+/* активный инструмент слева: сплошной синий с тёмным значком, как у кисти в Blockbench */
+:root:not([data-skin]) #tb .b.on{background:#3b8bff;color:#0b0e13;box-shadow:none}
+:root:not([data-skin]) #tb .b.on::before{display:none}

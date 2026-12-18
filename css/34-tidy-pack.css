@@ -1,0 +1,10 @@
+
+#tp{max-width:min(220px,calc(100% - 130px))}
+#tp label span{min-width:30px}
+#tp .r .b{flex:1 1 auto}
+#stage:has(#tp[style*="flex"]) #ib{display:none}
+#ib{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;padding:5px 9px;box-sizing:border-box}
+#qn{display:none}
+#qd{display:none}#stage.qon #qd{display:flex}
+#qt{position:absolute;right:8px;bottom:8px;z-index:4;width:34px;height:34px;padding:0;border-radius:12px;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;opacity:.55;background:var(--card)}
+#stage.qon #qt{display:none}

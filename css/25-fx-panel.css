@@ -1,0 +1,1 @@
+#fxp{display:none;position:fixed;right:8px;top:calc(52px + env(safe-area-inset-top,0px));z-index:6;flex-direction:column;gap:6px;max-width:240px;padding:8px;background:var(--card);border:1px solid var(--bd);border-radius:12px}#fxp .b{text-align:left}

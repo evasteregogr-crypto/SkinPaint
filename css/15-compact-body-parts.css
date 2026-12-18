@@ -1,0 +1,14 @@
+
+/* Компактная панель видимости частей модели */
+#ol{width:min(190px,calc(100% - 92px));max-height:min(62%,460px);padding:9px;gap:6px;border-radius:14px}
+#ol>b{font-size:12px;line-height:1.2}
+#ol .hn{font-size:10px;line-height:1.25;opacity:.72;max-height:2.5em;overflow:hidden}
+#ol .r{gap:4px;flex-wrap:nowrap}
+#ol .r .b{height:27px;padding:0 7px;font-size:11px;border-radius:8px;min-width:0}
+#olt{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#ol .tr{min-height:25px;padding-top:1px;padding-bottom:1px;gap:1px;border-radius:6px}
+#ol .tr i{width:17px;font-size:12px;flex:none}
+#ol .tr .ey{width:19px}
+#ol .tr .ey svg{width:15px;height:15px}
+#ol .tr span{font-size:11px;line-height:1.2}
+@media(max-width:520px){#ol{width:min(174px,calc(100% - 84px));max-height:55%;padding:8px;gap:5px}#ol .hn{font-size:9px}#ol .tr{min-height:23px}}

@@ -1,0 +1,42 @@
+
+#mn{padding:max(14px,env(safe-area-inset-top)) 14px max(22px,env(safe-area-inset-bottom))}
+#mn::before,#mn::after{opacity:.14}
+#mn>.hero,#mn>.cols,#mn>#gsec{max-width:680px;margin-left:auto;margin-right:auto}
+/* шапка: компактная и спокойная */
+#mn .hero{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center;padding:4px 2px 0;margin-bottom:14px}
+#mn .hero .cw{width:68px;height:68px}
+#mn .hero h1{font-size:24px;letter-spacing:-.02em}
+#mn .hero p{font-size:12px;margin-top:3px}
+#mn .hero>.r{grid-column:1/-1;display:flex;flex-direction:row;align-items:stretch;flex-wrap:wrap;gap:8px;margin-top:14px}
+#mn .hero>.r .b[data-a=close]{order:-1;flex:1 1 100%;min-height:48px;font-size:15px}
+#mn .hero>.r .b:not([data-a=close]){flex:1 1 0;min-height:36px;font-size:12px;font-weight:500;color:var(--mu)}
+/* кнопки и поля: плоские, одна главная на раздел */
+#mn .b{min-height:42px;padding:9px 14px;border-radius:12px;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;text-align:center}
+#mn .b:not(.on){background:transparent}
+#mn .b.on{box-shadow:none}
+#mn .fi{height:42px;border-radius:12px;background:transparent}
+/* карточки */
+#mn .cols{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:10px}
+@media(min-width:700px){#mn .cols{grid-template-columns:1fr 1fr}}
+#mn section{gap:10px;padding:14px;border-radius:20px;background:var(--card);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+#mn h4{display:flex;align-items:center;justify-content:space-between;margin:0;font-size:11px;letter-spacing:.09em;color:var(--mu)}
+#mn #ml{gap:6px}
+#mn #ml .it{min-height:48px;padding:6px 10px}
+#mn #gsec{margin-top:0!important}
+/* кнопки из одних кнопок — одним рядом; вторичные тише */
+#mn section>.r:not(:has(input))>.b{flex:1 1 0;min-height:38px;font-size:13px;font-weight:500;color:var(--mu)}
+/* «Сохранённые скины» */
+#mn #svb{justify-content:space-between;min-height:46px;font-size:14px}
+#mn #svb::after{content:"›";font-size:20px;line-height:1;color:var(--mu)}
+/* генератор градиентов спрятан, пока не нужен */
+#mn #gsec h4{cursor:pointer;-webkit-user-select:none;user-select:none}
+#mn #gsec h4::after{content:"⌄";font-size:16px;line-height:1;transition:transform .2s}
+#mn #gsec.open h4::after{transform:rotate(180deg)}
+#mn #gsec:not(.open)>:not(h4){display:none}
+#mn #gsec:not(.open){padding-top:12px;padding-bottom:12px}
+#mn #gp{height:40px;border-radius:12px}
+#mn #gsec input[type=color]{width:40px;height:40px}
+/* окно со скинами справа */
+#skd{border-radius:22px 0 0 22px;width:min(400px,94vw)}
+#skd .sh{font-size:15px}
+#skd #ms{gap:8px}

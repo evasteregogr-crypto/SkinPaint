@@ -1,0 +1,5 @@
+
+#tb #movePartsBtn{display:none!important}
+body:has(#t3.on):not(.lite) #tb #movePartsBtn{display:flex!important}
+#tb #movePartsBtn{align-items:center;justify-content:center;flex:none}
+#tb #movePartsBtn.on{background:var(--tint);color:var(--ac)}

@@ -1,0 +1,10 @@
+
+#tb .b{width:40px;height:40px;font-size:18px}#tb .hd{width:40px}
+#tb .b,#vr .b,#qd .b,#sb .b{position:relative}
+#tb .b::after,#vr .b::after,#qd .b::after,#sb .b::after{content:"";position:absolute;inset:-3px}
+input[type=range]{min-height:28px}
+#qh{width:16px;text-align:center;opacity:.5;font-size:15px;line-height:1;cursor:grab;touch-action:none;padding:8px 0}
+#qd,#qn{transition:opacity .15s}
+#qn{z-index:3;max-width:min(46%,420px);pointer-events:none}
+#stage.drw #qd,#stage.drw #qn{opacity:.22;pointer-events:none}
+#ol>b,.mp-head{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}

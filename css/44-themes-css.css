@@ -1,0 +1,19 @@
+
+/* фон рабочей области */
+:root[data-bg] #stage{background:var(--bgimg)!important}
+/* меню проектов в цвет темы */
+:root[data-skin] #mn{--mn-bg:var(--t-bg);--mn-panel:var(--t-panel);--mn-panel2:var(--t-panel2);--mn-line:var(--t-line);--mn-text:var(--t-fg);--mn-muted:var(--t-mu);--mn-blue:var(--t-acc)}
+:root[data-skin] #mn .b{background:var(--t-panel3)!important;color:var(--t-fg)!important;border-color:var(--t-line)!important}
+:root[data-skin] #mn .b.on,:root[data-skin] #mn .hero>.r .b[data-a=close]{background:var(--t-sel)!important;border-color:var(--t-acc)!important;color:#fff!important}
+:root[data-skin] #mn #ml .it,:root[data-skin] #mn #ms .it{background:var(--t-panel2)!important;border-color:var(--t-line)!important}
+:root[data-skin] #mn #ml .it.on,:root[data-skin] #mn #ms .it.on{background:var(--t-tint)!important;border-color:var(--t-acc)!important}
+:root[data-skin] #mn .fi{background:var(--t-input)!important;color:var(--t-fg)!important;border-color:var(--t-line)!important}
+:root[data-skin] #mn h4{color:var(--t-mu)!important}
+/* раздел «Тема и фон» в настройках */
+#sm .pc{overflow-y:auto}
+#themeSet{display:flex;flex-direction:column;gap:8px}
+#themeSet .tgrid{display:flex;flex-wrap:wrap;gap:6px}
+#themeSet .tc{display:flex;flex-direction:column;align-items:center;gap:3px;width:64px;padding:4px;border:2px solid var(--bd);border-radius:7px;background:transparent;color:var(--fg);font:600 10px/1.15 system-ui;text-align:center}
+#themeSet .tc .sw2{width:100%;height:28px;border-radius:4px;border:1px solid rgba(128,128,128,.35)}
+#themeSet .tc.on{border-color:var(--ac);background:var(--tint)}
+#themeSet .rnd{align-self:flex-start}

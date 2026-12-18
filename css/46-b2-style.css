@@ -1,0 +1,5 @@
+
+#b2q{display:flex;gap:2px;flex:none}
+#b2q .b{width:calc(23px*var(--u,1));padding:0;font-size:13px}
+#b2d .pc select.b{flex:1;min-width:0}
+#b2T.on{background:var(--tint);color:var(--ac)}

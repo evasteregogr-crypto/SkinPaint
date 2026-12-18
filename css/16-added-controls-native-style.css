@@ -1,0 +1,100 @@
+
+/* Дополнительные инструменты оформлены в общей визуальной системе SkinPaint */
+#fxbtn,#movePartsBtn{
+  height:34px;
+  padding:0 10px;
+  border:0;
+  border-radius:10px;
+  background:transparent;
+  color:var(--fg);
+  font:inherit;
+  font-weight:500;
+  box-shadow:none;
+  transition:background .12s,color .12s;
+}
+#fxbtn:active,#movePartsBtn:active{background:var(--tint)}
+#fxbtn.on,#movePartsBtn.on{
+  background:var(--tint);
+  color:var(--ac);
+}
+#movePartsPanel{
+  border:1px solid var(--bd);
+  border-radius:16px;
+  background:var(--card);
+  color:var(--fg);
+  box-shadow:0 8px 30px rgba(0,0,0,.14);
+  padding:12px;
+  gap:9px;
+  font:13px/1.35 -apple-system,system-ui,"SF Pro Text","Segoe UI",sans-serif;
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+}
+#movePartsPanel b{font-size:12px;font-weight:600;color:var(--mu)}
+#movePartsPanel .b,#fxp .b{
+  min-height:32px;
+  height:34px;
+  padding:0 10px;
+  border:0;
+  border-radius:10px;
+  background:transparent;
+  color:var(--fg);
+  font:inherit;
+  font-weight:500;
+  box-shadow:inset 0 0 0 1px var(--bd);
+  transition:background .12s,color .12s,transform .12s;
+}
+#movePartsPanel .b:active,#fxp .b:active{background:var(--tint);transform:scale(.98)}
+#movePartsPanel .b.on,#fxp .b.on{
+  background:var(--tint);
+  color:var(--ac);
+  box-shadow:inset 0 0 0 1px var(--ac);
+}
+#movePartsPanel .mp-arrows .b{font-weight:600}
+#movePartsPanel .mp-step input,
+#movePartsPanel .mp-coords input{
+  height:32px;
+  border:1px solid var(--bd);
+  border-radius:10px;
+  background:var(--bg);
+  color:var(--fg);
+  padding:0 8px;
+  font:inherit;
+  outline:none;
+  box-sizing:border-box;
+}
+#movePartsPanel .mp-step input:focus,
+#movePartsPanel .mp-coords input:focus{
+  border-color:var(--ac);
+  box-shadow:0 0 0 2px var(--tint);
+}
+#movePartsHint{color:var(--mu);font-size:12px}
+#movePartsPanel .mp-actions .b:first-child{
+  color:var(--ac);
+}
+#movePartsPanel .mp-actions .b:last-child{
+  background:var(--tint);
+  color:var(--ac);
+  box-shadow:none;
+}
+#fxp{
+  background:var(--card);
+  border:1px solid var(--bd);
+  border-radius:16px;
+  padding:8px;
+  gap:4px;
+  box-shadow:0 8px 30px rgba(0,0,0,.14);
+}
+#fxp .b{text-align:left;justify-content:flex-start}
+#fxb{
+  border:0;
+  border-radius:10px;
+  background:transparent;
+  color:var(--fg);
+}
+#fxb:active,#fxb.on{background:var(--tint);color:var(--ac)}
+#fxdlg .pc .b{box-shadow:inset 0 0 0 1px var(--bd)}
+#fxdlg .pc .b.on{box-shadow:inset 0 0 0 1px var(--ac)}
+@media(max-width:520px){
+  #movePartsPanel{padding:10px;gap:7px}
+  #movePartsPanel .b{height:32px;min-height:32px}
+}

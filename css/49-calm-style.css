@@ -1,0 +1,11 @@
+
+/* Без дёрганья: нет залипающего hover-масштаба на тач-экране, нет «пружинки»/сжатия на панелях, нет микро-прокрутки */
+@media (hover:none),(pointer:coarse){.sw:hover,#vs i:hover,#pmir .sw:hover,#bsh i:hover,#tb .b:hover{transform:none!important}}
+#tb .b.on{animation:none!important}
+#tb .b:active,#vr .b:active,#vs i:active,#pmir .sw:active,#bsh i:active,.sw:active{transform:none!important}
+#tb .b,#vr .b,#vs i,#pmir .sw,.sw{transition:background-color .12s,color .12s,box-shadow .12s!important}
+#vs,#pmir,#tb{overscroll-behavior:contain;overflow-anchor:none;scrollbar-width:none}
+#vs::-webkit-scrollbar,#pmir::-webkit-scrollbar{display:none}
+#vs,#pmir{padding:3px!important}
+#vs i::after,#pmir .sw::after{inset:-2px!important}
+#tb:not(.hz){touch-action:pan-y}

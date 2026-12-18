@@ -1,0 +1,18 @@
+
+/* дерганье: панель с оттенками и инструментами не меняет размер/не перерисовывается */
+#vs,#pmir,#tp,#ol,#olt{scrollbar-width:none}
+#vs::-webkit-scrollbar,#pmir::-webkit-scrollbar,#tp::-webkit-scrollbar,#ol::-webkit-scrollbar,#olt::-webkit-scrollbar{display:none}
+#tp{animation:none!important}
+@media(hover:none){.sw:hover,#vs i:hover{transform:none!important}}
+#tb .tw.on .gb{position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;min-width:0;padding:0;border-radius:50%;background:var(--card);border:1px solid var(--bd);box-shadow:0 1px 4px rgba(0,0,0,.35);z-index:1}
+#tb .tw.on .gb svg{width:11px;height:11px}
+#tb .tw .gb::after{inset:-6px}
+/* быстрое меню: компактное, по центру снизу, не лезет на инструменты */
+#qd{flex-wrap:wrap;justify-content:center;max-width:min(214px,calc(100% - 132px))}
+#qd i{display:none}
+#stage.qon #qd:not([style*="left"]){left:50%;right:auto;transform:translateX(-50%)}
+/* 3D-превью в 2D: всё остальное поднимается над ним */
+#stage.pv #qd:not([style*="left"]){bottom:calc(var(--pvh,0px) + 8px)}
+#stage.pv #tb,#stage.pv #vr,#stage.pv #tp,#stage.pv #ol{max-height:calc(100% - var(--pvh,0px) - 12px)}
+#stage.pv #bbStat{bottom:calc(var(--pvh,0px) + 8px)!important}
+#stage.pv #hint{bottom:calc(var(--pvh,0px) + 10px)!important}
