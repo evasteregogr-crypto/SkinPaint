@@ -1,1 +1,0 @@
-setTimeout(function(){var e=document.getElementById("splashScreen");if(e){e.style.opacity=0;setTimeout(function(){e.remove()},500)}},8000)
