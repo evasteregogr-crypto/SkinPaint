@@ -63,3 +63,8 @@ $('bgsv').onclick=()=>{if(!window.SPGBG){T('Загрузка…');return}window.
 bgl.addEventListener('click',e=>{const c=e.target.closest('.bc');if(!c)return;const i=+c.dataset.i,a=jr(BK).filter(okc);if(e.target.closest('[data-x]')){a.splice(i,1);jw(BK,a,60);drawB();return}if(!a[i]||!window.SPGBG)return;window.SPGBG.apply(a[i]);T('Фон применён');const b=mn.querySelector('[data-a=close]');if(b)b.click()});
 drawB();
 })()}catch(e){console.error('menu-tabs.js',e)}
+
+/* стартовый экран: открыть меню при запуске, когда ядро готово */
+try{(()=>{let n=0;(function auto(){const b=document.getElementById('mnb'),mn=document.getElementById('mn');
+if(b&&mn&&b.onclick&&typeof kvGet==='function'){Promise.all([kvGet('lib'),kvGet('mods')]).then(()=>{if(mn.style.display!=='block')b.click()}).catch(()=>{});return}
+if(n++<240)setTimeout(auto,250)})()})()}catch(e){console.error('menu-tabs.js start',e)}
