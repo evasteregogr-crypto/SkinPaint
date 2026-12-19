@@ -1,6 +1,6 @@
 /* 08-loop-newskin.fn — ФУНКЦИИ зоны (объявления). Грузятся ДО остальных файлов ядра (замена hoisting монолита). */
 function loop(){cancelAnimationFrame(af);const f=t=>{if(!anim||document.hidden||view!=='3d'){af=0;return}const s=Math.sin(t/1000*(anim==='run'?9:5.5)),A=(anim==='run'?55:32)*Math.PI/180;jt.forEach(g=>g.rotation.set(0,0,0));
- if(anim==='wave')jt[2].rotation.z=-165*Math.PI/180+s*.3;else{jt[2].rotation.x=A*s;jt[3].rotation.x=-A*s;jt[4].rotation.x=-A*s;jt[5].rotation.x=A*s}req();af=requestAnimationFrame(f)};if(!document.hidden&&view==='3d')af=requestAnimationFrame(f)}
+ if(anim==='wave')jt[2].rotation.z=-165*Math.PI/180+s*.3;else{jt[2].rotation.x=A*s;jt[3].rotation.x=-A*s;jt[4].rotation.x=-A*s;jt[5].rotation.x=A*s}reqV();af=requestAnimationFrame(f)};if(!document.hidden&&view==='3d')af=requestAnimationFrame(f)}
 
 function setInfo(x,y){try{if(x!=null){ix=x;iy=y}$('ib').textContent=(NM[tool]||(view==='2d'?'Сдвиг':'Вращение'))+(ix>=0?'  ·  '+ix+', '+iy:'')+'  ·  '+color+'  ·  '+layers[al].n}catch(e){}}
 function drawGz(){const g=$('gz').getContext('2d');g.clearRect(0,0,64,64);const q=pivot.quaternion;

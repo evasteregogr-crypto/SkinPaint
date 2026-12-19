@@ -1,8 +1,8 @@
 /* 04-view-input.fn — ФУНКЦИИ зоны (объявления). Грузятся ДО остальных файлов ядра (замена hoisting монолита). */
-function rot(dx,dy){pivot.rotation.y+=dx*.01;pivot.rotation.x=Math.max(-1.5,Math.min(1.5,pivot.rotation.x+dy*.01));req()}
-function pan(dx,dy){const u=2*Math.tan(cam.fov*Math.PI/360)*Math.max(Math.abs(cp.z),3)/cv.clientHeight;cp.x-=dx*u;cp.y+=dy*u;req()}
+function rot(dx,dy){pivot.rotation.y+=dx*.01;pivot.rotation.x=Math.max(-1.5,Math.min(1.5,pivot.rotation.x+dy*.01));reqV()}
+function pan(dx,dy){const u=2*Math.tan(cam.fov*Math.PI/360)*Math.max(Math.abs(cp.z),3)/cv.clientHeight;cp.x-=dx*u;cp.y+=dy*u;reqV()}
 function zoomAt(cx,cy,f){const r=cv.getBoundingClientRect(),nx=(cx-r.left)/r.width*2-1,ny=-((cy-r.top)/r.height)*2+1,t=Math.tan(cam.fov*Math.PI/360),m0=(1-1/f)*Math.max(Math.abs(cp.z),1.5),m=cp.z-Math.max(3,Math.min(400,cp.z-m0));
- cp.x+=nx*t*cam.aspect*m;cp.y+=ny*t*m;cp.z-=m;req()}
+ cp.x+=nx*t*cam.aspect*m;cp.y+=ny*t*m;cp.z-=m;reqV()}
 function hit(e,first){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);
  cam.position.copy(cp);cam.updateMatrixWorld();scene.updateMatrixWorld(true);
  rc.setFromCamera(ndc,cam);const hs=rc.intersectObjects((tool==='pick'?base.concat(over):(layer?over:base)).filter(m=>m.visible),false);let h=hs[0];if(tool==='pick'&&hs.length){comp();h=hs.find(q=>{if(!q.uv)return false;const x=Math.max(0,Math.min(TW-1,Math.floor(q.uv.x*TW))),y=Math.max(0,Math.min(TH-1,Math.floor((1-q.uv.y)*TH)));return XC.getImageData(x,y,1,1).data[3]>0})||h}if(!h||!h.uv)return;
