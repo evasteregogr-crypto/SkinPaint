@@ -15,8 +15,8 @@ function openSP(){renderSP();$('sp').style.display='flex'}
 function extractPhotoColors(img,n){const k=Math.min(1,96/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.max(1,Math.round(img.naturalWidth*k)),h=Math.max(1,Math.round(img.naturalHeight*k)),cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,w,h);const d=x.getImageData(0,0,w,h).data,m=new Map();
  for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;const key=(d[i]>>4)<<8|(d[i+1]>>4)<<4|(d[i+2]>>4),o=m.get(key)||[0,0,0,0];o[0]+=d[i];o[1]+=d[i+1];o[2]+=d[i+2];o[3]++;m.set(key,o)}
  const s=[...m.values()].sort((a,b)=>b[3]-a[3]).map(o=>[Math.round(o[0]/o[3]),Math.round(o[1]/o[3]),Math.round(o[2]/o[3])]),out=[];
- for(const t of [48,32,16,0]){for(const c of s){if(out.length>=n)break;if(!out.includes(c)&&out.every(p=>Math.hypot(p[0]-c[0],p[1]-c[1],p[2]-c[2])>=t))out.push(c)}if(out.length>=n)break}
- return out.map(c=>r2h(...c))}
+ for(const t of [48,32,22]){for(const c of s){if(out.length>=n)break;if(!out.includes(c)&&out.every(p=>Math.hypot(p[0]-c[0],p[1]-c[1],p[2]-c[2])>=t))out.push(c)}if(out.length>=n)break}
+ return [...new Set(out.map(c=>r2h(...c)))]}
 function renderPF(){$('pfg').innerHTML=PF.c.map((h,i)=>'<div data-i="'+i+'" style="width:64px;cursor:pointer"><div style="height:44px;border-radius:8px;background:'+h+';box-shadow:inset 0 0 0 1px var(--bd)'+(i===PF.s?',0 0 0 2px var(--card),0 0 0 4px var(--ac)':'')+'"></div><small style="font-size:10px">'+h+'</small></div>').join('');
  $('pfh').textContent=PF.c.length?'Цветов: '+PF.c.length+'. Нажми на цвет, чтобы выбрать: ◀ ▶ двигают, «Удалить» убирает.':'Все цвета удалены.'}
 function pfHsl(h){const r=parseInt(h.slice(1,3),16)/255,g=parseInt(h.slice(3,5),16)/255,b=parseInt(h.slice(5,7),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let s=d?d/(1-Math.abs(2*l-1)):0,hh=0;if(d){hh=mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4;hh*=60}return[hh,s,l]}
