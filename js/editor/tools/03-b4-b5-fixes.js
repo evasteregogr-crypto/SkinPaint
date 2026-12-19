@@ -137,7 +137,7 @@ try{
  };
  new MutationObserver(apply).observe(root,{attributes:true,attributeFilter:['data-bg']});apply();
  /* GIF / видео / снимок получают тот же цвет фона */
- const b0=window.bgCol;window.bgCol=function(){return root.getAttribute('data-bg')==='blockbench'&&!cfg.bp?'#12151a':b0.apply(this,arguments)};
+ const b0=window.bgCol;window.bgCol=function(){return root.getAttribute('data-bg')==='blockbench'&&!cfg.bp?(window.spBB?window.spBB.mid:'#12151a'):b0.apply(this,arguments)};
 })();
 }catch(e){console.error("32-fix2-js.js",e)}
 
@@ -149,11 +149,12 @@ try{
  const root=document.documentElement;let saved=null;
  const apply=()=>{
   const on=root.getAttribute('data-bg')==='blockbench';
-  if(on&&!saved){saved={c2:cfg.c2,ca:cfg.ca,cb:cfg.cb};cfg.c2='checker';cfg.ca='#161a1f';cfg.cb='#111418'}
+  if(on&&!saved){saved={c2:cfg.c2,ca:cfg.ca,cb:cfg.cb};cfg.c2='checker';const k=window.spBB;cfg.ca=k?k.b:'#161a1f';cfg.cb=k?k.a:'#111418'}
   else if(!on&&saved){cfg.c2=saved.c2;cfg.ca=saved.ca;cfg.cb=saved.cb;saved=null}
-  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=on?'#12151a':m.content;
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=on?(window.spBB?window.spBB.mid:'#12151a'):m.content;
   req();
  };
  new MutationObserver(apply).observe(root,{attributes:true,attributeFilter:['data-bg']});apply();
+ addEventListener('sp-bbcols',()=>{if(!saved)return;const k=window.spBB;if(k){cfg.ca=k.b;cfg.cb=k.a;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=k.mid;req()}});
 })();
 }catch(e){console.error("33-bb2-js.js",e)}
