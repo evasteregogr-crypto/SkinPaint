@@ -178,3 +178,16 @@ input{caret-color:var(--ac)}
 :root[data-theme="light"]:not([data-skin]) #mn .fi{background:#fff!important;color:#202633!important;border-color:#d9dee8!important}
 :root[data-theme="light"]:not([data-skin]) #mn h4{color:#687386!important}
 :root[data-theme="light"]:not([data-skin]) #mn .hero h1 span{color:#2869dc!important}
+/* ── Главное меню: кнопки слева, большой персонаж справа ── */
+#mn .hp{position:relative;height:36vh;min-height:230px;max-width:680px;margin:0 auto 12px;border-radius:20px;overflow:hidden;touch-action:none;cursor:grab;background:radial-gradient(120% 90% at 50% 40%,rgba(105,170,255,.22),transparent 62%),linear-gradient(180deg,rgba(255,255,255,.04),rgba(0,0,0,.18));box-shadow:inset 0 0 0 1px var(--bd)}
+#mn .hp::after{content:"";position:absolute;left:50%;bottom:9%;width:62%;height:22px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(105,170,255,.35),rgba(0,0,0,.4) 55%,transparent);pointer-events:none}
+#hc{display:block;width:100%;height:100%;position:relative;z-index:1}
+#mn .mnav{display:flex;flex-direction:column;gap:8px;max-width:680px;margin:0 auto 14px}
+#mn .mnav .b{justify-content:flex-start!important;gap:14px;min-height:54px!important;padding:0 18px!important;font-size:16px!important;font-weight:650!important;border-radius:14px!important;transition:transform .15s,background .15s}
+#mn .mnav .b i{font-style:normal;width:22px;text-align:center;opacity:.85}
+#mn .mnav .b:hover{transform:translateX(4px)}
+@media (min-width:760px) and (min-aspect-ratio:1/1){
+ #mn{padding-right:calc(48% + 8px)!important}
+ #mn .hp{position:fixed;top:0;right:0;bottom:0;width:48%;height:auto;min-height:0;max-width:none;margin:0;border-radius:0}
+ #mn .mnav .b{min-height:60px!important;font-size:17px!important}
+}
