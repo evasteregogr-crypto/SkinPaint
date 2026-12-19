@@ -82,6 +82,7 @@ gUp();
 
 /* Палитра из фото */
 const PF={c:[],u:''};
+if($('pfo')&&$('pff')&&$('pf')){
 $('pfo').onclick=()=>$('pff').click();
 $('pff').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f),im=new Image();
  im.onload=()=>{PF.c=extractPhotoColors(im,16);if(PF.u)URL.revokeObjectURL(PF.u);PF.u=u;$('pfi').src=u;$('pfnm').value='';renderPF();$('pf').style.display='flex'};
@@ -91,6 +92,7 @@ $('pfc').onclick=()=>{if(!PF.c.length){toast('Нет цветов');return}const
  navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).then(ok,fb):fb()};
 $('pfx').onclick=closePF;
 $('pfs').onclick=()=>{if(!PF.c.length){toast('Нет цветов для сохранения');return}const n=$('pfnm').value.trim()||'Фото '+(savedP.filter(p=>/^Фото/.test(p.n)).length+1);addSaved(n,PF.c.slice());closePF()};
+}
 
 $('ct0').onclick=()=>{ctab=0;renderCols()};$('ct1').onclick=()=>{ctab=1;renderCols();openSP()};
 $('cdel').onclick=()=>{const p=savedP[csi];if(!p)return;askYes('Удалить «'+p.n+'» из сохранённых?').then(y=>{if(y){savedP.splice(csi,1);saveSP();renderCols()}})};
