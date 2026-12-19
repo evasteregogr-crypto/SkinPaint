@@ -81,13 +81,17 @@ $('gsv').onclick=()=>{const n=$('gname').value.trim()||'Градиент '+(save
 gUp();
 
 /* Палитра из фото */
-const PF={c:[],u:''};
-if($('pfo')&&$('pff')&&$('pf')){
+const PF={c:[],u:'',s:-1,r:false};
+if($('pfo')&&$('pff')&&$('pf')&&$('pfk')&&$('pfl')){
 $('pfo').onclick=()=>$('pff').click();
 $('pff').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f),im=new Image();
- im.onload=()=>{PF.c=extractPhotoColors(im,16);if(PF.u)URL.revokeObjectURL(PF.u);PF.u=u;$('pfi').src=u;$('pfnm').value='';renderPF();$('pf').style.display='flex'};
+ im.onload=()=>{PF.c=extractPhotoColors(im,16);PF.s=-1;PF.r=false;if(PF.u)URL.revokeObjectURL(PF.u);PF.u=u;$('pfi').src=u;$('pfnm').value='';renderPF();$('pf').style.display='flex'};
  im.onerror=()=>{URL.revokeObjectURL(u);toast('Не удалось открыть фото')};im.src=u};
-$('pfg').onclick=e=>{const t=e.target.closest('[data-i]');if(!t)return;PF.c.splice(+t.dataset.i,1);renderPF()};
+$('pfg').onclick=e=>{const t=e.target.closest('[data-i]');if(!t)return;const i=+t.dataset.i;PF.s=PF.s===i?-1:i;renderPF()};
+const pfMv=d=>{const i=PF.s,j=i+d;if(i<0){toast('Выбери цвет');return}if(j<0||j>=PF.c.length)return;const x=PF.c[i];PF.c[i]=PF.c[j];PF.c[j]=x;PF.s=j;renderPF()};
+$('pfl').onclick=()=>pfMv(-1);$('pfr').onclick=()=>pfMv(1);
+$('pfd').onclick=()=>{if(PF.s<0){toast('Выбери цвет');return}PF.c.splice(PF.s,1);PF.s=-1;renderPF()};
+$('pfk').onclick=()=>{if(PF.c.length<2)return;smartSortPF(PF.r);PF.r=!PF.r;renderPF()};
 $('pfc').onclick=()=>{if(!PF.c.length){toast('Нет цветов');return}const t=PF.c.join(', '),ok=()=>toast('Цвета скопированы'),fb=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(_){toast('Не удалось скопировать')}a.remove()};
  navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).then(ok,fb):fb()};
 $('pfx').onclick=closePF;
