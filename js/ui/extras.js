@@ -197,7 +197,8 @@ try{
  const a0=window.applyCfg;window.applyCfg=function(){a0.apply(this,arguments);if(D)ap()};
  let mode=D&&D.m||'smooth',dir=D&&D.dir||'b';
  const set=()=>{D={c:gradCols(),m:mode,dir};LS('sp_gbg',JSON.stringify(D));ap()};
- $('gbgA').onclick=()=>{set();toast('Фон создан из градиента');const b=document.querySelector('#mn [data-a=close]');if(b)b.click()};
+ window.SPGBG={css,cur:()=>({c:gradCols(),m:mode,dir}),apply:d=>{D={c:d.c.slice(),m:d.m||'smooth',dir:d.dir||'b'};mode=D.m;dir=D.dir;const s=$('gbgD');if(s)s.value=dir;LS('sp_gbg',JSON.stringify(D));ap()}};
+ $('gbgA').onclick=()=>{set();try{window.spBgAdd&&spBgAdd(D)}catch(e){}toast('Фон создан из градиента');const b=document.querySelector('#mn [data-a=close]');if(b)b.click()};
  {const r=document.createElement('div'),sl=document.createElement('select');r.className='r';sl.className='b';sl.id='gbgD';sl.title='Направление градиента';sl.style.cssText='flex:1;min-width:0;width:100%';
  DIRS.forEach(([v,n])=>sl.add(new Option(n,v)));sl.value=dir;sl.onchange=()=>{dir=sl.value;set()};r.appendChild(sl);$('gbgA').parentNode.before(r)}
  $('gbgM').onclick=()=>{mode=mode==='step'?'smooth':'step';$('gbgM').textContent=mode==='step'?'Полосами':'Плавно';if(D)set()};
