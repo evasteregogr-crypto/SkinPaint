@@ -72,6 +72,26 @@ new MutationObserver(q).observe(vs,{childList:true,attributes:true,subtree:true,
 const set=on=>{document.body.classList.toggle('vsw',on);try{localStorage.setItem('vswap',on?'1':'0')}catch(e){}};
 btn.addEventListener('click',()=>set(!document.body.classList.contains('vsw')));
 let v=null;try{v=localStorage.getItem('vswap')}catch(e){}set(v==='1');sync();
+/* стрелки ▲▼: выбор соседнего оттенка (или цвета палитры, если они поменяны местами) без нажатия на сам цвет */
+const up=$('vup'),dn=$('vdn');
+if(up&&dn){const step=d=>{const L=[...vs.children];if(!L.length)return;
+let i=L.findIndex(e=>e.classList.contains('on'));i=i<0?(d>0?0:L.length-1):Math.max(0,Math.min(L.length-1,i+d));L[i].click();
+requestAnimationFrame(()=>{const e=vs.querySelector('.on');if(e&&e.scrollIntoView)e.scrollIntoView({block:'nearest',inline:'nearest'})})};
+up.addEventListener('click',()=>step(-1));dn.addEventListener('click',()=>step(1))}
+/* панель не налезает на другие верхние/нижние окна: ограничиваем её высоту/ширину свободным местом */
+const stg=$('stage');
+if(stg){const OB=['qd','ol','tp','movePartsPanel','sb','ib','bbStat','hint'];let fr=0;
+const fit=()=>{fr=0;const hz=vr.classList.contains('hz');vr.style.maxHeight='';vr.style.maxWidth='';
+const R=stg.getBoundingClientRect(),r=vr.getBoundingClientRect();if(!r.width)return;let lo=R.top+6,hi=R.bottom-6,lf=R.left+6,rt=R.right-6;
+OB.forEach(id=>{const e=$(id);if(!e||e===vr)return;const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden')return;const o=e.getBoundingClientRect();if(!o.width||!o.height)return;
+if(hz){if(o.bottom<=r.top||o.top>=r.bottom)return;if(o.right<=r.left)lf=Math.max(lf,o.right+6);else if(o.left>=r.right)rt=Math.min(rt,o.left-6)}
+else{if(o.right<=r.left||o.left>=r.right)return;if(o.bottom<=r.top)lo=Math.max(lo,o.bottom+6);else if(o.top>=r.bottom)hi=Math.min(hi,o.top-6)}});
+if(hz){const w=Math.max(120,rt-Math.max(lf,r.left));if(w<r.width)vr.style.maxWidth=w+'px'}
+else{const h=Math.max(120,hi-Math.max(lo,r.top));if(h<r.height)vr.style.maxHeight=h+'px'}};
+const run=()=>{if(!fr)fr=requestAnimationFrame(fit)};
+addEventListener('resize',run);new ResizeObserver(run).observe(stg);
+const mo=new MutationObserver(run);OB.forEach(id=>{const e=$(id);if(e)mo.observe(e,{attributes:true,attributeFilter:['style','class']})});
+mo.observe(vr,{attributes:true,attributeFilter:['class']});mo.observe(vs,{childList:true});addEventListener('pointerup',run);run()}
 })();
 }catch(e){console.error("16-swap-pack-js.js",e)}
 
