@@ -1,5 +1,5 @@
 /* 06-settings-poses — состояние, данные и код, выполняемый при загрузке (в исходном порядке). Функции зоны — в app/fn/06-settings-poses.fn.js */
-let cfg={hq:true,b3:'',c2:'checker',o2:'',ca:'#cfcfcf',cb:'#f0f0f0',ns:25,vc:true,vd:false,us:100,up:100,ub:18,ug:false,th:'',ac:'',lm:'bb',lb:100,ls:60,lf:true,ro:50,rs:100,uv:false,fg:true,g3:false,gs:1,ga:25,bp:'',vn:8,vk:60};const D0=Object.assign({},cfg);const rows=[];
+let cfg={hq:true,hd:false,b3:'',c2:'checker',o2:'',ca:'#cfcfcf',cb:'#f0f0f0',ns:25,vc:true,vd:false,us:100,up:100,ub:18,ug:false,th:'',ac:'',lm:'bb',lb:100,ls:60,lf:true,ro:50,rs:100,uv:false,fg:true,g3:false,gs:1,ga:25,bp:'',vn:8,vk:60};const D0=Object.assign({},cfg);const rows=[];
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('sp_c')||'{}'))}catch(e){}
 const BG=[['Тема',''],['Белый','#ffffff'],['Серый','#808080'],['Чёрный','#000000']];
 mkRow('k3','b3',BG);mkRow('k2','c2',[['Шахматка','checker']].concat(BG.slice(1)));mkRow('ko','o2',BG);

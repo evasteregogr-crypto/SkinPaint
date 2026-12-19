@@ -5,6 +5,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&anim&&vie
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 kvGet('auto').then(a=>{if(!a){try{a=JSON.parse(localStorage.getItem('sp_auto')||'null')}catch(e){}}if(a&&a.d)openSaved(a);else{let h;try{h=localStorage.getItem('sp_hasauto')}catch(e){}if(h){const i=new Image();i.onload=()=>{X.clearRect(0,0,TW,TH);X.drawImage(i,0,0,TW,TH);req()};i.src=DEFSKIN}}});
 fg=new THREE.GridHelper(64,16,0x888888,0x888888);fg.position.y=-16.1;fg.material.transparent=true;fg.material.opacity=.25;fg.material.depthWrite=false;pivot.add(fg);
+{const k=$('kfg'),b=document.createElement('b'),r=document.createElement('div');b.textContent='HD качество 3D';r.className='r';r.id='khd';k.previousElementSibling.before(b,r);mkCh('khd','hd',[['Обычное',false],['HD',true]])}
 mkCh('kfg','fg',[['Показать',true],['Скрыть',false]]);
 const KEYS={b:'pen',e:'erase',g:'fill',i:'pick',r:'rot',n:'noise',l:'light',u:'shape',m:'sel'};
 Object.entries(KEYS).forEach(([k,t])=>{const b=document.querySelector('[data-t='+t+']');if(b)b.title+=' ('+k.toUpperCase()+')'});
