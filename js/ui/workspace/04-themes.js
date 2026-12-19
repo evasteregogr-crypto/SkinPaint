@@ -87,6 +87,41 @@ try{
  const setTheme=id=>{tid=id;LS('sp_theme',id);applyTheme(getT());setBB(getT());mark();refit()};
  const setBg=id=>{bid=id;LS('sp_bg',id);applyBg(getB());mark()};
  applyTheme(getT());setBB(getT());applyBg(getB());
+ // встроенный выбор цвета в стиле сайта (без системной палитры)
+ const h2r=(h,sa,v)=>{const g=n=>{const k=(n+h/60)%6;return v-v*sa*Math.max(0,Math.min(k,4-k,1))};return rg([g(5)*255,g(3)*255,g(1)*255])};
+ const r2h=x=>{const c=hx(x).map(n=>n/255),M=Math.max(c[0],c[1],c[2]),m=Math.min(c[0],c[1],c[2]),d=M-m;let h=0;if(d){h=M===c[0]?((c[1]-c[2])/d)%6:M===c[1]?(c[2]-c[0])/d+2:(c[0]-c[1])/d+4;h*=60;if(h<0)h+=360}return{h,s:M?d/M:0,v:M}};
+ const PRESETS=['#000000','#ffffff','#1b1f27','#3b8bff','#4cc47a','#e6395f','#ff7a59','#ff7eb6','#a98bff','#f0b429'];
+ function mkPicker(fields,onChange){
+  const el=document.createElement('div');el.style.cssText='display:flex;flex-direction:column;gap:8px';
+  const st=fields.map(f=>({k:f.k,hex:f.v,hsv:r2h(f.v),on:true}));let cur=0;
+  const chips=document.createElement('div');chips.className='r';
+  const chipEls=fields.map((f,i)=>{const b=document.createElement('button');b.type='button';b.className='b';b.style.cssText='flex:1;display:flex;align-items:center;justify-content:center;gap:6px';
+   b.innerHTML='<i style="width:14px;height:14px;border-radius:50%;border:1px solid rgba(128,128,128,.6);display:inline-block"></i>';b.append(f.l);b.onclick=()=>{cur=i;sync()};chips.appendChild(b);return b});
+  const sv=document.createElement('div'),svh=document.createElement('i'),hu=document.createElement('div'),huh=document.createElement('i'),hxi=document.createElement('input'),pr=document.createElement('div');
+  sv.style.cssText='position:relative;height:140px;border-radius:10px;touch-action:none;border:1px solid var(--bd);cursor:crosshair';
+  svh.style.cssText='position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.6);pointer-events:none';
+  hu.style.cssText='position:relative;height:16px;border-radius:8px;touch-action:none;border:1px solid var(--bd);cursor:pointer;background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)';
+  huh.style.cssText='position:absolute;top:-3px;width:8px;height:20px;margin-left:-4px;border-radius:4px;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.6);pointer-events:none';
+  sv.appendChild(svh);hu.appendChild(huh);
+  hxi.type='text';hxi.maxLength=7;hxi.className='b';hxi.style.cssText='width:100%;text-align:center;font-family:monospace';hxi.setAttribute('aria-label','HEX');
+  pr.style.cssText='display:flex;flex-wrap:wrap;gap:6px;justify-content:center';
+  el.append(chips,sv,hu,hxi,pr);
+  const vals=()=>{const o={};st.forEach(c=>o[c.k]=c.hex);return o};
+  const sync=()=>{const c=st[cur],h=c.hsv;sv.style.background='linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,'+h2r(h.h,1,1)+')';svh.style.left=h.s*100+'%';svh.style.top=(1-h.v)*100+'%';huh.style.left=h.h/360*100+'%';if(document.activeElement!==hxi)hxi.value=c.hex;
+   chipEls.forEach((e,i)=>{e.classList.toggle('on',i===cur);e.firstChild.style.background=st[i].hex})};
+  const set=(hsv,hex)=>{const c=st[cur];c.hsv=hsv;c.hex=hex||h2r(hsv.h,hsv.s,hsv.v);sync();onChange(vals())};
+  const drag=(n,fn)=>n.addEventListener('pointerdown',e=>{e.preventDefault();n.setPointerCapture(e.pointerId);fn(e);const up=()=>{n.removeEventListener('pointermove',fn);n.removeEventListener('pointerup',up);n.removeEventListener('pointercancel',up)};n.addEventListener('pointermove',fn);n.addEventListener('pointerup',up);n.addEventListener('pointercancel',up)});
+  const cl=x=>Math.max(0,Math.min(1,x));
+  drag(sv,e=>{const r=sv.getBoundingClientRect();set({h:st[cur].hsv.h,s:cl((e.clientX-r.left)/r.width),v:1-cl((e.clientY-r.top)/r.height)})});
+  drag(hu,e=>{const r=hu.getBoundingClientRect(),c=st[cur].hsv;set({h:cl((e.clientX-r.left)/r.width)*359.99,s:c.s,v:c.v})});
+  hxi.oninput=()=>{let t=hxi.value.trim();if(t[0]!=='#')t='#'+t;if(HX.test(t))set(r2h(t),t.toLowerCase())};
+  hxi.onblur=()=>{hxi.value=st[cur].hex};
+  PRESETS.forEach(p=>{const b=document.createElement('button');b.type='button';b.title=p;b.style.cssText='width:24px;height:24px;border-radius:50%;padding:0;border:1px solid rgba(128,128,128,.6);background:'+p;b.onclick=()=>set(r2h(p),p);pr.appendChild(b)});
+  const show=keys=>{st.forEach((c,i)=>{c.on=keys.includes(c.k);chipEls[i].style.display=c.on?'flex':'none'});if(!st[cur].on)cur=st.findIndex(c=>c.on);sync()};
+  sync();return{el,vals,show}}
+ function dlgBase(title){const ov=document.createElement('div');ov.className='md';ov.style.cssText='display:flex;z-index:99999';const pc=document.createElement('div');pc.className='pc';pc.style.overflowY='auto';const h=document.createElement('b');h.textContent=title;pc.appendChild(h);ov.appendChild(pc);document.body.appendChild(ov);return{ov,pc}}
+ const mkName=ph=>{const i=document.createElement('input');i.type='text';i.className='b';i.maxLength=20;i.placeholder=ph;return i};
+ const mkBtns=(no,yes)=>{const r=document.createElement('div');r.className='r';const a=document.createElement('button'),b=document.createElement('button');a.type=b.type='button';a.className='b';b.className='b on';a.textContent='Отмена';b.textContent='Сохранить';a.onclick=no;b.onclick=yes;r.append(a,b);return r};
  // раздел настроек
  function build(tries){
   if(document.getElementById('themeSet'))return;
@@ -102,17 +137,12 @@ try{
   const delCustom=id=>{const k=THEMES.findIndex(x=>x.id===id);if(k>=0)THEMES.splice(k,1);CUS=CUS.filter(o=>o.id!==id);saveCus();const e=tg.querySelector('[data-id="'+id+'"]');if(e)e.remove();if(tid===id)setTheme('bb')};
   const plus=document.createElement('button');plus.type='button';plus.className='tc';plus.dataset.id='__add';plus.title='Создать свою тему';
   plus.innerHTML='<span class="sw2" style="display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;border:2px dashed var(--fg)">+</span><span>Своя</span>';
-  function openEd(){const prev=getT(),ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:12px';
-   const bx=document.createElement('div');bx.style.cssText='background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:10px;padding:14px;width:min(320px,100%);display:flex;flex-direction:column;gap:10px;font:600 13px system-ui';
-   const row=(l,v)=>'<label style="display:flex;align-items:center;justify-content:space-between;gap:10px">'+l+'<input type="color" value="'+v+'" style="width:56px;height:32px;padding:0;border:1px solid var(--bd);background:none"></label>';
-   bx.innerHTML='<div>Новая тема</div><input type="text" maxlength="20" placeholder="Название" style="padding:7px 8px;border:1px solid var(--bd);border-radius:6px;background:transparent;color:inherit;font:inherit">'+row('Цвет 1','#1b1f27')+row('Цвет 2','#3b8bff')+row('Контур','#ffffff')+'<div style="display:flex;gap:8px;justify-content:flex-end"><button class="b" type="button" data-a="c" style="border:1px solid var(--bd)">Отмена</button><button class="b" type="button" data-a="s" style="border:1px solid var(--bd)">Сохранить</button></div>';
-   ov.appendChild(bx);document.body.appendChild(ov);
-   const [nm,c1,c2,ol]=bx.querySelectorAll('input'),cur=()=>mkCustom('_tmp',nm.value.trim()||'Своя',c1.value,c2.value,ol.value),pv=()=>{const t=cur();applyTheme(t);setBB(t)};
-   [c1,c2,ol].forEach(e=>e.oninput=pv);pv();
-   const close=keep=>{if(!keep){applyTheme(prev);setBB(prev)}ov.remove()};
-   ov.onclick=e=>{if(e.target===ov)close(0)};
-   bx.querySelector('[data-a=c]').onclick=()=>close(0);
-   bx.querySelector('[data-a=s]').onclick=()=>{const id='c'+Date.now().toString(36),n=(nm.value.trim()||'Своя '+(CUS.length+1)).slice(0,20);CUS.push({id,n,c1:c1.value,c2:c2.value,ol:ol.value});saveCus();const t=mkCustom(id,n,c1.value,c2.value,ol.value);THEMES.push(t);tg.insertBefore(mkTile(t),plus);close(1);setTheme(id)}}
+  function openEd(){const prev=getT(),d=dlgBase('Новая тема'),nm=mkName('Название');
+   const cur=()=>{const v=P.vals();return mkCustom('_tmp',nm.value.trim()||'Своя',v.c1,v.c2,v.ol)},pv=()=>{const t=cur();applyTheme(t);setBB(t)};
+   const P=mkPicker([{k:'c1',l:'Цвет 1',v:'#1b1f27'},{k:'c2',l:'Цвет 2',v:'#3b8bff'},{k:'ol',l:'Контур',v:'#ffffff'}],pv);
+   const close=keep=>{if(!keep){applyTheme(prev);setBB(prev)}d.ov.remove()};
+   d.ov.onclick=e=>{if(e.target===d.ov)close(0)};
+   d.pc.append(nm,P.el,mkBtns(()=>close(0),()=>{const v=P.vals(),id='c'+Date.now().toString(36),n=(nm.value.trim()||'Своя '+(CUS.length+1)).slice(0,20);CUS.push({id,n,c1:v.c1,c2:v.c2,ol:v.ol});saveCus();const t=mkCustom(id,n,v.c1,v.c2,v.ol);THEMES.push(t);tg.insertBefore(mkTile(t),plus);close(1);setTheme(id)}));pv()}
   plus.onclick=openEd;
   THEMES.forEach(t=>tg.appendChild(mkTile(t)));tg.appendChild(plus);
   const mkBgTile=x=>{const b=document.createElement('button');b.type='button';b.className='tc';b.dataset.id=x[0];b.title=x[1];b.style.position='relative';
@@ -121,18 +151,15 @@ try{
   const delBg=id=>{const k=BGS.findIndex(x=>x[0]===id);if(k>=0)BGS.splice(k,1);CBG=CBG.filter(o=>o.id!==id);LS(CB,JSON.stringify(CBG));const e=bg.querySelector('[data-id="'+id+'"]');if(e)e.remove();if(bid===id)setBg('blockbench')};
   const plusB=document.createElement('button');plusB.type='button';plusB.className='tc';plusB.dataset.id='__add';plusB.title='Создать свой фон';
   plusB.innerHTML='<span class="sw2" style="display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;border:2px dashed var(--fg)">+</span><span>Свой</span>';
-  plusB.onclick=()=>{const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:12px';
-   const bx=document.createElement('div');bx.style.cssText='background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:10px;padding:14px;width:min(320px,100%);display:flex;flex-direction:column;gap:10px;font:600 13px system-ui';
-   const row=(l,v,id)=>'<label id="'+id+'" style="display:flex;align-items:center;justify-content:space-between;gap:10px">'+l+'<input type="color" value="'+v+'" style="width:56px;height:32px;padding:0;border:1px solid var(--bd);background:none"></label>';
-   bx.innerHTML='<div>Новый фон</div><input type="text" maxlength="20" placeholder="Название" style="padding:7px 8px;border:1px solid var(--bd);border-radius:6px;background:transparent;color:inherit;font:inherit"><div style="display:flex;gap:6px"><button class="b" type="button" data-m="c" style="flex:1;border:1px solid var(--bd)">Шахматка</button><button class="b" type="button" data-m="s" style="flex:1;border:1px solid var(--bd)">Один цвет</button></div>'+row('Цвет 1','#22252a','r1')+row('Цвет 2','#1a1c20','r2')+'<div style="display:flex;gap:8px;justify-content:flex-end"><button class="b" type="button" data-a="c" style="border:1px solid var(--bd)">Отмена</button><button class="b" type="button" data-a="s" style="border:1px solid var(--bd)">Сохранить</button></div>';
-   ov.appendChild(bx);document.body.appendChild(ov);
-   const nm=bx.querySelector('input[type=text]'),c1=bx.querySelector('#r1 input'),c2=bx.querySelector('#r2 input');let m='c';
-   const cur=()=>mkBgC('_tmp',nm.value.trim()||'Свой',m,c1.value,c2.value),pv=()=>applyBg(cur());
-   const setM=v=>{m=v;bx.querySelectorAll('[data-m]').forEach(e=>{e.style.background=e.dataset.m===m?'var(--tint)':'transparent';e.style.borderColor=e.dataset.m===m?'var(--ac)':'var(--bd)'});bx.querySelector('#r2').style.display=m==='c'?'flex':'none';pv()};
-   bx.querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>setM(e.dataset.m));[c1,c2].forEach(e=>e.oninput=pv);setM('c');
-   const close=keep=>{if(!keep)applyBg(getB());ov.remove()};
-   ov.onclick=e=>{if(e.target===ov)close(0)};bx.querySelector('[data-a=c]').onclick=()=>close(0);
-   bx.querySelector('[data-a=s]').onclick=()=>{const id='b'+Date.now().toString(36),n=(nm.value.trim()||'Свой '+(CBG.length+1)).slice(0,20);CBG.push({id,n,m,c1:c1.value,c2:c2.value});LS(CB,JSON.stringify(CBG));const x=mkBgC(id,n,m,c1.value,c2.value);BGS.push(x);bg.insertBefore(mkBgTile(x),plusB);close(1);setBg(id)}};
+  plusB.onclick=()=>{const d=dlgBase('Новый фон'),nm=mkName('Название');let m='c';
+   const cur=()=>{const v=P.vals();return mkBgC('_tmp',nm.value.trim()||'Свой',m,v.c1,v.c2)},pv=()=>applyBg(cur());
+   const P=mkPicker([{k:'c1',l:'Цвет 1',v:'#22252a'},{k:'c2',l:'Цвет 2',v:'#1a1c20'}],pv);
+   const modes=document.createElement('div');modes.className='r';
+   const setM=k=>{m=k;modes.querySelectorAll('button').forEach(e=>e.classList.toggle('on',e.dataset.m===m));P.show(m==='c'?['c1','c2']:['c1']);pv()};
+   [['c','Шахматка'],['s','Один цвет']].forEach(([k,l])=>{const e=document.createElement('button');e.type='button';e.className='b';e.style.flex='1';e.textContent=l;e.dataset.m=k;e.onclick=()=>setM(k);modes.appendChild(e)});
+   const close=keep=>{if(!keep)applyBg(getB());d.ov.remove()};
+   d.ov.onclick=e=>{if(e.target===d.ov)close(0)};
+   d.pc.append(nm,modes,P.el,mkBtns(()=>close(0),()=>{const v=P.vals(),id='b'+Date.now().toString(36),n=(nm.value.trim()||'Свой '+(CBG.length+1)).slice(0,20);CBG.push({id,n,m,c1:v.c1,c2:v.c2});LS(CB,JSON.stringify(CBG));const x=mkBgC(id,n,m,v.c1,v.c2);BGS.push(x);bg.insertBefore(mkBgTile(x),plusB);close(1);setBg(id)}));setM('c')};
   BGS.forEach(x=>bg.appendChild(mkBgTile(x)));bg.appendChild(plusB);
   sec.querySelector('#thRnd').onclick=()=>{const t=THEMES[Math.floor(Math.random()*THEMES.length)],b=BGS[Math.floor(Math.random()*BGS.length)];setTheme(t.id);setBg(b[0])};
   mark()}
