@@ -11,7 +11,7 @@ try{
  const rb=document.createElement('button');rb.type='button';rb.className='b';rb.textContent='⟲';rb.title='Сбросить вид';
  rb.style.cssText='position:absolute;right:8px;top:6px;z-index:3;padding:2px 8px;font-size:13px;min-height:0;height:auto';
  stage.appendChild(box);stage.appendChild(btn);box.appendChild(rb);
- const R2=new THREE.WebGLRenderer({antialias:false,alpha:true});R2.setPixelRatio(Math.min(devicePixelRatio||1,2));
+ const R2=new THREE.WebGLRenderer({antialias:false,alpha:true});R2.setPixelRatio(Math.min(devicePixelRatio||1,1.25));
  const cv2=R2.domElement;cv2.style.cssText='display:block;width:100%;height:100%';box.appendChild(cv2);
  const sc2=new THREE.Scene(),cam2=new THREE.PerspectiveCamera(32,1,.1,500);
  sc2.add(new THREE.AmbientLight(0xffffff,.55));
@@ -20,7 +20,7 @@ try{
  const move=new THREE.Group(),spin=new THREE.Group(),holder=new THREE.Group();spin.add(holder);move.add(spin);sc2.add(move);
  let rx=.12,ry=0,zoom=1,px0=0,py0=0,auto=true,resumeT=0;
  const camZ=78;
- let cache=[],pairs=[],af=0,last=0;
+ let cache=[],pairs=[],af=0,last=0,fc=0;
  const valid=()=>pivot.children.filter(c=>!c.isLight&&c!==fg);
  function rebuild(v){
   holder.clear();pairs=[];cache=v;
@@ -37,7 +37,8 @@ try{
  function frame(t){
   af=requestAnimationFrame(frame);
   if(document.hidden)return;
-  const v=valid();if(v.length!==cache.length||v.some((c,i)=>c!==cache[i]))rebuild(v);
+  if(last&&t-last<30)return;
+  if(!(fc++&7)||!cache.length){const v=valid();if(v.length!==cache.length||v.some((c,i)=>c!==cache[i]))rebuild(v)}
   pairs.forEach(([a,b])=>{b.position.copy(a.position);b.quaternion.copy(a.quaternion);b.scale.copy(a.scale);b.visible=a.visible});
   const dt=last?Math.min(.1,(t-last)/1000):0;last=t;
   if(auto&&!pts.size)ry+=dt*.9;
