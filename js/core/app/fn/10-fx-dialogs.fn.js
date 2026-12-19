@@ -17,6 +17,13 @@ function extractPhotoColors(img,n){const k=Math.min(1,96/Math.max(img.naturalWid
  const s=[...m.values()].sort((a,b)=>b[3]-a[3]).map(o=>[Math.round(o[0]/o[3]),Math.round(o[1]/o[3]),Math.round(o[2]/o[3])]),out=[];
  for(const t of [48,32,16,0]){for(const c of s){if(out.length>=n)break;if(!out.includes(c)&&out.every(p=>Math.hypot(p[0]-c[0],p[1]-c[1],p[2]-c[2])>=t))out.push(c)}if(out.length>=n)break}
  return out.map(c=>r2h(...c))}
-function renderPF(){$('pfg').innerHTML=PF.c.map((h,i)=>'<div data-i="'+i+'" title="Удалить" style="width:64px;cursor:pointer"><div style="position:relative;height:44px;border-radius:8px;background:'+h+';box-shadow:inset 0 0 0 1px var(--bd)"><i style="position:absolute;top:2px;right:5px;font-size:12px;font-style:normal;color:#fff;text-shadow:0 0 3px #000">✕</i></div><small style="font-size:10px">'+h+'</small></div>').join('');
- $('pfh').textContent=PF.c.length?'Цветов: '+PF.c.length+'. Нажми на цвет, чтобы удалить.':'Все цвета удалены.'}
+function renderPF(){$('pfg').innerHTML=PF.c.map((h,i)=>'<div data-i="'+i+'" style="width:64px;cursor:pointer"><div style="height:44px;border-radius:8px;background:'+h+';box-shadow:inset 0 0 0 1px var(--bd)'+(i===PF.s?',0 0 0 2px var(--card),0 0 0 4px var(--ac)':'')+'"></div><small style="font-size:10px">'+h+'</small></div>').join('');
+ $('pfh').textContent=PF.c.length?'Цветов: '+PF.c.length+'. Нажми на цвет, чтобы выбрать: ◀ ▶ двигают, «Удалить» убирает.':'Все цвета удалены.'}
+function pfHsl(h){const r=parseInt(h.slice(1,3),16)/255,g=parseInt(h.slice(3,5),16)/255,b=parseInt(h.slice(5,7),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let s=d?d/(1-Math.abs(2*l-1)):0,hh=0;if(d){hh=mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4;hh*=60}return[hh,s,l]}
+/* Умная сортировка: цвета делятся на семейства по тону (главное по частоте идёт первым), внутри семейства — от тёмного к светлому; белые/серые/чёрные в конце */
+function smartSortPF(rev){const o=PF.c.map((h,i)=>({h,i,v:pfHsl(h)})),ch=o.filter(e=>e.v[1]>=.15&&e.v[2]>.08&&e.v[2]<.95),ne=o.filter(e=>ch.indexOf(e)<0),gr=new Map();
+ ch.forEach(e=>{const k=Math.round(e.v[0]/30)%12;if(!gr.has(k))gr.set(k,[]);gr.get(k).push(e)});
+ const G=[...gr.values()].sort((a,b)=>Math.min(...a.map(e=>e.i))-Math.min(...b.map(e=>e.i)));
+ G.forEach(g=>g.sort((a,b)=>a.v[2]-b.v[2]));ne.sort((a,b)=>a.v[2]-b.v[2]);
+ let r=[].concat(...G,ne).map(e=>e.h);if(rev)r.reverse();PF.c=r;PF.s=-1}
 function closePF(){$('pf').style.display='none'}
