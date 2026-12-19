@@ -74,9 +74,9 @@ btn.addEventListener('click',()=>set(!document.body.classList.contains('vsw')));
 let v=null;try{v=localStorage.getItem('vswap')}catch(e){}set(v==='1');sync();
 /* стрелки ▲▼: выбор соседнего оттенка (или цвета палитры, если они поменяны местами) без нажатия на сам цвет */
 const up=$('vup'),dn=$('vdn');
-if(up&&dn){const step=d=>{const L=[...vs.children];if(!L.length)return;
+if(up&&dn){const step=d=>{const sv=document.body.classList.contains('vsw'),L=[...(sv?pm:vs).children];if(!L.length)return;
 let i=L.findIndex(e=>e.classList.contains('on'));i=i<0?(d>0?0:L.length-1):Math.max(0,Math.min(L.length-1,i+d));L[i].click();
-requestAnimationFrame(()=>{const e=vs.querySelector('.on');if(e&&e.scrollIntoView)e.scrollIntoView({block:'nearest',inline:'nearest'})})};
+requestAnimationFrame(()=>requestAnimationFrame(()=>{const e=(sv?pm:vs).querySelector('.on');if(e&&e.scrollIntoView)e.scrollIntoView({block:'nearest',inline:'nearest'})}))};
 up.addEventListener('click',()=>step(-1));dn.addEventListener('click',()=>step(1))}
 /* панель не налезает на другие верхние/нижние окна: ограничиваем её высоту/ширину свободным местом */
 const stg=$('stage');
