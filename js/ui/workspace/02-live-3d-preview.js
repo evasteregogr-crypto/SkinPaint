@@ -37,7 +37,7 @@ try{
  function frame(t){
   af=requestAnimationFrame(frame);
   if(document.hidden)return;
-  if(last&&t-last<30)return;
+  if(last&&t-last<(cfg.hd?12:30))return;
   if(!(fc++&7)||!cache.length){const v=valid();if(v.length!==cache.length||v.some((c,i)=>c!==cache[i]))rebuild(v)}
   pairs.forEach(([a,b])=>{b.position.copy(a.position);b.quaternion.copy(a.quaternion);b.scale.copy(a.scale);b.visible=a.visible});
   const dt=last?Math.min(.1,(t-last)/1000):0;last=t;
@@ -67,7 +67,8 @@ try{
  hb.addEventListener('pointerdown',e=>e.stopPropagation());
  hb.onclick=e=>{e.stopPropagation();on=false;try{localStorage.setItem('sp_pv2','0')}catch(_){}layout()};
  btn.onclick=()=>{on=true;try{localStorage.setItem('sp_pv2','1')}catch(e){}layout()};
- const oldSV=setView;setView=function(v){oldSV(v);layout()};
+ addEventListener('spcfgchange',()=>{const p=Math.min(devicePixelRatio||1,cfg.hd?2:1.25);if(R2.getPixelRatio()!==p){R2.setPixelRatio(p);layout()}});
+  const oldSV=setView;setView=function(v){oldSV(v);layout()};
  new ResizeObserver(()=>{if(on&&view==='2d')layout()}).observe(stage);
  layout();
 })();
