@@ -67,7 +67,7 @@ try{
  hb.addEventListener('pointerdown',e=>e.stopPropagation());
  hb.onclick=e=>{e.stopPropagation();on=false;try{localStorage.setItem('sp_pv2','0')}catch(_){}layout()};
  btn.onclick=()=>{on=true;try{localStorage.setItem('sp_pv2','1')}catch(e){}layout()};
- addEventListener('spcfgchange',()=>{const p=Math.min(devicePixelRatio||1,cfg.hd?2:1.25);if(R2.getPixelRatio()!==p){R2.setPixelRatio(p);layout()}});
+ addEventListener('spcfgchange',()=>{const p=cfg.hd?2:Math.min(devicePixelRatio||1,1.25);if(R2.getPixelRatio()!==p){R2.setPixelRatio(p);layout()}});
   const oldSV=setView;setView=function(v){oldSV(v);layout()};
  new ResizeObserver(()=>{if(on&&view==='2d')layout()}).observe(stage);
  layout();
