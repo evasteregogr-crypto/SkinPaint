@@ -44,3 +44,24 @@ $('ln').oninput=e=>{layers[al].n=e.target.value.slice(0,24)||'Слой';const r=
  ['lb','Слить вниз',()=>{if(al<1){toast('Ниже нет слоя');return}const s=layers[al],d=layers[al-1];if(s.v){d.x.globalAlpha=s.o/100;d.x.globalCompositeOperation=s.b||'source-over';d.x.drawImage(s.c,0,0);d.x.globalAlpha=1;d.x.globalCompositeOperation='source-over'}layers.splice(al,1);setAL(al-1)}]
 ].forEach(([r,n,f])=>{const b=document.createElement('button');b.className='b';b.textContent=n;b.onclick=()=>LA(f);$(r).insertBefore(b,r==='lb'?$('lv'):null)});
 {const b=document.createElement('button');b.className='b';b.id='lbm';b.onclick=()=>LA(()=>{const l=layers[al],i=BM.findIndex(m=>m[0]===(l.b||'source-over'));l.b=BM[(i+1)%BM.length][0]});$('lb').insertBefore(b,$('lv'))}
+
+/* Главное меню: большой вращающийся персонаж + показ при запуске */
+(function(){const cv=$('hc'),hp=$('hp');if(!cv||!hp)return;
+let R,sc,cam,o=null,af=0,ry=-.55,drag=0,lx=0;
+const init=()=>{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});sc=new THREE.Scene();sc.add(new THREE.AmbientLight(0xffffff,.8));const d=new THREE.DirectionalLight(0xffffff,.55);d.position.set(-.5,1,.8);sc.add(d);cam=new THREE.PerspectiveCamera(28,1,.1,500);cam.position.set(0,0,80)};
+const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const p=Math.min(devicePixelRatio||1,2);if(cv.width!==Math.round(w*p)||cv.height!==Math.round(h*p)){R.setPixelRatio(p);R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}};
+const build=()=>{if(o){o.t.dispose();o.g.traverse(m=>m.geometry&&m.geometry.dispose());o=null}const s=flat(),c=document.createElement('canvas');c.width=s.width;c.height=s.height;c.getContext('2d').drawImage(s,0,0);o=miniBuild(c,curM==='s')};
+const loop=t=>{if($('mn').style.display!=='block'){af=0;return}af=requestAnimationFrame(loop);if(document.hidden||!o)return;size();if(!drag)ry+=.011;const s=Math.sin(t/1000*2)*.22;o.j[2].rotation.x=s;o.j[3].rotation.x=-s;o.j[4].rotation.x=-s;o.j[5].rotation.x=s;o.pv.rotation.set(.1,ry,0);sc.add(o.g);R.render(sc,cam);sc.remove(o.g)};
+const start=()=>{if(af)return;if(!R)init();build();af=requestAnimationFrame(loop)};
+new MutationObserver(()=>{if($('mn').style.display==='block')start()}).observe($('mn'),{attributes:true,attributeFilter:['style']});
+hp.addEventListener('pointerdown',e=>{drag=1;lx=e.clientX;hp.setPointerCapture(e.pointerId)});
+hp.addEventListener('pointermove',e=>{if(drag){ry+=(e.clientX-lx)*.014;lx=e.clientX}});
+['pointerup','pointercancel'].forEach(n=>hp.addEventListener(n,()=>{drag=0}));
+$('hnl').onclick=()=>$('ms').scrollIntoView({behavior:'smooth',block:'center'});
+$('hni').onclick=()=>$('fi').click();
+$('hns').onclick=()=>{closeMenu();$('st').click()};
+$('hnh').onclick=()=>{$('hlpm').style.display='flex'};
+$('hlx').onclick=()=>{$('hlpm').style.display='none'};
+$('hlpm').addEventListener('click',e=>{if(e.target===$('hlpm'))$('hlpm').style.display='none'});
+Promise.all([kvGet('lib'),kvGet('mods')]).then(()=>openMenu()).catch(()=>{});
+})();
