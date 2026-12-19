@@ -29,9 +29,14 @@ try{
   T('paper','Бумага','#efe9dc','#faf6ec','#b5651d','#2a2218',1),
   T('snow','Снег','#e8f0f7','#f6fafd','#1f7acc','#15202b',1)
  ];
+ const CK='sp_cthemes',HX=/^#[0-9a-f]{6}$/i;
+ const lum=h=>{const a=hx(h);return(.299*a[0]+.587*a[1]+.114*a[2])/255};
+ const mkCustom=(id,name,c1,c2,ol)=>{const lt=lum(c1)>.6,t=T(id,name,lt?mix(c1,'#000000',.06):mix(c1,'#000000',.35),lt?mix(c1,'#ffffff',.5):c1,c2,lt?'#1c2430':'#e8ecf2',lt);t.c1=c1;t.ol=ol;t.custom=1;return t};
+ let CUS=[];try{CUS=(JSON.parse(LS(CK)||'[]')||[]).filter(o=>o&&HX.test(o.c1)&&HX.test(o.c2)&&HX.test(o.ol))}catch(e){CUS=[]}
+ CUS.forEach(o=>THEMES.push(mkCustom(o.id,o.n,o.c1,o.c2,o.ol)));
  const BGS=[
   ['theme','По теме',''],
-  ['blockbench','Блокбенч','radial-gradient(ellipse at 50% 42%,#181c22 0%,#12151a 60%,#0e1115 100%)'],
+  ['blockbench','Блокбенч','conic-gradient(var(--bb-a,#111418) 25%,var(--bb-b,#161a1f) 0 50%,var(--bb-a,#111418) 0 75%,var(--bb-b,#161a1f) 0) 0 0/32px 32px'],
   ['black','Чёрный','#000'],
   ['graphite','Графит','#121316'],
   ['grid','Сетка','linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px) 0 0/24px 24px,#17191c'],
@@ -53,7 +58,11 @@ try{
   ['aurora','Северное сияние','linear-gradient(160deg,#04121c,#0c4a4a 40%,#3a1f6b 75%,#04121c)'],
   ['studio','Студия','radial-gradient(ellipse at 50% 30%,#4a4f58,#1b1d21 80%)']
  ];
+ const CB='sp_cbgs',mkBgC=(id,n,m,c1,c2)=>[id,n,m==='c'?'conic-gradient('+c1+' 25%,'+c2+' 0 50%,'+c1+' 0 75%,'+c2+' 0) 0 0/32px 32px':c1,{m,c1,c2}];
+ let CBG=[];try{CBG=(JSON.parse(LS(CB)||'[]')||[]).filter(o=>o&&HX.test(o.c1)&&HX.test(o.c2)&&(o.m==='c'||o.m==='s'))}catch(e){CBG=[]}
+ CBG.forEach(o=>BGS.push(mkBgC(o.id,o.n,o.m,o.c1,o.c2)));
  const root=document.documentElement;
+ const setBB=t=>{const a=mix(t.bg,'#000000',.08),b=mix(t.bg,'#ffffff',.02);root.style.setProperty('--bb-a',a);root.style.setProperty('--bb-b',b);window.spBB={a,b,mid:t.bg};try{dispatchEvent(new Event('sp-bbcols'))}catch(e){}};
  const VARS=['--t-bg','--t-panel','--t-panel2','--t-panel3','--t-line','--t-line2','--t-hover','--t-sel','--t-acc','--t-fg','--t-fg2','--t-mu','--t-input','--t-tab','--t-strip','--t-stage','--t-tint','--bg','--card','--bd','--fg','--mu','--ac','--tint'];
  const applyTheme=t=>{
   if(t.id==='bb'){VARS.forEach(v=>root.style.removeProperty(v));root.style.removeProperty('color-scheme');root.removeAttribute('data-skin');return}
@@ -64,7 +73,8 @@ try{
   v['--t-sel']=mix(t.acc,'#000000',.35);v['--t-fg2']=mix(t.panel,t.fg,.9);v['--t-mu']=mix(t.panel,t.fg,.58);
   v['--t-input']=d?mix(t.bg,'#000000',.25):mix(t.bg,t.panel,.5);v['--t-tab']=mix(t.bg,t.panel,.35);v['--t-strip']=mix(t.bg,t.panel,.2);
   v['--t-stage']=d?mix(t.bg,'#000000',.2):t.bg;
-  const a=hx(t.acc);v['--t-tint']='rgba('+a.join(',')+',.22)';
+  if(t.ol){v['--t-line']=mix(t.panel,t.ol,.6);v['--t-line2']=t.ol}
+ const a=hx(t.acc);v['--t-tint']='rgba('+a.join(',')+',.22)';
   v['--bg']=t.bg;v['--card']=t.panel;v['--bd']=v['--t-line'];v['--fg']=t.fg;v['--mu']=v['--t-mu'];v['--ac']=t.acc;v['--tint']=v['--t-tint'];
   Object.keys(v).forEach(k=>root.style.setProperty(k,v[k]));
   root.style.setProperty('color-scheme',d?'dark':'light');root.setAttribute('data-skin',t.id)};
@@ -74,9 +84,9 @@ try{
  const getT=()=>THEMES.find(x=>x.id===tid)||THEMES[0],getB=()=>BGS.find(x=>x[0]===bid)||BGS[0];
  const refit=()=>requestAnimationFrame(()=>{try{dispatchEvent(new Event('resize'))}catch(e){}});
  const mark=()=>{document.querySelectorAll('#thGrid .tc').forEach(e=>e.classList.toggle('on',e.dataset.id===tid));document.querySelectorAll('#bgGrid .tc').forEach(e=>e.classList.toggle('on',e.dataset.id===bid))};
- const setTheme=id=>{tid=id;LS('sp_theme',id);applyTheme(getT());mark();refit()};
+ const setTheme=id=>{tid=id;LS('sp_theme',id);applyTheme(getT());setBB(getT());mark();refit()};
  const setBg=id=>{bid=id;LS('sp_bg',id);applyBg(getB());mark()};
- applyTheme(getT());applyBg(getB());
+ applyTheme(getT());setBB(getT());applyBg(getB());
  // раздел настроек
  function build(tries){
   if(document.getElementById('themeSet'))return;
@@ -85,8 +95,45 @@ try{
   sec.innerHTML='<b>Тема</b><div class="tgrid" id="thGrid"></div><b>Фон рабочей области</b><div class="tgrid" id="bgGrid"></div><button class="b rnd" id="thRnd" type="button">🎲 Случайная тема и фон</button>';
   const first=pc.querySelector('b');(ui||first)?(ui||first).after(sec):pc.prepend(sec);
   const tg=sec.querySelector('#thGrid'),bg=sec.querySelector('#bgGrid');
-  THEMES.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='tc';b.dataset.id=t.id;b.title=t.name;b.innerHTML='<span class="sw2" style="background:linear-gradient(135deg,'+t.panel+' 50%,'+t.acc+' 50%)"></span><span>'+t.name+'</span>';b.onclick=()=>setTheme(t.id);tg.appendChild(b)});
-  BGS.forEach(x=>{const b=document.createElement('button');b.type='button';b.className='tc';b.dataset.id=x[0];b.title=x[1];b.innerHTML='<span class="sw2" style="background:'+(x[2]||'linear-gradient(135deg,#1a1c20,#3b3f46)')+'"></span><span>'+x[1]+'</span>';b.onclick=()=>setBg(x[0]);bg.appendChild(b)});
+  const mkTile=t=>{const b=document.createElement('button');b.type='button';b.className='tc';b.dataset.id=t.id;b.title=t.name;b.style.position='relative';
+  const sw=document.createElement('span');sw.className='sw2';sw.style.background='linear-gradient(135deg,'+t.panel+' 50%,'+t.acc+' 50%)';const nm=document.createElement('span');nm.textContent=t.name;b.append(sw,nm);b.onclick=()=>setTheme(t.id);
+  if(t.custom){const x=document.createElement('span');x.textContent='✕';x.title='Удалить тему';x.style.cssText='position:absolute;top:-7px;right:-7px;width:18px;height:18px;border-radius:50%;background:var(--card);border:1px solid var(--bd);font-size:10px;line-height:1;display:flex;align-items:center;justify-content:center';x.onclick=e=>{e.stopPropagation();delCustom(t.id)};b.appendChild(x)}return b};
+  const saveCus=()=>LS(CK,JSON.stringify(CUS));
+  const delCustom=id=>{const k=THEMES.findIndex(x=>x.id===id);if(k>=0)THEMES.splice(k,1);CUS=CUS.filter(o=>o.id!==id);saveCus();const e=tg.querySelector('[data-id="'+id+'"]');if(e)e.remove();if(tid===id)setTheme('bb')};
+  const plus=document.createElement('button');plus.type='button';plus.className='tc';plus.dataset.id='__add';plus.title='Создать свою тему';
+  plus.innerHTML='<span class="sw2" style="display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;border:2px dashed var(--fg)">+</span><span>Своя</span>';
+  function openEd(){const prev=getT(),ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:12px';
+   const bx=document.createElement('div');bx.style.cssText='background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:10px;padding:14px;width:min(320px,100%);display:flex;flex-direction:column;gap:10px;font:600 13px system-ui';
+   const row=(l,v)=>'<label style="display:flex;align-items:center;justify-content:space-between;gap:10px">'+l+'<input type="color" value="'+v+'" style="width:56px;height:32px;padding:0;border:1px solid var(--bd);background:none"></label>';
+   bx.innerHTML='<div>Новая тема</div><input type="text" maxlength="20" placeholder="Название" style="padding:7px 8px;border:1px solid var(--bd);border-radius:6px;background:transparent;color:inherit;font:inherit">'+row('Цвет 1','#1b1f27')+row('Цвет 2','#3b8bff')+row('Контур','#ffffff')+'<div style="display:flex;gap:8px;justify-content:flex-end"><button class="b" type="button" data-a="c" style="border:1px solid var(--bd)">Отмена</button><button class="b" type="button" data-a="s" style="border:1px solid var(--bd)">Сохранить</button></div>';
+   ov.appendChild(bx);document.body.appendChild(ov);
+   const [nm,c1,c2,ol]=bx.querySelectorAll('input'),cur=()=>mkCustom('_tmp',nm.value.trim()||'Своя',c1.value,c2.value,ol.value),pv=()=>{const t=cur();applyTheme(t);setBB(t)};
+   [c1,c2,ol].forEach(e=>e.oninput=pv);pv();
+   const close=keep=>{if(!keep){applyTheme(prev);setBB(prev)}ov.remove()};
+   ov.onclick=e=>{if(e.target===ov)close(0)};
+   bx.querySelector('[data-a=c]').onclick=()=>close(0);
+   bx.querySelector('[data-a=s]').onclick=()=>{const id='c'+Date.now().toString(36),n=(nm.value.trim()||'Своя '+(CUS.length+1)).slice(0,20);CUS.push({id,n,c1:c1.value,c2:c2.value,ol:ol.value});saveCus();const t=mkCustom(id,n,c1.value,c2.value,ol.value);THEMES.push(t);tg.insertBefore(mkTile(t),plus);close(1);setTheme(id)}}
+  plus.onclick=openEd;
+  THEMES.forEach(t=>tg.appendChild(mkTile(t)));tg.appendChild(plus);
+  const mkBgTile=x=>{const b=document.createElement('button');b.type='button';b.className='tc';b.dataset.id=x[0];b.title=x[1];b.style.position='relative';
+  const sw=document.createElement('span');sw.className='sw2';sw.style.background=x[2]||'linear-gradient(135deg,#1a1c20,#3b3f46)';const nm=document.createElement('span');nm.textContent=x[1];b.append(sw,nm);b.onclick=()=>setBg(x[0]);
+  if(x[3]){const d=document.createElement('span');d.textContent='✕';d.title='Удалить фон';d.style.cssText='position:absolute;top:-7px;right:-7px;width:18px;height:18px;border-radius:50%;background:var(--card);border:1px solid var(--bd);font-size:10px;line-height:1;display:flex;align-items:center;justify-content:center';d.onclick=e=>{e.stopPropagation();delBg(x[0])};b.appendChild(d)}return b};
+  const delBg=id=>{const k=BGS.findIndex(x=>x[0]===id);if(k>=0)BGS.splice(k,1);CBG=CBG.filter(o=>o.id!==id);LS(CB,JSON.stringify(CBG));const e=bg.querySelector('[data-id="'+id+'"]');if(e)e.remove();if(bid===id)setBg('blockbench')};
+  const plusB=document.createElement('button');plusB.type='button';plusB.className='tc';plusB.dataset.id='__add';plusB.title='Создать свой фон';
+  plusB.innerHTML='<span class="sw2" style="display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;border:2px dashed var(--fg)">+</span><span>Свой</span>';
+  plusB.onclick=()=>{const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:12px';
+   const bx=document.createElement('div');bx.style.cssText='background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:10px;padding:14px;width:min(320px,100%);display:flex;flex-direction:column;gap:10px;font:600 13px system-ui';
+   const row=(l,v,id)=>'<label id="'+id+'" style="display:flex;align-items:center;justify-content:space-between;gap:10px">'+l+'<input type="color" value="'+v+'" style="width:56px;height:32px;padding:0;border:1px solid var(--bd);background:none"></label>';
+   bx.innerHTML='<div>Новый фон</div><input type="text" maxlength="20" placeholder="Название" style="padding:7px 8px;border:1px solid var(--bd);border-radius:6px;background:transparent;color:inherit;font:inherit"><div style="display:flex;gap:6px"><button class="b" type="button" data-m="c" style="flex:1;border:1px solid var(--bd)">Шахматка</button><button class="b" type="button" data-m="s" style="flex:1;border:1px solid var(--bd)">Один цвет</button></div>'+row('Цвет 1','#22252a','r1')+row('Цвет 2','#1a1c20','r2')+'<div style="display:flex;gap:8px;justify-content:flex-end"><button class="b" type="button" data-a="c" style="border:1px solid var(--bd)">Отмена</button><button class="b" type="button" data-a="s" style="border:1px solid var(--bd)">Сохранить</button></div>';
+   ov.appendChild(bx);document.body.appendChild(ov);
+   const nm=bx.querySelector('input[type=text]'),c1=bx.querySelector('#r1 input'),c2=bx.querySelector('#r2 input');let m='c';
+   const cur=()=>mkBgC('_tmp',nm.value.trim()||'Свой',m,c1.value,c2.value),pv=()=>applyBg(cur());
+   const setM=v=>{m=v;bx.querySelectorAll('[data-m]').forEach(e=>{e.style.background=e.dataset.m===m?'var(--tint)':'transparent';e.style.borderColor=e.dataset.m===m?'var(--ac)':'var(--bd)'});bx.querySelector('#r2').style.display=m==='c'?'flex':'none';pv()};
+   bx.querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>setM(e.dataset.m));[c1,c2].forEach(e=>e.oninput=pv);setM('c');
+   const close=keep=>{if(!keep)applyBg(getB());ov.remove()};
+   ov.onclick=e=>{if(e.target===ov)close(0)};bx.querySelector('[data-a=c]').onclick=()=>close(0);
+   bx.querySelector('[data-a=s]').onclick=()=>{const id='b'+Date.now().toString(36),n=(nm.value.trim()||'Свой '+(CBG.length+1)).slice(0,20);CBG.push({id,n,m,c1:c1.value,c2:c2.value});LS(CB,JSON.stringify(CBG));const x=mkBgC(id,n,m,c1.value,c2.value);BGS.push(x);bg.insertBefore(mkBgTile(x),plusB);close(1);setBg(id)}};
+  BGS.forEach(x=>bg.appendChild(mkBgTile(x)));bg.appendChild(plusB);
   sec.querySelector('#thRnd').onclick=()=>{const t=THEMES[Math.floor(Math.random()*THEMES.length)],b=BGS[Math.floor(Math.random()*BGS.length)];setTheme(t.id);setBg(b[0])};
   mark()}
  build(0);
