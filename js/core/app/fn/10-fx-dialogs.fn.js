@@ -10,3 +10,13 @@ function gUp(){$('gnv').textContent=$('gn').value;$('g3').style.display=GG.mid?'
  $('gp').innerHTML=gradCols().map(h=>'<i data-h="'+h+'" style="background:'+h+'"></i>').join('')}
 function renderSP(){$('spl').innerHTML=savedP.length?savedP.map((p,i)=>'<div class="it'+(ctab&&i===csi?' on':'')+'" data-i="'+i+'"><div class="ps">'+p.c.slice(0,32).map(h=>'<u style="background:'+h+'"></u>').join('')+'</div><span>'+E(p.n)+'</span><i data-x="d">✕</i></div>').join(''):'<div class="fh">Пока пусто. Сохраните палитру или градиент.</div>'}
 function openSP(){renderSP();$('sp').style.display='flex'}
+
+/* Палитра из фото */
+function extractPhotoColors(img,n){const k=Math.min(1,96/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.max(1,Math.round(img.naturalWidth*k)),h=Math.max(1,Math.round(img.naturalHeight*k)),cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,w,h);const d=x.getImageData(0,0,w,h).data,m=new Map();
+ for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;const key=(d[i]>>4)<<8|(d[i+1]>>4)<<4|(d[i+2]>>4),o=m.get(key)||[0,0,0,0];o[0]+=d[i];o[1]+=d[i+1];o[2]+=d[i+2];o[3]++;m.set(key,o)}
+ const s=[...m.values()].sort((a,b)=>b[3]-a[3]).map(o=>[Math.round(o[0]/o[3]),Math.round(o[1]/o[3]),Math.round(o[2]/o[3])]),out=[];
+ for(const t of [48,32,16,0]){for(const c of s){if(out.length>=n)break;if(!out.includes(c)&&out.every(p=>Math.hypot(p[0]-c[0],p[1]-c[1],p[2]-c[2])>=t))out.push(c)}if(out.length>=n)break}
+ return out.map(c=>r2h(...c))}
+function renderPF(){$('pfg').innerHTML=PF.c.map((h,i)=>'<div data-i="'+i+'" title="Удалить" style="width:64px;cursor:pointer"><div style="position:relative;height:44px;border-radius:8px;background:'+h+';box-shadow:inset 0 0 0 1px var(--bd)"><i style="position:absolute;top:2px;right:5px;font-size:12px;font-style:normal;color:#fff;text-shadow:0 0 3px #000">✕</i></div><small style="font-size:10px">'+h+'</small></div>').join('');
+ $('pfh').textContent=PF.c.length?'Цветов: '+PF.c.length+'. Нажми на цвет, чтобы удалить.':'Все цвета удалены.'}
+function closePF(){$('pf').style.display='none'}
