@@ -1,5 +1,5 @@
 /* 06-settings-poses.fn — ФУНКЦИИ зоны (объявления). Грузятся ДО остальных файлов ядра (замена hoisting монолита). */
-function applyCfg(){R.setClearColor(cfg.b3||'#000000',cfg.b3?1:0);applyUI();applyLight();if(fg)fg.visible=cfg.fg!==false;$('stage').dataset.bp=cfg.bp||''}
+function applyCfg(){const d=devicePixelRatio||1,p=cfg.hd?Math.min(3,Math.max(2,d*1.5)):Math.min(d,1.5);if(R.getPixelRatio()!==p){R.setPixelRatio(p);resize();req()}R.setClearColor(cfg.b3||'#000000',cfg.b3?1:0);applyUI();applyLight();if(fg)fg.visible=cfg.fg!==false;$('stage').dataset.bp=cfg.bp||''}
 function setc(k,v){cfg[k]=v;try{localStorage.setItem('sp_c',JSON.stringify(cfg))}catch(e){}rows.forEach(f=>f());applyCfg();dispatchEvent(new Event('spcfgchange'))}
 function mkRow(id,key,pre){const row=$(id),ci=document.createElement('input'),bs=[];ci.type='color';
  pre.forEach(([n,v])=>{const b=document.createElement('button');b.className='b';b.textContent=n;b.onclick=()=>setc(key,v);row.appendChild(b);bs.push([b,v])});
