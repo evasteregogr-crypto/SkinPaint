@@ -1,6 +1,6 @@
 // ВАЖНО: при любом изменении файлов в css/ или js/ увеличивай номер версии (sp-v41, sp-v42 ...),
 // тогда пользователи получат обновление и увидят сообщение «обновлено».
-const V = 'sp-v54';
+const V = 'sp-v55';
 const PRE = [
   './',
   'index.html',
@@ -14,6 +14,7 @@ const PRE = [
   'css/editor.css',
   'css/mobile.css',
   'css/polish.css',
+  'css/menu-tabs.css',
   'js/core/boot.js',
   'js/core/util.js',
   'js/core/loader-three-and-hints.js',
@@ -58,6 +59,7 @@ const PRE = [
   'js/editor/tools/06-s3.js',
   'js/editor/tools/07-fix3-qc.js',
   'js/ui/extras.js',
+  'js/ui/menu-tabs.js',
 ];
 
 self.addEventListener('install', e => {
