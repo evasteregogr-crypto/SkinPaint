@@ -26,10 +26,22 @@ gs.classList.add('open');const gh=gs.querySelector('h4');if(gh)gh.tabIndex=-1;
 sub.g.append(gs,saveRow);sub.p.appendChild(pf);sub.h.appendChild(bgl);
 seg.onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));Object.keys(sub).forEach(k=>sub[k].classList.toggle('on',k===b.dataset.s))};
 
-/* кнопка «Фото» под «Создать скин» → js/ui/photo-mode.js */
-const phb=mk('button','b','📷 Фото');phb.type='button';phb.id='phb';phb.onclick=()=>{if(window.spPhoto)window.spPhoto.open();else T('Загрузка…')};modelSec.appendChild(phb);
+/* блок «Фоторежим» под «Создать» → js/ui/photo-mode.js (просмотр скина в 3D без рисования) */
+const photoSec=mk('section',0,'<h4>Фоторежим</h4><div class="fh">Просмотр скина в 3D без редактирования: обычная и слим-модель, загрузка файла скина</div>');
+const phb=mk('button','b','Открыть фоторежим'),phs=mk('div','fh');phb.type='button';phb.id='phb';phs.id='phs';photoSec.append(phb,phs);
+const ldJs=src=>new Promise(r=>{const e=document.createElement('script');e.src=src+'?t='+Date.now();e.onload=()=>r(1);e.onerror=()=>r(0);document.head.appendChild(e)});
+phb.onclick=async()=>{phs.textContent='';
+ try{
+  if(!window.SP_PHOTO||!window.spPhoto||window.spPhoto.err&&/данных/.test(window.spPhoto.err)){
+   if(!window.SP_PHOTO)await ldJs('js/data/photo-models.js');
+   if(window.SP_PHOTO&&(!window.spPhoto||window.spPhoto.err))await ldJs('js/ui/photo-mode.js')}
+  if(!window.SP_PHOTO){phs.textContent='Не загрузился файл js/data/photo-models.js — проверь, что он лежит в папке js/data/';return}
+  if(!window.spPhoto){phs.textContent='Не загрузился файл js/ui/photo-mode.js';return}
+  window.spPhoto.open();
+  if(window.spPhoto.err)phs.textContent=window.spPhoto.err;
+ }catch(e){phs.textContent='Ошибка: '+(e&&e.message||e)}};
 
-const TABS=[['Сохранённые',[savedSec]],['Ник',[nickSec,hist]],['Создать',[modelSec]],['Градиент',[seg,sub.g,sub.p,sub.h]]];
+const TABS=[['Сохранённые',[savedSec]],['Ник',[nickSec,hist]],['Создать',[modelSec,photoSec]],['Градиент',[seg,sub.g,sub.p,sub.h]]];
 const DEF=2,bar=mk('div'),box=mk('div'),btns=[],panes=[];
 bar.id='mnt';box.id='mnp';bar.setAttribute('role','tablist');
 TABS.forEach(([n,els],i)=>{const b=mk('button','mt',n);b.type='button';b.setAttribute('role','tab');b.onclick=()=>go(i);bar.appendChild(b);btns.push(b);
