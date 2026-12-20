@@ -7,10 +7,10 @@ if(!D){window.spPhoto={open(){window.spPhoto.err='нет данных модел
 const T=m=>{try{toast(m)}catch(e){}};
 const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const VARS=['--mn-bg','--mn-panel','--mn-panel2','--mn-line','--mn-text','--mn-muted','--mn-blue'];
-const HOME={yaw:Math.PI-0.5,pitch:0.12,dist:4.2};
+const HOME={yaw:Math.PI-0.5,pitch:0.12,dist:6.2},GAP=0.7;
 
-let ov,cv,R,scene,cam,light,tex,mat,fig,raf=0,need=true;
-let kind='wide',posed=true,skinSrc=null,tgt=null;
+let ov,cv,R,scene,cam,amb,L1,L2,tex,mat,rig,raf=0,need=true;
+let kind='wide',posed=true,litP=true,skinSrc=null,tgt=null,ws,shb,psb,stg,onCfg=null;
 const v={yaw:HOME.yaw,pitch:HOME.pitch,dist:HOME.dist};
 let own=false;
 
@@ -56,9 +56,7 @@ function geo(m){
  g.setIndex(m.i);
  return m._g=g;
 }
-function buildFig(){
- if(fig){scene.remove(fig)}
- const M=D[kind];
+function mkFig(M){
  const ns=M.nodes.map(n=>{
   const o=n.m!=null?new THREE.Mesh(geo(M.meshes[n.m]),mat):new THREE.Object3D();
   if(n.t)o.position.set(n.t[0],n.t[1],n.t[2]);
@@ -66,14 +64,49 @@ function buildFig(){
   return o;
  });
  M.nodes.forEach((n,i)=>(n.c||[]).forEach(c=>ns[i].add(ns[c])));
- fig=ns[M.root];scene.add(fig);applyPose();
- const b=new THREE.Box3().setFromObject(fig);b.getCenter(tgt);
+ return ns[M.root];
+}
+/* две фигуры с одним материалом: спереди и (правее на экране) сзади */
+function buildFig(){
+ if(rig)scene.remove(rig);
+ const M=D[kind],hs=[];rig=new THREE.Group();
+ [1,-1].forEach((k,i)=>{const f=mkFig(M),h=new THREE.Group();h.add(f);rig.add(h);hs.push([h,f,k,i])});
+ applyPose();
+ hs.forEach(([h,f,k,i])=>{const c=new THREE.Box3().setFromObject(f).getCenter(new THREE.Vector3());f.position.x-=c.x;f.position.z-=c.z;h.position.x=k*GAP;if(i)h.rotation.y=Math.PI});
+ scene.add(rig);rig.updateMatrixWorld(true);
+ new THREE.Box3().setFromObject(rig).getCenter(tgt);
  req();
 }
 function applyPose(){
- if(!fig)return;
- fig.traverse(o=>{if(o.userData.q0){if(posed)o.quaternion.copy(o.userData.q0);else o.quaternion.identity()}});
+ if(!rig)return;
+ rig.traverse(o=>{if(o.userData.q0){if(posed)o.quaternion.copy(o.userData.q0);else o.quaternion.identity()}});
  req();
+}
+
+/* ---------- свет и фон: берутся из настроек редактора (cfg) ---------- */
+const C=()=>{try{return typeof cfg!=='undefined'&&cfg?cfg:{}}catch(e){return{}}};
+const gv=(k,d)=>{const x=C()[k];return x==null?d:x};
+function applyLight(){
+ if(!amb)return;
+ const b=gv('lb',100)/100,s=gv('ls',60)/100,k=.85*s;
+ if(litP&&gv('lm','bb')==='bb'){L1.intensity=k*b;L2.intensity=.4*s*b;amb.intensity=b*(1.05-k);L1.visible=L2.visible=true}
+ else{amb.intensity=b;L1.visible=L2.visible=false}
+ req();
+}
+function lightPos(){
+ const o=cam.position.clone().sub(tgt),d=o.length();
+ if(gv('lf',true)){L1.position.copy(cam.position).add(new THREE.Vector3(0,d*.8,0));L2.position.set(tgt.x-o.x*.3,tgt.y+d*.4,tgt.z-o.z*.5)}
+ else{L1.position.set(.2*3,3,-.7*3);L2.position.set(-.2*3,3,.7*3)}
+}
+function bg(){
+ if(!ov)return;
+ const c=C();ov.style.background='';
+ if(c.b3){ov.style.background=c.b3;return}
+ ov.style.backgroundColor='var(--bg)';
+ const st=document.getElementById('stage');if(!st)return;
+ const s=getComputedStyle(st);
+ if(s.backgroundColor&&s.backgroundColor!=='rgba(0, 0, 0, 0)')ov.style.backgroundColor=s.backgroundColor;
+ if(s.backgroundImage&&s.backgroundImage!=='none'){ov.style.backgroundImage=s.backgroundImage;ov.style.backgroundSize=s.backgroundSize;ov.style.backgroundPosition=s.backgroundPosition}
 }
 
 /* ---------- камера и ввод ---------- */
@@ -81,7 +114,7 @@ function place(){
  const cp=Math.cos(v.pitch);
  cam.position.set(tgt.x+v.dist*Math.sin(v.yaw)*cp,tgt.y+v.dist*Math.sin(v.pitch),tgt.z+v.dist*Math.cos(v.yaw)*cp);
  cam.lookAt(tgt);
- light.position.copy(cam.position);
+ lightPos();
 }
 function pan(dx,dy){
  const s=v.dist*0.0016,r=new THREE.Vector3(),u=new THREE.Vector3();
@@ -112,36 +145,63 @@ function size(){
 }
 function req(){need=true;if(!raf&&R)raf=requestAnimationFrame(frame)}
 function frame(){raf=0;if(!R||!need)return;need=false;place();R.render(scene,cam)}
-function reset(){v.yaw=HOME.yaw;v.pitch=HOME.pitch;v.dist=HOME.dist;const b=new THREE.Box3().setFromObject(fig);b.getCenter(tgt);req()}
+function reset(){v.yaw=HOME.yaw;v.pitch=HOME.pitch;v.dist=HOME.dist;new THREE.Box3().setFromObject(rig).getCenter(tgt);req()}
 
-/* ---------- интерфейс ---------- */
-let seg,fin;
-function syncSeg(){if(seg)seg.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===kind))}
+/* ---------- интерфейс: урезанная копия редактора (без рисования) ---------- */
+function syncSeg(){if(ws)ws.textContent=kind==='slim'?'Slim':'Wide'}
+function ico(sel,fb){const e=document.querySelector(sel),g=e&&e.querySelector('svg');return g?g.outerHTML:fb}
+function btn(h,t,f,c){const b=mk('button','b'+(c?' '+c:''),h);b.type='button';b.title=t;b.setAttribute('aria-label',t);b.onclick=f;return b}
+function chips(P,key,opts){
+ const r=mk('div','r'),bs=opts.map(([n,val])=>{const b=btn(n,n,()=>setCfg(key,val));b._v=val;r.appendChild(b);return b});
+ P.appendChild(r);return()=>bs.forEach(b=>b.classList.toggle('on',gv(key,null)===b._v));
+}
+function slider(P,key,name,mn,mx){
+ const l=mk('label'),e=mk('em',null,name),i=mk('input'),o=mk('span');
+ i.type='range';i.min=mn;i.max=mx;l.append(e,i,o);P.appendChild(l);
+ i.oninput=()=>setCfg(key,+i.value);
+ return()=>{i.value=gv(key,100);o.textContent=i.value+'%'};
+}
+function setCfg(k,val){
+ try{if(typeof setc==='function')setc(k,val);else C()[k]=val}catch(e){}
+ applyLight();bg();syncSet();
+}
+let syncs=[];
+function syncSet(){syncs.forEach(f=>f())}
 function ui(){
  ov=mk('div');ov.id='ph';ov.setAttribute('role','dialog');
  cv=mk('canvas');
- const top=mk('div','pt'),bot=mk('div','pb');
- const back=mk('button','pbtn','← Назад');back.type='button';back.onclick=close;
- seg=mk('div','pseg','<button type="button" data-k="wide">Обычный</button><button type="button" data-k="slim">Слим</button>');
- seg.onclick=e=>{const b=e.target.closest('[data-k]');if(!b||b.dataset.k===kind)return;kind=b.dataset.k;
-  buildFig();syncSeg();if(!own)loadDefault()};
- top.append(back,seg);
- const up=mk('button','pbtn on','Загрузить скин');up.type='button';
- fin=mk('input');fin.type='file';fin.accept='image/png,image/*';fin.hidden=true;
- up.onclick=()=>fin.click();
+ const top=mk('div','pt'),tb=mk('div','ptb'),hint=mk('div','phn','Вращение — одним пальцем, масштаб и сдвиг — двумя');
+ const fin=mk('input');fin.type='file';fin.accept='image/png,image/*';fin.hidden=true;
  fin.onchange=()=>{const f=fin.files&&fin.files[0];fin.value='';if(!f)return;
   const u=URL.createObjectURL(f),im=new Image();
   im.onload=()=>{setSkin(im,true);URL.revokeObjectURL(u)};
   im.onerror=()=>{URL.revokeObjectURL(u);T('Не удалось открыть файл')};im.src=u};
- const ed=mk('button','pbtn','Из редактора');ed.type='button';
- ed.onclick=()=>{try{const s=flat();if(s&&s.width){setSkin(s,false);T('Скин из редактора')}}catch(e){T('Редактор ещё не готов')}};
- const ps=mk('button','pbtn','Поза');ps.type='button';
- ps.onclick=()=>{posed=!posed;applyPose();T(posed?'Поза из модели':'Прямая стойка')};
- const rs=mk('button','pbtn','Сброс вида');rs.type='button';rs.onclick=reset;
- const sh=mk('button','pbtn','Снимок');sh.type='button';
- sh.onclick=()=>{try{place();R.render(scene,cam);cv.toBlob(b=>{if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='skin-photo.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png')}catch(e){T('Не удалось сделать снимок')}};
- bot.append(up,ed,ps,rs,sh,fin);
- ov.append(cv,top,bot);document.body.appendChild(ov);
+ ws=btn('Wide','Модель: Wide ⇄ Slim',()=>{kind=kind==='wide'?'slim':'wide';buildFig();syncSeg();if(!own)loadDefault()});
+ top.append(btn('←','Назад',close,'ic'),ws,mk('i','sp'),
+  btn('Загрузить скин','Загрузить скин',()=>fin.click()),
+  btn('Из редактора','Скин из редактора',()=>{try{const s=flat();if(s&&s.width){setSkin(s,false);T('Скин из редактора')}}catch(e){T('Редактор ещё не готов')}}),fin);
+ /* левая панель — те же иконки, что в редакторе; только просмотр */
+ shb=btn(ico('#sh','☀'),'Освещение и тени вкл/выкл',()=>{litP=!litP;shb.classList.toggle('on',litP);applyLight()},'on');
+ psb=btn(ico('#zb','🧍'),'Поза из модели / прямая стойка',()=>{posed=!posed;psb.classList.toggle('on',posed);applyPose();T(posed?'Поза из модели':'Прямая стойка')},'on');
+ stg=btn('⚙','Настройки',()=>sp.classList.toggle('on'));
+ tb.append(btn(ico('[data-t=rot]','⟳'),'Вращение / сдвиг',()=>{},'on'),shb,psb,
+  btn(ico('#zr','⌖'),'Вернуть вид по центру',reset),
+  btn('📷','Снимок',()=>{try{place();R.render(scene,cam);cv.toBlob(b=>{if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='skin-photo.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png')}catch(e){T('Не удалось сделать снимок')}}),stg);
+ /* шторка настроек (общие cfg с редактором) */
+ const sp=mk('div','pps');
+ sp.append(mk('b',null,'Настройки'),mk('div','hn','Свет и фон — те же, что в настройках редактора'));
+ syncs=[];
+ syncs.push(chips(sp,'lm',[['Blockbench','bb'],['Плоский','flat']]));
+ syncs.push(chips(sp,'lf',[['Свет за камерой',true],['Свет за моделью',false]]));
+ syncs.push(slider(sp,'lb','Яркость',40,160));
+ syncs.push(slider(sp,'ls','Тени',0,100));
+ const bc=mk('label',null,'<em>Фон 3D</em>'),ci=mk('input');ci.type='color';
+ ci.oninput=()=>setCfg('b3',ci.value);bc.appendChild(ci);sp.appendChild(bc);
+ sp.appendChild(btn('Фон как в редакторе','Фон как в редакторе',()=>setCfg('b3','')));
+ syncs.push(()=>{const c=gv('b3','');if(/^#/.test(c))ci.value=c});
+ onCfg=()=>{if(ov&&ov.classList.contains('on')){applyLight();bg();syncSet()}};
+ addEventListener('spcfgchange',onCfg);
+ ov.append(cv,top,tb,hint,sp);document.body.appendChild(ov);
  bind();
 }
 function theme(){
@@ -156,7 +216,7 @@ function open(){
  if(ov&&ov.classList.contains('on'))return;
  try{
   if(!ov)ui();
-  theme();ov.classList.add('on');const e0=ov.querySelector('.pe');if(e0)e0.style.display='none';
+  theme();ov.classList.add('on');try{if(typeof lit!=='undefined')litP=!!lit}catch(e){}if(shb)shb.classList.toggle('on',litP);bg();syncSet();const e0=ov.querySelector('.pe');if(e0)e0.style.display='none';
   tgt=new THREE.Vector3(0,1,0);
   go();
  }catch(e){console.error('photo-mode open',e);SP.err=String(e&&e.message||e);showErr('Ошибка: '+SP.err)}
@@ -167,7 +227,7 @@ function go(){
  }catch(e){R=null;throw new Error('WebGL недоступен на этом устройстве')}
  R.setClearColor(0x000000,0);
  scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(35,1,0.1,50);
- scene.add(new THREE.AmbientLight(0xffffff,0.78));light=new THREE.DirectionalLight(0xffffff,0.55);scene.add(light);
+ amb=new THREE.AmbientLight(0xffffff,0.5);L1=new THREE.DirectionalLight(0xffffff,0.5);L2=new THREE.DirectionalLight(0xffffff,0.25);scene.add(amb,L1,L2);applyLight();
  mat=new THREE.MeshLambertMaterial({map:tex||null,alphaTest:0.05,side:THREE.DoubleSide});
  buildFig();syncSeg();size();
  if(!own)loadDefault();
@@ -179,7 +239,7 @@ function close(){
  removeEventListener('resize',size);
  if(raf){cancelAnimationFrame(raf);raf=0}
  if(R){R.dispose();try{R.forceContextLoss()}catch(e){}R=null}
- fig=null;scene=null;mat=null;ptr.clear();
+ rig=null;scene=null;mat=null;amb=L1=L2=null;ptr.clear();
 }
 const SP={open,close,err:''};window.spPhoto=SP;
 })()}catch(e){console.error('photo-mode.js',e)}
