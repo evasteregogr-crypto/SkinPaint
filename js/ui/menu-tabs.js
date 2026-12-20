@@ -26,6 +26,9 @@ gs.classList.add('open');const gh=gs.querySelector('h4');if(gh)gh.tabIndex=-1;
 sub.g.append(gs,saveRow);sub.p.appendChild(pf);sub.h.appendChild(bgl);
 seg.onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));Object.keys(sub).forEach(k=>sub[k].classList.toggle('on',k===b.dataset.s))};
 
+/* кнопка «Фото» под «Создать скин» → js/ui/photo-mode.js */
+const phb=mk('button','b','📷 Фото');phb.type='button';phb.id='phb';phb.onclick=()=>{if(window.spPhoto)window.spPhoto.open();else T('Загрузка…')};modelSec.appendChild(phb);
+
 const TABS=[['Сохранённые',[savedSec]],['Ник',[nickSec,hist]],['Создать',[modelSec]],['Градиент',[seg,sub.g,sub.p,sub.h]]];
 const DEF=2,bar=mk('div'),box=mk('div'),btns=[],panes=[];
 bar.id='mnt';box.id='mnp';bar.setAttribute('role','tablist');
