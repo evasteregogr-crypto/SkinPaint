@@ -1,6 +1,6 @@
 // ВАЖНО: при любом изменении файлов в css/ или js/ увеличивай номер версии (sp-v41, sp-v42 ...),
 // тогда пользователи получат обновление и увидят сообщение «обновлено».
-const V = 'sp-v63';
+const V = 'sp-v64';
 const PRE = [
   './',
   'index.html',
@@ -59,6 +59,8 @@ const PRE = [
   'js/editor/tools/06-s3.js',
   'js/editor/tools/07-fix3-qc.js',
   'js/ui/extras.js',
+  'js/data/photo-models.js',
+  'js/ui/photo-mode.js',
   'js/ui/menu-tabs.js',
 ];
 
