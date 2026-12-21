@@ -49,7 +49,7 @@ try{
 const ed=t=>t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);
 // без зума щипком и двойным тапом (iOS)
 ['gesturestart','gesturechange','gestureend'].forEach(n=>document.addEventListener(n,e=>{if(!window.__pz)e.preventDefault()},{passive:false}));
-let lt=0;document.addEventListener('touchend',e=>{const n=Date.now();if(!window.__pz&&n-lt<320&&!ed(e.target))e.preventDefault();lt=n},{passive:false});
+let lt=0;document.addEventListener('touchend',e=>{const n=Date.now();if(!window.__pz&&n-lt<320&&!ed(e.target)&&!e.target.closest('button,.b,.sw,label,a,summary,[role=button],#vs i,.it,.lr,.tr'))e.preventDefault();lt=n},{passive:false});
 // без контекстного меню на холсте и картинках
 document.addEventListener('contextmenu',e=>{if(!ed(e.target))e.preventDefault()});
 // экран не гаснет, пока рисуешь
