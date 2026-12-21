@@ -36,6 +36,7 @@ try{
  }
  st.addEventListener('pointerdown',e=>{
   if(e.pointerType==='mouse')return;
+  if(e.isPrimary)down.clear();
   down.add(e.pointerId);
   if(down.size>1){stop();return}
   if(!(e.target===cv||e.target===D||e.target===v2)||skip())return;

@@ -79,6 +79,7 @@ try{
  }
  st.addEventListener('pointerdown',e=>{
   if(e.pointerType==='mouse')return;
+  if(e.isPrimary)ids.clear();
   ids.add(e.pointerId);
   if(ids.size>1){dn=null;last=null;return}
   dn=(e.target===cv||e.target===D||e.target===v2)?{id:e.pointerId,t:performance.now(),x:e.clientX,y:e.clientY}:null;
