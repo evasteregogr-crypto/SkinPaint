@@ -86,6 +86,7 @@
  const endG=e=>{if(gd&&e.pointerId===gd.id){gd=null;tip.style.display='none';markGizmo(null)}};cv.addEventListener('pointerup',endG);cv.addEventListener('pointercancel',endG);
  let pd0=1,multi=false;
  cv.addEventListener('pointerdown',e=>{if(!enabled())return;e.preventDefault();e.stopImmediatePropagation();if(e.pointerType==='mouse'&&e.button!==0)return;
+  if(e.isPrimary){pts.clear();gd=null}
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
   if(gz3&&cur()&&!gd&&pts.size===0){const h=hitGizmo(e);if(h!==null){startGizmo(e,h);return}}
   pts.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,mv:false});

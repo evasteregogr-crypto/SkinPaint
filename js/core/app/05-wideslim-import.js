@@ -10,8 +10,8 @@ try{bodyParts2D=localStorage.getItem('sp_bodyparts2d')==='1';$('parts2d').classL
 const px=e=>{const r=D.getBoundingClientRect(),k=dpr(),c=Math.max(1,Math.round(sc));return [Math.floor(((e.clientX-r.left)*k-ox)/c),Math.floor(((e.clientY-r.top)*k-oy)/c)]};
 const inb=p=>p[0]>=0&&p[1]>=0&&p[0]<TW&&p[1]<TH;
 const pdist=()=>{const a=[...P2.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1};
-v2.addEventListener('pointerdown',e=>{if(tool==='shape'||tool==='sel')return;v2.setPointerCapture(e.pointerId);P2.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(P2.size===1&&tool!=='rot'){pushU();lp=px(e);if(inb(lp))act(lp[0],lp[1],true)}else if(P2.size===2){lp=null;pd2=pdist()}});
+v2.addEventListener('pointerdown',e=>{if(e.isPrimary)P2.clear();v2.setPointerCapture(e.pointerId);P2.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(P2.size===1&&tool!=='rot'&&tool!=='shape'&&tool!=='sel'){pushU();lp=px(e);if(inb(lp))act(lp[0],lp[1],true)}else if(P2.size===2){lp=null;pd2=pdist()}});
 v2.addEventListener('pointermove',e=>{const p=P2.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;const k=dpr();
  if(P2.size===2){const d=pdist(),a=[...P2.values()],r=D.getBoundingClientRect(),mx=((a[0].x+a[1].x)/2-r.left)*k,my=((a[0].y+a[1].y)/2-r.top)*k,c0=Math.max(1,Math.round(sc));
   sc=Math.max(2,Math.min(80,sc*d/pd2));pd2=d;const c1=Math.max(1,Math.round(sc)),u=(mx-ox)/c0,v=(my-oy)/c0;ox=Math.round(mx-u*c1+dx*k/2);oy=Math.round(my-v*c1+dy*k/2);req()}

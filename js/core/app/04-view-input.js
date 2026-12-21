@@ -3,7 +3,7 @@
 const P=new Map(),rc=new THREE.Raycaster(),ndc=new THREE.Vector2();let pd=0;
 const dist=()=>{const a=[...P.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1};
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.002))},{passive:false});
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const q={x:e.clientX,y:e.clientY,bg:false};P.set(e.pointerId,q);
+cv.addEventListener('pointerdown',e=>{if(e.isPrimary)P.clear();cv.setPointerCapture(e.pointerId);const q={x:e.clientX,y:e.clientY,bg:false};P.set(e.pointerId,q);
  if(P.size===1&&tool!=='rot'){if(tool==='shape'||tool==='sel')q.bg=true;else if(pick3(e)){pushU();hit(e,true)}else if(pickAny(e))q.idle=true;else q.bg=true}if(P.size===2){pd=dist();P.forEach(v=>{v.bg=true;v.idle=false;v.pz=true})}});
 cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
  if(P.size===2){const d=dist(),a=[...P.values()];zoomAt((a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2,d/pd);pd=d;pan(dx/2,dy/2)}

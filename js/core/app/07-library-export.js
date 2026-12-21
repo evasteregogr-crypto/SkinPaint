@@ -29,7 +29,11 @@ $('dj').onclick=()=>{const m=mods.find(x=>x.id===selM);if(!m){toast('Снача�
 const layerData=()=>layers.map(l=>({n:l.n,v:l.v,o:l.o,b:l.b,d:l.c.toDataURL(),fx:l.fx||null,parentUid:l.parentUid||null,uid:l.uid,la:!!l.la}));
 const reg=()=>sel?[sel.x,sel.y,sel.w,sel.h]:[0,0,TW,TH],cl6=v=>Math.max(0,Math.min(Math.max(TW,TH)-1,v));
 let gs=null,mv=null,fl=null,b2=null,cpy=false;
-v2.addEventListener('pointerdown',e=>{if((tool!=='shape'&&tool!=='sel')||gs)return;v2.setPointerCapture(e.pointerId);const p=px(e);gs={id:e.pointerId,a:p};
+v2.addEventListener('pointerdown',e=>{if(e.isPrimary){gs=null;mv=null}
+ if(tool!=='shape'&&tool!=='sel')return;
+ if(gs){/* второй палец: отменяем начатое первым, дальше щипок */if((tool==='shape'||mv)&&snap){X.putImageData(snap,0,0);snap=null}if(mv){sel.x=mv.o[0];sel.y=mv.o[1];mv=null}else if(tool==='sel')sel=gs.prev;gs=null;req();return}
+ if(!e.isPrimary&&e.pointerType==='touch')return;
+ v2.setPointerCapture(e.pointerId);const p=px(e);gs={id:e.pointerId,a:p,prev:sel};
  if(tool==='shape'){pushU();gs.b=p;drawShape()}
  else if(sel&&p[0]>=sel.x&&p[0]<sel.x+sel.w&&p[1]>=sel.y&&p[1]<sel.y+sel.h){pushU();fl=X.getImageData(sel.x,sel.y,sel.w,sel.h);if(!cpy)X.clearRect(sel.x,sel.y,sel.w,sel.h);b2=X.getImageData(0,0,TW,TH);mv={a:p,o:[sel.x,sel.y]}}
  else{mv=null;sel={x:cl6(p[0]),y:cl6(p[1]),w:1,h:1}}req()});
