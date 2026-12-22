@@ -105,7 +105,7 @@ const file=(n,accept)=>'<input class="ac-in" style="padding-top:10px" type="file
 function form(k){
  const part=k==='part';
  const m=open('<div class="mk-row">'+chip('form','skin','Скин',!part)+chip('form','part','Конструктор',part)+'</div>'
-  +(part?field('Категория','<select class="ac-in" name="cat">'+opt(CATS)+'</select>'):'')
+  +(part?field('Категория','<select class="ac-in" name="cat"><option value="">Выберите категорию</option>'+opt(CATS)+'</select>'):'')
   +field('Название','<input class="ac-in" name="title" maxlength="40">')+field('Описание','<textarea class="ac-in" name="descr" maxlength="300"></textarea>')
   +field('Модель','<select class="ac-in" name="model">'+opt({c:'Wide (обычная)',s:'Slim (тонкая)'})+'</select>')
   +(part?field('Для волос: пол','<select class="ac-in" name="gender">'+opt({f:'Женские',m:'Мужские'})+'</select>'):'')
@@ -113,6 +113,7 @@ function form(k){
   +(part?field('2. Первая обложка',file('c1','image/*'))+field('3. Вторая обложка',file('c2','image/*')):'')
   +'<button type="button" class="b on" data-do="pub">Выложить</button>');
  let busy=false;
+ if(part&&cat)m.querySelector('[name=cat]').value=cat;
  m.onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.close)return close();
   if(b.dataset.form)return form(b.dataset.form);
   if(b.dataset.do!=='pub'||busy)return;
@@ -120,6 +121,7 @@ function form(k){
   const {sb,me}=S(),done=[];busy=true;b.disabled=true;
   try{
    if(!me)throw new Error('Сначала войдите в аккаунт');
+   if(part&&!v('cat'))throw new Error('Выберите категорию');
    if(!v('title'))throw new Error('Напишите название');
    if(!v('png'))throw new Error('Выберите файл PNG');
    if(part&&(!v('c1')||!v('c2')))throw new Error('Нужны обе обложки');
