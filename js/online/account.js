@@ -63,7 +63,7 @@ const ACT={
   if(v.p1.length<6)throw new Error('Пароль: минимум 6 символов');
   if(v.p1!==v.p2)throw new Error('Пароли не совпадают');
   if(await taken(v.name))throw new Error('Это имя уже занято');
-  const email=Date.now().toString(36)+Math.random().toString(36).slice(2,12)+'@users.storye-skin.app';
+  const email=Date.now().toString(36)+Math.random().toString(36).slice(2,12)+'@gmail.com';
   const {data,error}=await sb.auth.signUp({email,password:v.p1,options:{data:{name:v.name}}});
   if(error)throw error;
   if(!data.session)throw new Error('В Supabase нужно выключить «Confirm email»');
