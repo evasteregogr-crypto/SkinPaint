@@ -3,5 +3,5 @@
    
 window.SE_CFG = {
   url: 'https://xipakzlqlhjazxhobtnc.supabase.co',
-  key: 'sb_publishable_xxxxxxxx'
+  key: 'sb_publishable_G645qytWByIHiJIIDh3RjA_JGXVEoLF'
 };
