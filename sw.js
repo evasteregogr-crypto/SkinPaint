@@ -1,6 +1,6 @@
 // ВАЖНО: при любом изменении файлов в css/ или js/ увеличивай номер версии (sp-v41, sp-v42 ...),
 // тогда пользователи получат обновление и увидят сообщение «обновлено».
-const V = 'sp-v75';
+const V = 'sp-v85';
 const PRE = [
   './',
   'index.html',
@@ -14,6 +14,7 @@ const PRE = [
   'css/editor.css',
   'css/mobile.css',
   'css/polish.css',
+  'js/ui/constructor.js',
   'css/menu-tabs.css',
   'js/core/boot.js',
   'js/core/util.js',
