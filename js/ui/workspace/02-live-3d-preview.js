@@ -36,7 +36,7 @@ try{
   resize()}
  function frame(t){
   af=requestAnimationFrame(frame);
-  if(document.hidden)return;
+  if(document.hidden||window.spCons&&window.spCons.on())return;
   if(last&&t-last<(cfg.hd?12:30))return;
   if(!(fc++&7)||!cache.length){const v=valid();if(v.length!==cache.length||v.some((c,i)=>c!==cache[i]))rebuild(v)}
   pairs.forEach(([a,b])=>{b.position.copy(a.position);b.quaternion.copy(a.quaternion);b.scale.copy(a.scale);b.visible=a.visible});
