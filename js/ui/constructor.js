@@ -64,31 +64,35 @@ function rig(map,only){const out=new THREE.Group(),aw=slim?3:4,M=[false,true].ma
  return out}
 const drop=o=>o.traverse(m=>{if(m.geometry){m.geometry.dispose();m.material.dispose()}});
 function build(){if(root){sc.remove(root);drop(root)}root=rig(tex);sc.add(root);if(tex)tex.needsUpdate=true;if(el&&!el.hidden)requestAnimationFrame(()=>{fit();draw()})}
-/* Быстрые статичные превью: не запускаем десятки отдельных WebGL-анимаций. */
-let previewVersion=0;
-async function cardTex(t,id){
- const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');
- const skin=t==='skin'&&own().find(o=>o.id===id);
- x.drawImage(await load(skin?skin.d:TEX[slim?'s':'c']),0,0,64,64);
- if(t==='skin'&&id==='adapt'){
-  const d=x.getImageData(0,0,64,64),p=d.data,k=[1,3,5].map(n=>parseInt(color.slice(n,n+2),16));
-  for(let n=0;n<p.length;n+=4){const l=(p[n]*.3+p[n+1]*.59+p[n+2]*.11)/190;for(let j=0;j<3;j++)p[n+j]=Math.min(255,k[j]*l)}x.putImageData(d,0,0);
- }
- const m=t!=='skin'&&await layer(t,id);
- if(m){if(t==='eyes')x.drawImage(m,8,8,8,8,8,8,8,8);else x.drawImage(m,0,0,64,64)}
- return c;
-}
-async function preview(){
- const version=++previewVersion,list=q('.cslist');
- for(const b of list.querySelectorAll('[data-k]')){
-  const id=b.dataset.k,c=b.querySelector('canvas');
-  cardTex(tab,id).then(img=>{
-   if(version!==previewVersion||!b.isConnected)return;
-   const x=c.getContext('2d');x.clearRect(0,0,96,96);x.imageSmoothingEnabled=false;
-   x.drawImage(img,0,0,96,96);
-  }).catch(()=>{});
- }
-}
+/* карточки: одна маленькая сцена рисует все превью по очереди */
+const N=96,SHEETS=new Map();
+let T,tsc,tcam,thumbs=[],loop=0,io=null;
+const VIEW={skin:[null,16,58],eyes:[[0],29.5,19],hair:[[0,1],25,34],wear:[[1,2,3],18,36],pants:[[4,5],5,28],acc:[null,16,58]};
+const release=t=>{if(t.map){t.map.dispose();drop(t.obj);t.map=t.obj=null}};
+const free=()=>{if(io)io.disconnect();thumbs.forEach(t=>{t.dead=true;release(t)});thumbs=[]};
+function sheet(key){let s=SHEETS.get(key);if(s)SHEETS.delete(key);else{const c=document.createElement('canvas');c.width=96*12;c.height=96*N/12;s={c,x:c.getContext('2d'),has:new Uint8Array(N),n:0}}
+ SHEETS.set(key,s);for(const[k,v]of SHEETS){if(SHEETS.size<=8)break;if(v!==s&&!thumbs.some(t=>t.s===v)){v.c.width=0;SHEETS.delete(k)}}return s}
+async function cardTex(t,id){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');
+ const s=t==='skin'&&own().find(o=>o.id===id);x.drawImage(await load(s?s.d:TEX[slim?'s':'c']),0,0);
+ if(t==='skin'&&id==='adapt'){const d=x.getImageData(0,0,64,64),p=d.data,k=[1,3,5].map(n=>parseInt(color.substr(n,2),16));for(let n=0;n<p.length;n+=4){const l=(p[n]*.3+p[n+1]*.59+p[n+2]*.11)/190;for(let j=0;j<3;j++)p[n+j]=Math.min(255,k[j]*l)}x.putImageData(d,0,0)}
+ const m=t!=='skin'&&await layer(t,id);if(m){if(t==='eyes')x.drawImage(m,8,8,8,8,8,8,8,8);else if(t==='pants')[[0,16,16,16],[0,32,16,16],[16,48,16,16],[0,48,16,16]].forEach(a=>x.drawImage(m,...a,...a));else x.drawImage(m,0,0)}
+ const map=new THREE.CanvasTexture(c);map.magFilter=map.minFilter=THREE.NearestFilter;return map}
+function preview(){free();const t=tab,list=q('.cslist');
+ io=new IntersectionObserver(es=>es.forEach(e=>{e.target.th.vis=e.isIntersecting}),{root:list});
+ for(const b of list.querySelectorAll('[data-k]')){const id=b.dataset.k,c=b.querySelector('canvas');
+  const th={t,id,x:c.getContext('2d'),s:sheet([t,id,slim,id==='adapt'?color:''].join('|')),i:-1,vis:true};c.th=th;thumbs.push(th);io.observe(c)}
+ if(!loop)loop=requestAnimationFrame(tick)}
+function shot(th,i){if(shots>1||drag())return false;const s=th.s,[only,y,z]=VIEW[th.t];
+ if(!th.obj){if(!th.wait)th.wait=cardTex(th.t,th.id).then(map=>{if(th.dead)return map.dispose();th.map=map;th.obj=rig(map,only)}).catch(()=>{});return false}
+ if(T.getContext().isContextLost())return false;
+ shots++;
+ th.obj.rotation.y=i/N*Math.PI*2;tsc.add(th.obj);tcam.position.set(0,y,z);tcam.lookAt(0,y,0);T.render(tsc,tcam);tsc.remove(th.obj);
+ s.x.drawImage(T.domElement,i%12*96,(i/12|0)*96,96,96);s.has[i]=1;if(++s.n===N)release(th);return true}
+function tick(now){if(el.hidden||!thumbs.length){loop=0;return}
+ loop=requestAnimationFrame(tick);shots=0;// Ускоряем вращение 3D-превью в нижней ленте: полный оборот примерно за 1.4 секунды.
+ const i=(now*.0045/(Math.PI*2)*N|0)%N;
+ for(const th of thumbs){if(!th.vis||th.i===i||(!th.s.has[i]&&!shot(th,i)))continue;
+  th.i=i;th.x.clearRect(0,0,96,96);th.x.drawImage(th.s.c,i%12*96,(i/12|0)*96,96,96,0,0,96,96)}}
 /* живые анимации: дыхание, оглядывание и случайные действия */
 const ACT={wave:1.8,jump:.8,spin:1.1,walk:2.4,nod:1.1,dance:2.8,look:2.2};
 let act=null,at=0,next=60,look=[0,0],lookAt_=0,anim=0,was=0,clock=0,extra=0,sw=0,sh=0,hold=false,spr=0,timer=0,dirty=false,drag=()=>false;
@@ -141,7 +145,7 @@ function cards(){
  const list=q('.cslist');list.hidden=tab==='layer';if(tab==='layer')return;
  const base=tab==='skin'?[['base','Манекен'],['adapt','Адаптивная'],...own().map(x=>[x.id,x.n])]:[['none',tab==='acc'?'Снять всё':'Нет'],...items(tab).filter(x=>tab!=='hair'||sex==='all'||x.g===sex).map(x=>[x.id,x.n])];
  list.innerHTML=base.map(([id,n])=>btn(id,n,isOn(id))).join('')+'<button type="button" class="b" data-a="add" aria-label="Добавить своё">＋</button>';
- preview().catch(()=>toast('Не удалось нарисовать превью'))}
+ preview()}
 function pick(k){
  if(tab==='skin'){sel=k;const s=own().find(x=>x.id===k);if(s&&(s.m==='s')!==slim)mode(s.m==='s')}
  else if(tab==='eyes')eye=k;else if(tab==='hair')hair=k;else if(tab==='wear')wear=k;
@@ -169,7 +173,7 @@ function make(){
  tex=new THREE.CanvasTexture(cv);tex.magFilter=tex.minFilter=THREE.NearestFilter;
  const file=q('input[type=file]'),col=q('input[type=color]');col.value=color;let pq=0;col.oninput=()=>{color=col.value;if(!pq)pq=requestAnimationFrame(()=>{pq=0;paint()})};col.onchange=()=>cards();
  file.onchange=()=>{if(file.files[0])upload(file.files[0]);file.value=''};
- let px=null,moved=0;const c=q('.cs3d');c.onpointerdown=e=>{moved=0;clearTimeout(timer);timer=setTimeout(()=>{if(moved<6){hold=true;act=null}},2000);px=e.clientX;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(px===null)return;moved+=Math.abs(e.clientX-px);const dx=e.clientX-px;ry+=dx*.012;rotationVelocity=dx*.012;px=e.clientX;dirty=true;ask()};drag=()=>px!==null;const rel=()=>{clearTimeout(timer);hold=false;px=null};c.onpointerup=rel;c.onpointercancel=c.onlostpointercapture=rel;c.oncontextmenu=e=>e.preventDefault();
+ let px=null,py=null,moved=0;const c=q('.cs3d');c.style.touchAction='none';c.onpointerdown=e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();moved=0;clearTimeout(timer);px=e.clientX;py=e.clientY;try{c.setPointerCapture(e.pointerId)}catch(_){};};c.onpointermove=e=>{if(px===null)return;e.preventDefault();const dx=e.clientX-px,dy=e.clientY-py;moved+=Math.abs(dx)+Math.abs(dy);ry+=dx*.014;rotationVelocity=dx*.014;px=e.clientX;py=e.clientY;dirty=true;ask()};drag=()=>px!==null;const rel=e=>{clearTimeout(timer);hold=false;px=py=null;};c.onpointerup=rel;c.onpointercancel=rel;c.onlostpointercapture=rel;c.oncontextmenu=e=>e.preventDefault();
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.k!==undefined)pick(d.k);
   else if(d.tab){tab=d.tab;q('.csname').hidden=true;cards()}
