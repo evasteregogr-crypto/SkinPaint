@@ -1,6 +1,6 @@
 // ВАЖНО: при любом изменении файлов в css/ или js/ увеличивай номер версии (sp-v41, sp-v42 ...),
 // тогда пользователи получат обновление и увидят сообщение «обновлено».
-const V = 'sp-v96'; 
+const V = 'sp-v94';
 const PRE = [
   './',
   'index.html',
@@ -63,6 +63,9 @@ const PRE = [
   'js/data/photo-models.js',
   'js/ui/photo-mode.js',
   'js/ui/menu-tabs.js',
+  'css/account.css',
+  'js/online/config.js',
+  'js/online/account.js',
 ];
 
 self.addEventListener('install', e => {
@@ -148,6 +151,7 @@ async function page(e) {
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  if (new URL(e.request.url).hostname.endsWith('.supabase.co')) return;
 
   if (isPage(e.request)) {
     e.respondWith(page(e));
