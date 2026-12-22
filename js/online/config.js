@@ -2,6 +2,6 @@
    НИКОГДА не вставляй сюда ключ service_role */
    
 window.SE_CFG = {
-  url: 'https://abcdefgh.supabase.co',
+  url: 'https://xipakzlqlhjazxhobtnc.supabase.co',
   key: 'sb_publishable_xxxxxxxx'
 };
