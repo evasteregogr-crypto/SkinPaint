@@ -4,7 +4,8 @@ const TEX={c:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHe
 let el,R,sc,cam,root,tex,slim=false,sel='base',color='#c98d6b',ry=0;
 const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d',{willReadFrequently:true});
 const q=s=>el.querySelector(s);
-const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+const IM=new Map();
+const load=src=>{let p=IM.get(src);if(!p){p=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=e=>{IM.delete(src);no(e)};i.src=src});IM.set(src,p)}return p};
 const own=()=>lib.filter(x=>x.sk&&x.d);
 /* Свои варианты по разделам (PNG 64×64). Готовые добавляются позже */
 const KEY={eyes:'sp_eyes',hair:'sp_hair',wear:'sp_wear',pants:'sp_pants',acc:'sp_acc'};
@@ -24,70 +25,83 @@ async function paint(){
  for(const[t,id]of[['wear',wear],['hair',hair],...[...acc].map(id=>['acc',id])]){const x=await layer(t,id);if(x)g.drawImage(x,0,0)}
  off.forEach(n=>LAYERS[n][1].forEach(a=>g.clearRect(...a)));
  tex.needsUpdate=true;draw()}
-function box(w,h,d,u,v,grow,map){
+function box(w,h,d,u,v,grow){
  const G=new THREE.BoxGeometry(w+grow,h+grow,d+grow),a=G.attributes.uv;
  [[u+d+w,v+d,d,h],[u,v+d,d,h],[u+d,v,w,d],[u+d+w,v,w,d],[u+d,v+d,w,h],[u+2*d+w,v+d,w,h]].forEach(([x,y,fw,fh],f)=>{
   [[0,0],[1,0],[0,1],[1,1]].forEach(([s,t],k)=>a.setXY(f*4+k,(x+s*fw)/64,1-(y+t*fh)/64))});
  /* яркость граней: бока, верх, низ, перед, зад */
  const col=new Float32Array(72);[.82,.82,1,.6,1,.62].forEach((k,f)=>col.fill(k,f*12,f*12+12));G.setAttribute('color',new THREE.BufferAttribute(col,3));
- return new THREE.Mesh(G,new THREE.MeshBasicMaterial({map,vertexColors:true,transparent:!!grow,alphaTest:.5}))}
+ return G}
 /* only: номера частей (0 голова, 1 торс, 2-3 руки, 4-5 ноги) */
-function rig(map,only){const out=new THREE.Group(),aw=slim?3:4;
+function rig(map,only){const out=new THREE.Group(),aw=slim?3:4,M=[false,true].map(transparent=>new THREE.MeshBasicMaterial({map,vertexColors:true,transparent,alphaTest:.5}));
  /* w,h,d, uv, uv второго слоя, точка сустава, смещение, наклон */
  [[8,8,8,0,0,32,0,0,24,0,4,0],[8,12,4,16,16,16,32,0,24,0,-6,0],
   [aw,12,4,40,16,40,32,-4-aw/2,23,0,-5,0],[aw,12,4,32,48,48,48,4+aw/2,23,0,-5,0],
   [4,12,4,0,16,0,32,-2,12,0,-6,0],[4,12,4,16,48,0,48,2,12,0,-6,0]]
  .forEach(([w,h,d,u,v,ou,ov,x,y,z,off_,rz],n)=>{if(only&&!only.includes(n))return;const p=new THREE.Group();p.position.set(x,y,z);p.rotation.z=rz;
   p.userData.s=[[0,1.8,0],[0,0,0],[-1.5,0,-.11],[1.5,0,.11],[-1,-1,-.11],[1,-1,.11]][n];/* разлёт частей: dx, dy, наклон */
-  [box(w,h,d,u,v,0,map),box(w,h,d,ou,ov,.5,map)].forEach(m=>{m.position.y=off_;p.add(m)});out.add(p)});
+  [box(w,h,d,u,v,0),box(w,h,d,ou,ov,.5)].forEach((G,i)=>{const m=new THREE.Mesh(G,M[i]);m.position.y=off_;p.add(m)});out.add(p)});
  return out}
-function build(){if(root)sc.remove(root);root=rig(tex);sc.add(root)}
+const drop=o=>o.traverse(m=>{if(m.geometry){m.geometry.dispose();m.material.dispose()}});
+function build(){if(root){sc.remove(root);drop(root)}root=rig(tex);sc.add(root)}
 /* карточки: одна маленькая сцена рисует все превью по очереди */
-let T,tsc,tcam,thumbs=[],loop=0,spin=0,last=0,job=0;
+const N=96,SHEETS=new Map();
+let T,tsc,tcam,thumbs=[],loop=0,io=null;
 const VIEW={skin:[null,16,58],eyes:[[0],29.5,19],hair:[[0,1],25,34],wear:[[1,2,3],18,36],pants:[[4,5],5,28],acc:[null,16,58]};
-const free=()=>{thumbs.forEach(t=>{t.map.dispose();t.obj.traverse(m=>{if(m.geometry){m.geometry.dispose();m.material.dispose()}})});thumbs=[]};
+const release=t=>{if(t.map){t.map.dispose();drop(t.obj);t.map=t.obj=null}};
+const free=()=>{if(io)io.disconnect();thumbs.forEach(t=>{t.dead=true;release(t)});thumbs=[]};
+function sheet(key){let s=SHEETS.get(key);if(s)SHEETS.delete(key);else{const c=document.createElement('canvas');c.width=96*12;c.height=96*N/12;s={c,x:c.getContext('2d'),has:new Uint8Array(N),n:0}}
+ SHEETS.set(key,s);if(SHEETS.size>14)SHEETS.delete(SHEETS.keys().next().value);return s}
 async function cardTex(t,id){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');
  const s=t==='skin'&&own().find(o=>o.id===id);x.drawImage(await load(s?s.d:TEX[slim?'s':'c']),0,0);
  if(t==='skin'&&id==='adapt'){const d=x.getImageData(0,0,64,64),p=d.data,k=[1,3,5].map(n=>parseInt(color.substr(n,2),16));for(let n=0;n<p.length;n+=4){const l=(p[n]*.3+p[n+1]*.59+p[n+2]*.11)/190;for(let j=0;j<3;j++)p[n+j]=Math.min(255,k[j]*l)}x.putImageData(d,0,0)}
  const m=t!=='skin'&&await layer(t,id);if(m){if(t==='eyes')x.drawImage(m,8,8,8,8,8,8,8,8);else if(t==='pants')[[0,16,16,16],[0,32,16,16],[16,48,16,16],[0,48,16,16]].forEach(a=>x.drawImage(m,...a,...a));else x.drawImage(m,0,0)}
  const map=new THREE.CanvasTexture(c);map.magFilter=map.minFilter=THREE.NearestFilter;return map}
-async function preview(){const n=++job,t=tab,made=[];
- for(const b of q('.cslist').querySelectorAll('[data-k]')){const map=await cardTex(t,b.dataset.k);if(n!==job)return map.dispose();made.push({map,cv:b.querySelector('canvas'),obj:rig(map,VIEW[t][0]),y:VIEW[t][1],z:VIEW[t][2]})}
- free();thumbs=made;if(!loop)loop=requestAnimationFrame(tick)}
+function preview(){free();const t=tab,list=q('.cslist');
+ io=new IntersectionObserver(es=>es.forEach(e=>{e.target.th.vis=e.isIntersecting}),{root:list});
+ for(const b of list.querySelectorAll('[data-k]')){const id=b.dataset.k,c=b.querySelector('canvas');
+  const th={t,id,x:c.getContext('2d'),s:sheet([t,id,slim,id==='adapt'?color:''].join('|')),i:-1};c.th=th;thumbs.push(th);io.observe(c)}
+ if(!loop)loop=requestAnimationFrame(tick)}
+function shot(th,i){const s=th.s,[only,y,z]=VIEW[th.t];
+ if(!th.obj){if(!th.wait)th.wait=cardTex(th.t,th.id).then(map=>{if(th.dead)return map.dispose();th.map=map;th.obj=rig(map,only)}).catch(()=>{});return false}
+ th.obj.rotation.y=i/N*Math.PI*2;tsc.add(th.obj);tcam.position.set(0,y,z);tcam.lookAt(0,y,0);T.render(tsc,tcam);tsc.remove(th.obj);
+ s.x.drawImage(T.domElement,i%12*96,(i/12|0)*96,96,96);s.has[i]=1;if(++s.n===N)release(th);return true}
 function tick(now){if(el.hidden||!thumbs.length){loop=0;return}
- loop=requestAnimationFrame(tick);const dt=now-last;if(dt<32)return;last=now;spin+=Math.min(dt,100)*.0013;const box_=q('.cslist').getBoundingClientRect();
- for(const t of thumbs){const r=t.cv.getBoundingClientRect();if(!r.width||r.right<box_.left||r.left>box_.right)continue;
-  t.obj.rotation.y=spin;tsc.add(t.obj);tcam.position.set(0,t.y,t.z);tcam.lookAt(0,t.y,0);T.render(tsc,tcam);tsc.remove(t.obj);
-  const x=t.cv.getContext('2d');x.clearRect(0,0,96,96);x.drawImage(T.domElement,0,0,96,96)}}
+ loop=requestAnimationFrame(tick);const i=(now*.0013/(Math.PI*2)*N|0)%N;
+ for(const th of thumbs){if(!th.vis||th.i===i||(!th.s.has[i]&&!shot(th,i)))continue;
+  th.i=i;th.x.clearRect(0,0,96,96);th.x.drawImage(th.s.c,i%12*96,(i/12|0)*96,96,96,0,0,96,96)}}
 /* живые анимации: дыхание, оглядывание и случайные действия */
 const ACT={wave:1.8,jump:.8,spin:1.1,walk:2.4,nod:1.1,dance:2.8,look:2.2};
-let act=null,at=0,next=3,look=[0,0],lookAt_=0,anim=0,was=0,clock=0,extra=0,sw=0,sh=0,hold=false,spr=0,timer=0;
+let act=null,at=0,next=60,look=[0,0],lookAt_=0,anim=0,was=0,clock=0,extra=0,sw=0,sh=0,hold=false,spr=0,timer=0,dirty=false;
+const ease=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
 const play=n=>{const k=Object.keys(ACT);act=n||k[Math.random()*k.length|0];at=0};
 function step(now){if(el.hidden){anim=0;return}
- anim=requestAnimationFrame(step);const dt=(now-was)/1000;if(dt<.032)return;was=now;const d=Math.min(dt,.1);clock+=d;
+ anim=requestAnimationFrame(step);const dt=(now-was)/1000,busy=dirty||act||hold||spr>.01||Math.abs(look[0]-root.children[0].rotation.y)>.03;
+ /* 60 к/с в движении, 30 в покое */
+ if(dt<(busy?.015:.03))return;dirty=false;was=now;const d=Math.min(dt,.1);clock+=d;
  if(clock>lookAt_){lookAt_=clock+1.2+Math.random()*2.5;look=[(Math.random()-.5)*1.1,(Math.random()-.5)*.35]}
- if(!act&&!hold&&(next-=d)<0){next=3+Math.random()*4;play()}
+ if(!act&&!hold&&(next-=d)<0){next=60;play()}
  const p=root.children,[head,body,ar,al,lr,ll]=p;
  p.forEach(m=>{const u=m.userData;if(!u.p){u.p=m.position.clone();u.z=m.rotation.z}m.position.copy(u.p);m.rotation.x=0;m.rotation.z=u.z});
- const b=Math.sin(clock*2.2),s=Math.min(1,d*5);
+ const b=Math.sin(clock*2.2),s=1-Math.exp(-d*5);
  head.rotation.y+=(look[0]-head.rotation.y)*s;head.rotation.x=head.userData.x=(head.userData.x||0)+(look[1]-(head.userData.x||0))*s;
- spr+=((hold?1:0)-spr)*Math.min(1,d*8);
+ spr+=((hold?1:0)-spr)*(1-Math.exp(-d*8));
  p.forEach(m=>{const[x,y,z]=m.userData.s;m.position.x+=x*spr;m.position.y+=y*spr;m.rotation.z+=z*spr});
  [head,ar,al].forEach(m=>m.position.y+=b*.06);ar.rotation.z-=.04+b*.04;al.rotation.z+=.04+b*.04;
  root.position.y=0;root.rotation.z=0;extra=0;
  if(act){at+=d;const k=Math.min(1,at/ACT[act]),e=Math.sin(Math.PI*k),w=Math.sin(at*11);
-  if(act==='wave'){const up=Math.min(1,e*3);ar.rotation.z+=(-2.6+w*.35-ar.rotation.z)*up}
+  if(act==='wave'){const up=ease(e*3);ar.rotation.z+=(-2.6+w*.35-ar.rotation.z)*up}
   if(act==='jump'){root.position.y=e*6;ar.rotation.z-=e*1.2;al.rotation.z+=e*1.2;lr.rotation.z-=e*.2;ll.rotation.z+=e*.2}
   if(act==='spin'){extra=(1-Math.cos(Math.PI*k))*Math.PI;root.position.y=e*2}
-  if(act==='walk'){const v=Math.sin(at*7)*.7*Math.min(1,e*3);lr.rotation.x=v;ll.rotation.x=-v;ar.rotation.x=-v;al.rotation.x=v}
+  if(act==='walk'){const v=Math.sin(at*7)*.7*ease(e*3);lr.rotation.x=v;ll.rotation.x=-v;ar.rotation.x=-v;al.rotation.x=v}
   if(act==='nod')head.rotation.x+=Math.sin(k*Math.PI*4)*.3;
-  if(act==='dance'){const v=Math.sin(at*7)*Math.min(1,e*3);root.rotation.z=v*.08;ar.rotation.z-=Math.max(0,v)*2.2;al.rotation.z+=Math.max(0,-v)*2.2;head.rotation.z=-v*.15}
-  if(act==='look')head.rotation.y=Math.sin(k*Math.PI*2)*1.1;
+  if(act==='dance'){const v=Math.sin(at*7)*ease(e*3);root.rotation.z=v*.08;ar.rotation.z-=Math.max(0,v)*2.2;al.rotation.z+=Math.max(0,-v)*2.2;head.rotation.z=-v*.15}
+  if(act==='look')head.rotation.y+=(Math.sin(k*Math.PI*2)*1.1-head.rotation.y)*ease(e*3);
   if(k>=1)act=null}
  draw()}
-function draw(){if(!el||el.hidden)return;const b=q('.cs3d'),w=b.clientWidth,h=b.clientHeight;
- if(w!==sw||h!==sh){sw=w;sh=h;R.setSize(w,h,false)}cam.aspect=w/h;cam.position.set(0,16,Math.max(75,42/cam.aspect));cam.lookAt(0,16,0);cam.updateProjectionMatrix();
- root.rotation.y=ry+extra;R.render(sc,cam)}
+function fit(){const b=q('.cs3d'),w=b.clientWidth,h=b.clientHeight;if(!w||!h)return;
+ if(w!==sw||h!==sh){sw=w;sh=h;R.setSize(w,h,false);cam.aspect=w/h;cam.position.set(0,16,Math.max(75,42/cam.aspect));cam.lookAt(0,16,0);cam.updateProjectionMatrix()}draw()}
+function draw(){if(!el||el.hidden||!sw)return;root.rotation.y=ry+extra;R.render(sc,cam)}
 const setLegs=(k,v)=>legs.forEach((l,n)=>{if(side===2||side===n)l[k]=v});
 const btn=(id,n,on)=>'<button type="button" class="b'+(on?' on':'')+'" data-k="'+E(id)+'"><canvas width="96" height="96"></canvas><span>'+E(n)+'</span></button>';
 const isOn=id=>tab==='skin'?id===sel:tab==='eyes'?id===eye:tab==='hair'?id===hair:tab==='wear'?id===wear:tab==='acc'?acc.has(id):(side===2?legs[0]===id&&legs[1]===id:legs[side]===id);
@@ -104,7 +118,7 @@ function pick(k){
  else if(tab==='eyes')eye=k;else if(tab==='hair')hair=k;else if(tab==='wear')wear=k;
  else if(tab==='pants')legs.forEach((_,n)=>{if(side===2||side===n)legs[n]=k});
  else if(k==='none')acc.clear();else acc.has(k)?acc.delete(k):acc.add(k);
- cards();paint();play(tab==='pants'?'walk':tab==='eyes'?'nod':Math.random()<.5?'wave':'jump')}
+ cards();paint()}
 async function upload(file){
  const url=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(file)});
  let i;try{i=await load(url)}catch(e){return toast('Не удалось прочитать файл')}
@@ -121,12 +135,12 @@ function make(){
  el=document.createElement('div');el.id='spcons';el.hidden=true;
  el.innerHTML=row(bt('data-a="x"','‹ Назад')+bt('data-m="c"','Wide')+bt('data-m="s"','Slim'))+'<div class="csview">'+Array.from({length:16},(_,n)=>'<i style="left:'+(n*37%97)+'%;animation-duration:'+(5+n%5)+'s;animation-delay:-'+(n*.9).toFixed(1)+'s"></i>').join('')+'<canvas class="cs3d"></canvas></div><div class="r cstabs">'+[['skin','Кожа'],['eyes','Глаза'],['hair','Волосы'],['wear','Одежда'],['pants','Штаны'],['acc','Аксессуары'],['layer','Второй слой']].map(([t,n])=>bt('data-tab="'+t+'"',n)).join('')+'</div><div class="cslist"></div><label class="r cscol">Цвет кожи <input type="color"></label><div class="cseye">'+row(bt('data-e="up"','Выше')+bt('data-e="down"','Ниже')+bt('data-e="near"','Ближе')+bt('data-e="far"','Шире'))+'</div><div class="cshair">'+row(bt('data-s="all"','Все')+bt('data-s="f"','Женские')+bt('data-s="m"','Мужские'))+'</div><div class="cspants">'+row(bt('data-l="2"','Обе')+bt('data-l="0"','Правая')+bt('data-l="1"','Левая'))+'</div><div class="cslayer">'+row(LAYERS.map((l,n)=>bt('data-o="'+n+'"',l[0])).join(''))+'</div><div class="r csname" hidden><input type="text" maxlength="30" placeholder="Название"><select class="cssex" hidden><option value="f">Женская</option><option value="m">Мужская</option></select><button class="b on">Сохранить</button></div>'+row('<button class="b on" data-a="edit">Редактировать</button>'+bt('data-a="png"','Скачать PNG'))+'<input type="file" accept="image/png" hidden>';
  document.body.appendChild(el);
- R=new THREE.WebGLRenderer({canvas:q('.cs3d'),antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+ R=new THREE.WebGLRenderer({canvas:q('.cs3d'),antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,1.5));
  sc=new THREE.Scene();cam=new THREE.PerspectiveCamera(35,1,1,400);sc.add(new THREE.AmbientLight(0xffffff,.8));const l=new THREE.DirectionalLight(0xffffff,.3);l.position.set(2,3,4);sc.add(l);
  tex=new THREE.CanvasTexture(cv);tex.magFilter=tex.minFilter=THREE.NearestFilter;
  const file=q('input[type=file]'),col=q('input[type=color]');col.value=color;col.oninput=()=>{color=col.value;paint()};col.onchange=()=>cards();
  file.onchange=()=>{if(file.files[0])upload(file.files[0]);file.value=''};
- let px=null,moved=0;const c=q('.cs3d');c.onpointerdown=e=>{moved=0;clearTimeout(timer);timer=setTimeout(()=>{if(moved<6){hold=true;act=null}},2000);px=e.clientX;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(px===null)return;moved+=Math.abs(e.clientX-px);ry+=(e.clientX-px)*.01;px=e.clientX;draw()};const rel=()=>{clearTimeout(timer);hold=false;px=null};c.onpointerup=()=>{if(px!==null&&moved<6&&!hold)play();rel()};c.onpointercancel=c.onlostpointercapture=rel;c.oncontextmenu=e=>e.preventDefault();
+ let px=null,moved=0;const c=q('.cs3d');c.onpointerdown=e=>{moved=0;clearTimeout(timer);timer=setTimeout(()=>{if(moved<6){hold=true;act=null}},2000);px=e.clientX;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(px===null)return;moved+=Math.abs(e.clientX-px);ry+=(e.clientX-px)*.01;px=e.clientX;dirty=true};const rel=()=>{clearTimeout(timer);hold=false;px=null};c.onpointerup=rel;c.onpointercancel=c.onlostpointercapture=rel;c.oncontextmenu=e=>e.preventDefault();
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.k!==undefined)pick(d.k);
   else if(d.tab){tab=d.tab;q('.csname').hidden=true;cards()}
@@ -139,8 +153,8 @@ function make(){
   else if(d.a==='add')file.click();
   else if(d.a==='png'){const n=document.createElement('a');n.href=cv.toDataURL('image/png');n.download='skin.png';n.click()}
   else if(d.a==='edit')openSaved({d:cv.toDataURL('image/png'),m:slim?'s':'c'}).then(()=>{curId=null;el.hidden=true;closeMenu()}).catch(()=>toast('Не удалось открыть скин'))};
- new ResizeObserver(draw).observe(q('.csview'));
+ new ResizeObserver(fit).observe(q('.csview'));
  T=new THREE.WebGLRenderer({antialias:true,alpha:true});T.setSize(96,96,false);tsc=new THREE.Scene();tsc.add(new THREE.AmbientLight(0xffffff,.8));const dl=new THREE.DirectionalLight(0xffffff,.3);dl.position.set(2,3,4);tsc.add(dl);tcam=new THREE.PerspectiveCamera(35,1,1,400)}
 function mode(s){slim=s;el.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',(x.dataset.m==='s')===s));build()}
-return{open(){if(!el)make();el.hidden=false;mode(slim);cards();paint().then(()=>play('wave'));if(!anim)anim=requestAnimationFrame(step)}}
+return{open(){if(!el)make();el.hidden=false;mode(slim);cards();paint();if(!anim)anim=requestAnimationFrame(step)}}
 })();
