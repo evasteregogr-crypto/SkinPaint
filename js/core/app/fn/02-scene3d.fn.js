@@ -1,63 +1,25 @@
-/* 07-library-export — состояние, данные и код, выполняемый при загрузке (в исходном порядке). Функции зоны — в app/fn/07-library-export.fn.js */
-let tree,nodes=[],selN=null,selM='c',lib=[],mods=[],fo={},curTex='';
-try{lib=JSON.parse(localStorage.getItem('sp_lib')||'[]');mods=JSON.parse(localStorage.getItem('sp_mod')||'[]')}catch(e){}
-const saveAll=()=>Promise.all([kvSet('lib',lib),kvSet('mods',mods)]).then(()=>true).catch(()=>{try{localStorage.setItem('sp_lib',JSON.stringify(lib));localStorage.setItem('sp_mod',JSON.stringify(mods));return true}catch(e){return false}});
-
-const leaf=(n,ms)=>({n,ms,h:false}),fold=(n,ch)=>({n,ch,o:true});
-const setH=(n,h)=>{if(n.ms){n.h=h;n.ms.forEach(m=>m.visible=!h)}else n.ch.forEach(c=>setH(c,h))},allH=n=>n.ms?n.h:n.ch.length>0&&n.ch.every(allH);
-const rmN=(p,n)=>{const i=p.ch.indexOf(n);if(i>=0){p.ch.splice(i,1);return true}return p.ch.some(c=>c.ch&&rmN(c,n))},has=(a,b)=>a===b||(a.ch&&a.ch.some(c=>has(c,b)));
-$('olt').onclick=e=>{const t=e.target.closest('[data-x]');if(!t)return;const n=nodes[+t.closest('.tr').dataset.i],x=t.dataset.x;
- if(x==='c')n.o=!n.o;else if(x==='v'){setH(n,!allH(n));req()}else if(x==='s'&&n!==tree)selN=selN===n?null:n;else if(x==='m'&&selN&&!has(selN,n)){const m=selN;rmN(tree,m);n.ch.push(m);n.o=true;selN=null}renderOl()};
-$('olb').onclick=()=>{const o=$('ol');o.style.display=o.style.display==='flex'?'none':'flex';renderOl()};$('olx').onclick=()=>{$('ol').style.display='none'};$('ola').onclick=()=>{setH(tree,false);req();renderOl()};$('olh').onclick=()=>{setH(tree,true);req();renderOl()};
-$('olf').onclick=()=>{askText('Название папки','').then(n=>{if(n){tree.ch.push(fold(n.slice(0,30),[]));renderOl()}})};
-const pv=s=>mods.some(m=>m.id===s.m)?'<img src="'+s.d+'">':'<canvas class="pv" width="96" height="128" data-id="'+s.id+'"></canvas>';
-const openMenu=()=>{renderMenu();heroFaces();$('mn').style.display='block'},closeMenu=()=>{$('mn').style.display='none'};$('mnb').onclick=openMenu;
-$('mn').addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,id=t.dataset.id,s=lib.find(x=>x.id===id);
- if(a==='m')selM=id;else if(a==='dm'){askYes('Удалить модель?').then(y=>{if(y){mods=mods.filter(m=>m.id!==id);if(selM===id)selM='c';saveAll();renderMenu()}});return}
- else if(a==='json')$('jf').click();else if(a==='new'){if(mods.some(m=>m.id===selM)){useModel(selM);newSkin();closeMenu()}else openNew();return}else if(a==='close'){closeMenu();return}
- else if(a==='save'){openSave();return}
- else if(a==='o'&&s){openSaved(s).then(()=>{curId=s.id;closeMenu()}).catch(er=>toast('Не удалось открыть сохранённый скин: '+(er&&er.message||'ошибка')));return}else if(a==='ds'){if(s&&s.builtin)return;askYes('Удалить скин?').then(y=>{if(y){lib=lib.filter(x=>x.id!==id);saveAll();renderMenu()}});return}
- else if(a==='mf'&&s){askText('Папка',s.f||'').then(f=>{if(f!==null){s.f=f.slice(0,30);saveAll();renderMenu()}});return}else if(a==='tf')fo.cur=id;else if(a==='bk'){dlf('skinpaint-backup.json',URL.createObjectURL(new Blob([JSON.stringify({lib,mods})],{type:'application/json'})));return}else if(a==='rs'){$('bf').click();return}saveAll();renderMenu()});
-$('jf').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{const tx=await f.text(),j=JSON.parse(tx),els=Array.isArray(j.elements)?j.elements:[];if(!els.some(x=>x&&Array.isArray(x.from)&&Array.isArray(x.to)))throw new Error('Файл не похож на модель Blockbench (.json/.bbmodel)');const id='j'+Date.now().toString(36);mods.push({id,n:j.name||f.name.replace(/\.\w+$/,''),j:tx,x:1});selM=id;await saveAll();renderMenu();toast('Модель импортирована')}catch(er){toast(er&&er.message&&er.message.includes('не похож')?er.message:'Не удалось импортировать модель JSON')}};
-skinTree();renderOl();openMenu();
-
-const dlf=async(n,h)=>{let u=h,bl=null;try{bl=await(await fetch(h)).blob();u=URL.createObjectURL(bl)}catch(e){}
-if(bl&&navigator.maxTouchPoints>0&&navigator.canShare){const f=new File([bl],n,{type:bl.type||'application/octet-stream'});if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name==='AbortError')return}}}
-const a=document.createElement('a');a.download=n;a.href=u;a.rel='noopener';a.style.display='none';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();if(bl)URL.revokeObjectURL(u)},4000)};
-$('dl').onclick=()=>dlf('skin.png',flat().toDataURL());
-$('dj').onclick=()=>{const m=mods.find(x=>x.id===selM);if(!m){toast('Сначала откройте JSON-модель');return}const j=JSON.parse(m.j);j.textures=[{name:'texture',source:flat().toDataURL()}];dlf((m.n||'model')+'.json',URL.createObjectURL(new Blob([JSON.stringify(j)],{type:'application/json'})))};
-const layerData=()=>layers.map(l=>({n:l.n,v:l.v,o:l.o,b:l.b,d:l.c.toDataURL(),fx:l.fx||null,parentUid:l.parentUid||null,uid:l.uid,la:!!l.la}));
-const reg=()=>sel?[sel.x,sel.y,sel.w,sel.h]:[0,0,TW,TH],cl6=v=>Math.max(0,Math.min(Math.max(TW,TH)-1,v));
-let gs=null,mv=null,fl=null,b2=null,cpy=false;
-v2.addEventListener('pointerdown',e=>{if(e.isPrimary){gs=null;mv=null}
- if(tool!=='shape'&&tool!=='sel')return;
- if(gs){/* второй палец: отменяем начатое первым, дальше щипок */if((tool==='shape'||mv)&&snap){X.putImageData(snap,0,0);snap=null}if(mv){sel.x=mv.o[0];sel.y=mv.o[1];mv=null}else if(tool==='sel')sel=gs.prev;gs=null;req();return}
- if(!e.isPrimary&&e.pointerType==='touch')return;
- v2.setPointerCapture(e.pointerId);const p=px(e);gs={id:e.pointerId,a:p,prev:sel};
- if(tool==='shape'){pushU();gs.b=p;drawShape()}
- else if(sel&&p[0]>=sel.x&&p[0]<sel.x+sel.w&&p[1]>=sel.y&&p[1]<sel.y+sel.h){pushU();fl=X.getImageData(sel.x,sel.y,sel.w,sel.h);if(!cpy)X.clearRect(sel.x,sel.y,sel.w,sel.h);b2=X.getImageData(0,0,TW,TH);mv={a:p,o:[sel.x,sel.y]}}
- else{mv=null;sel={x:cl6(p[0]),y:cl6(p[1]),w:1,h:1}}req()});
-v2.addEventListener('pointermove',e=>{if(!gs||e.pointerId!==gs.id)return;const p=px(e);
- if(tool==='shape'){gs.b=p;drawShape()}
- else if(mv){X.putImageData(b2,0,0);const nx=mv.o[0]+p[0]-mv.a[0],ny=mv.o[1]+p[1]-mv.a[1];stamp(nx,ny);sel.x=nx;sel.y=ny;req()}
- else{const x0=cl6(Math.min(gs.a[0],p[0])),y0=cl6(Math.min(gs.a[1],p[1]));sel={x:x0,y:y0,w:cl6(Math.max(gs.a[0],p[0]))-x0+1,h:cl6(Math.max(gs.a[1],p[1]))-y0+1};req()}});
-const gend=e=>{if(!gs||e.pointerId!==gs.id)return;if(tool==='shape'){recent();commit()}else if(mv){commit();mv=null}gs=null;req()};
-v2.addEventListener('pointerup',gend);v2.addEventListener('pointercancel',gend);
-$('sb').onclick=e=>{const t=e.target.closest('[data-s]');if(!t)return;const s=t.dataset.s;
- if(s==='off')sel=null;else if(s==='cpy'){cpy=!cpy;t.textContent='Копировать: '+(cpy?'вкл':'выкл')}
- else if(s==='del'){const [x,y,w,h]=reg();pushU();X.clearRect(x,y,w,h);commit()}
- else if(s==='flip'){const [x,y,w,h]=reg();pushU();const im=X.getImageData(x,y,w,h),u=new Uint32Array(im.data.buffer);for(let j=0;j<h;j++)u.subarray(j*w,j*w+w).reverse();X.putImageData(im,x,y);commit()}
- else if(s==='col'){pushU();ab0=X.getImageData(0,0,TW,TH);['ah','as','ab'].forEach(i=>$(i).value=0);$('ad').style.display='flex'}req()};
-let ab0=null;
-['ah','as','ab'].forEach(i=>$(i).oninput=adj);
-$('ay').onclick=()=>{commit();ab0=null;$('ad').style.display='none'};
-$('aa').onclick=()=>{if(ab0)X.putImageData(ab0,0,0);snap=null;ab0=null;$('ad').style.display='none';req()};
-let refObjectURL=null;
-$('rf').onclick=()=>$('rfi2').click();
-$('rx').onclick=()=>{refImg=null;if(refObjectURL){URL.revokeObjectURL(refObjectURL);refObjectURL=null}req();toast('Референс 2D убран')};
-$('rfi2').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';loadOldRef(f)};
-$('rfb').onclick=()=>{$('rm').style.display='flex';renderRefList();if(activeRef>=0)syncRefControls()};
-$('rmx').onclick=()=>{$('rm').style.display='none'};
-mkSl('kr2','ro','Прозрачность референса',5,100,'%');mkSl('kr3','rs','Масштаб референса',25,200,'%');
-mkCh('kv','uv',[['Скрыть',false],['Показать',true]]);
-[['Ходьба','walk'],['Бег','run'],['Махать','wave'],['Стоп','']].forEach(([n,v])=>{const b=document.createElement('button');b.className='b';b.textContent=n;b.onclick=()=>{if(!v){setPose(pose);return}if(jt.length<6)return;anim=v;loop()};$('an').appendChild(b)});
+/* 02-scene3d.fn — ФУНКЦИИ зоны (объявления). Грузятся ДО остальных файлов ядра (замена hoisting монолита). */
+function geo(p,u,v,g,pi,mn){const kk=mn?1:KS,tw=mn?64:TW,th=mn?64:TH;const [,,w,h,d]=[0,0,p[2],p[3],p[4]];const gg=g?(pi===0?1:.5):0;const G=new THREE.BoxGeometry(w+gg,h+gg,d+gg);
+ const f=[[u+d+w,v+d,u+2*d+w,v+d+h],[u,v+d,u+d,v+d+h],[u+d,v,u+d+w,v+d],[u+d+w,v,u+2*w+d,v+d],[u+d,v+d,u+d+w,v+d+h],[u+2*d+w,v+d,u+2*d+2*w,v+d+h]];
+ const uv=G.attributes.uv;
+ f.forEach((r0,i)=>{const r=r0.map(v=>v*kk);if(!mn){rects.push(r);FT.push({p:pi,l:g?1:0,f:i,r})}const a=r[0]/tw,b=r[2]/tw,c=1-r[1]/th,e=1-r[3]/th;
+  uv.setXY(i*4,a,c);uv.setXY(i*4+1,b,c);uv.setXY(i*4+2,a,e);uv.setXY(i*4+3,b,e)});
+ const col=new Float32Array(72),sh=[.6,.6,1,.5,.8,.8];for(let i=0;i<24;i++){const k=sh[i>>2];col[i*3]=col[i*3+1]=col[i*3+2]=k}G.setAttribute('color',new THREE.BufferAttribute(col,3));return G}
+function clearModel(){[...pivot.children].forEach(c=>{if(!c.isLight&&c!==fg)pivot.remove(c)});jt.length=base.length=over.length=FT.length=rects.length=0}
+function buildSkin(slim){clearModel();parts[2][2]=parts[3][2]=slim?3:4;parts[2][7]=PX[2]=slim?-5.5:-6;parts[3][7]=PX[3]=slim?5.5:6;
+parts.forEach((p,i)=>{const g=new THREE.Group();g.position.set(PX[i],PY[i]-16,0);pivot.add(g);jt.push(g);
+ const m=new THREE.Mesh(geo(p,p[0],p[1],0,i),mat);m.position.set(p[7]-PX[i],p[8]-PY[i],0);g.add(m);base.push(m);
+ const o=new THREE.Mesh(geo(p,p[5],p[6],1,i),mat);o.position.copy(m.position);o.renderOrder=1;g.add(o);over.push(o)})}
+function refPlace(o){const a=o.axis||'front';o.mesh.rotation.set(0,0,(Number(o.rotation)||0)*Math.PI/180);if(a==='front'){o.mesh.position.set(o.x||0,o.y||0,-9+(o.z||0))}else if(a==='back'){o.mesh.rotation.y=Math.PI;o.mesh.position.set(o.x||0,o.y||0,9+(o.z||0))}else if(a==='left'){o.mesh.rotation.y=Math.PI/2;o.mesh.position.set(-9+(o.x||0),o.y||0,o.z||0)}else if(a==='right'){o.mesh.rotation.y=-Math.PI/2;o.mesh.position.set(9+(o.x||0),o.y||0,o.z||0)}else if(a==='top'){o.mesh.rotation.x=-Math.PI/2;o.mesh.position.set(o.x||0,25+(o.y||0),o.z||0)}else{o.mesh.rotation.x=Math.PI/2;o.mesh.position.set(o.x||0,-17+(o.y||0),o.z||0)}o.mesh.scale.set((o.scale||100)/100*(o.flipX?-1:1),(o.scale||100)/100*(o.flipY?-1:1),(o.scale||100)/100);o.mesh.material.opacity=(o.opacity||65)/100;o.mesh.visible=o.visible!==false}
+function addRefPlane(img,name,data){const texr=new THREE.Texture(img);texr.needsUpdate=true;texr.magFilter=THREE.LinearFilter;texr.minFilter=THREE.LinearFilter;const h=32,w=h*(img.naturalWidth||img.width)/(img.naturalHeight||img.height);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:texr,transparent:true,opacity:.65,side:THREE.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));m.renderOrder=0;scene.add(m);const o={name:name||'Референс '+(refPlanes.length+1),img,data:data||null,mesh:m,axis:'front',x:0,y:0,z:0,scale:100,opacity:65,rotation:0,flipX:false,flipY:false,locked:false,visible:true};refPlanes.push(o);activeRef=refPlanes.length-1;refPlace(o);renderRefList();syncRefControls();saveRefPlanes();req();return o}
+function saveRefPlanes(){try{localStorage.setItem('sp_refplanes',JSON.stringify(refPlanes.filter(r=>r.data).map(r=>({name:r.name,data:r.data,axis:r.axis,x:r.x,y:r.y,z:r.z,scale:r.scale,opacity:r.opacity,visible:r.visible,rotation:r.rotation||0,flipX:!!r.flipX,flipY:!!r.flipY,locked:!!r.locked}))))}catch(e){toast('Референсы слишком большие для автосохранения')}}
+function renderRefList(){const e=$('refList');if(!e)return;e.innerHTML=refPlanes.map((r,i)=>'<div class="lr '+(i===activeRef?'on':'')+'" data-ref="'+i+'"><span>'+String(r.name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</span><small>'+(r.visible?'●':'○')+'</small></div>').join('')||'<div class="hn">Пока нет изображений. Нажми «Добавить изображение».</div>'}
+function syncRefControls(){const o=refPlanes[activeRef];if(!o)return;[['refAxis','axis'],['refX','x'],['refY','y'],['refZ','z'],['refScale','scale'],['refOpacity','opacity'],['refRotation','rotation'],['refName','name']].forEach(([id,k])=>{const e=$(id);if(e)e.value=o[k]});$('refScaleVal').textContent=o.scale+'%';$('refOpacityVal').textContent=o.opacity+'%';$('refRotationVal').textContent=(o.rotation||0)+'°';['X','Y','Z'].forEach(k=>{const e=$('ref'+k+'Val');if(e)e.textContent=String(o[k]||0)});$('refVisible').textContent=o.visible?'Скрыть':'Показать';$('refLock').textContent=o.locked?'Открепить':'Закрепить';['refAxis','refX','refY','refZ','refScale','refOpacity','refRotation','refName','refFlipX','refFlipY','refDuplicate','refReset'].forEach(id=>{const e=$(id);if(e)e.disabled=!!o.locked});$('refLock').disabled=false}
+function updateRef(k,v){const o=refPlanes[activeRef];if(!o)return;if(o.locked&&!['visible','locked'].includes(k))return;o[k]=(['x','y','z','scale','opacity','rotation'].includes(k)?Number(v):v);refPlace(o);syncRefControls();saveRefPlanes();req()}function req(){if(!vOnly)dirty=true;if(q)return;q=true;requestAnimationFrame(()=>{q=false;const dt=dirty;dirty=false;if(dt){comp();tex.needsUpdate=true}cam.position.copy(cp);const d3=view==='3d';
+ if(!d3){gzK='';draw2()}else{const gk=[cfg.g3,cfg.gs,cfg.ga,TW,TH,layer,base.length,over.length,R.getPixelRatio(),tex.image===S].join();if(dt||gk!==gridK){gridK=gk;syncGrid()}R.render(scene,cam)}
+ {const g=$('gz'),gd=d3?'block':'none';if(g.style.display!==gd)g.style.display=gd;
+ if(d3){const Q=pivot.quaternion,k=Q.x+','+Q.y+','+Q.z+','+Q.w;if(k!==gzK||dt){gzK=k;drawGz()}}
+ const u=$('uvm'),ud=cfg.uv&&d3?'block':'none',ch=u.style.display!==ud;if(ch)u.style.display=ud;if(ud==='block'&&(dt||ch))drawUV()}})}
+function reqV(){vOnly=1;try{req()}finally{vOnly=0}}
+function resize(){const s=$('stage'),w=s.clientWidth,h=s.clientHeight;if(!w||!h)return;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();
+ fit2();req()}
