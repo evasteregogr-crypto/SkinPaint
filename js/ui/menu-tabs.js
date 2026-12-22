@@ -43,7 +43,8 @@ phb.onclick=async()=>{phs.textContent='';
  }catch(e){phs.textContent='Ошибка: '+(e&&e.message||e)}};
 
 const accSec=mk('section');accSec.id='acc';
-const TABS=[['Сохранённые',[savedSec]],['Ник',[nickSec,hist]],['Создать',[modelSec,photoSec]],['Градиент',[seg,sub.g,sub.p,sub.h]],['Профиль',[accSec]]];
+const mktSec=mk('section');mktSec.id='mkt';
+const TABS=[['Сохранённые',[savedSec]],['Ник',[nickSec,hist]],['Создать',[modelSec,photoSec]],['Градиент',[seg,sub.g,sub.p,sub.h]],['Рынок',[mktSec]],['Профиль',[accSec]]];
 const DEF=2,bar=mk('div'),box=mk('div'),btns=[],panes=[];
 bar.id='mnt';box.id='mnp';bar.setAttribute('role','tablist');
 TABS.forEach(([n,els],i)=>{const b=mk('button','mt',n);b.type='button';b.setAttribute('role','tab');b.onclick=()=>go(i);bar.appendChild(b);btns.push(b);
