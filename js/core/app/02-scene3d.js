@@ -1,29 +1,25 @@
-/* 02-scene3d — состояние, данные и код, выполняемый при загрузке (в исходном порядке). Функции зоны — в app/fn/02-scene3d.fn.js */
-// three
-const tex=new THREE.CanvasTexture(S);tex.magFilter=tex.minFilter=THREE.NearestFilter;tex.generateMipmaps=false;
-const mat=new THREE.MeshLambertMaterial({map:tex,transparent:true,alphaTest:.5});
-const scene=new THREE.Scene(),pivot=new THREE.Group();scene.add(pivot);
-const refPlanes=[];let activeRef=-1;
-const amb=new THREE.AmbientLight(0xffffff,.4),L1=new THREE.DirectionalLight(0xffffff,.6),L2=new THREE.DirectionalLight(0xffffff,.6);L1.position.set(.2,1,-.7);L2.position.set(-.2,1,.7);scene.add(amb,L1,L2);let lit=true;
-const base=[],over=[],FT=[],PAIR=[0,1,3,2,5,4];
-const PX=[0,0,-6,6,-2,2],PY=[24,18,24,24,12,12],jt=[];buildSkin(false);
-const R=new THREE.WebGLRenderer({antialias:false,alpha:true,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
-$('v3').appendChild(R.domElement);const cv=R.domElement;
-$('refList').onclick=e=>{const r=e.target.closest('[data-ref]');if(!r)return;activeRef=+r.dataset.ref;renderRefList();syncRefControls()};
-$('refAxis').onchange=e=>updateRef('axis',e.target.value);[['refX','x'],['refY','y'],['refZ','z'],['refScale','scale'],['refOpacity','opacity'],['refRotation','rotation']].forEach(([id,k])=>$(id).oninput=e=>updateRef(k,e.target.value));
-$('refName').oninput=e=>{const o=refPlanes[activeRef];if(o&&!o.locked){o.name=e.target.value;renderRefList();saveRefPlanes()}};
-$('refFlipX').onclick=()=>{const o=refPlanes[activeRef];if(o&&!o.locked){o.flipX=!o.flipX;refPlace(o);saveRefPlanes();req()}};
-$('refFlipY').onclick=()=>{const o=refPlanes[activeRef];if(o&&!o.locked){o.flipY=!o.flipY;refPlace(o);saveRefPlanes();req()}};
-$('refLock').onclick=()=>{const o=refPlanes[activeRef];if(o){o.locked=!o.locked;syncRefControls();saveRefPlanes()}};
-$('refDuplicate').onclick=()=>{const o=refPlanes[activeRef];if(o&&!o.locked){const d={...o,x:o.x+3,y:o.y+3,z:o.z+1,name:o.name+' — копия'};addRefPlane(o.img,d.name,o.data);const n=refPlanes[activeRef];Object.assign(n,d,{mesh:n.mesh});refPlace(n);renderRefList();syncRefControls();saveRefPlanes();req()}};
-$('refVisible').onclick=()=>{const o=refPlanes[activeRef];if(o){o.visible=!o.visible;refPlace(o);renderRefList();syncRefControls();saveRefPlanes();req()}};
-$('refReset').onclick=()=>{const o=refPlanes[activeRef];if(o&&!o.locked){o.axis='front';o.x=0;o.y=0;o.z=0;o.scale=100;o.opacity=65;o.rotation=0;o.flipX=false;o.flipY=false;refPlace(o);syncRefControls();saveRefPlanes();req()}};
-$('rx2').onclick=()=>{const o=refPlanes[activeRef];if(o){scene.remove(o.mesh);o.mesh.geometry.dispose();o.mesh.material.map.dispose();o.mesh.material.dispose();refPlanes.splice(activeRef,1);activeRef=Math.min(activeRef,refPlanes.length-1);renderRefList();if(activeRef>=0)syncRefControls();saveRefPlanes();req();toast('Референс удалён')}};
-$('rf2').onclick=()=>$('rfi').click();
-$('rfi').multiple=true;
-$('rfi').onchange=e=>{const fs=[...(e.target.files||[])];e.target.value='';fs.forEach(f=>{if(!f.type.startsWith('image/'))return;const u=URL.createObjectURL(f),i=new Image(),fr=new FileReader();fr.onload=()=>{i.onload=()=>{addRefPlane(i,f.name,String(fr.result));URL.revokeObjectURL(u);toast('Референс добавлен в 3D')};i.onerror=()=>URL.revokeObjectURL(u);i.src=String(fr.result)};fr.onerror=()=>{i.onload=()=>{addRefPlane(i,f.name);URL.revokeObjectURL(u)};i.src=u};fr.readAsDataURL(f)})};
-$('rfOld').onclick=()=>{$('rm').style.display='none';setView('2d');toast('Переключено в режим 2D')};
-try{const saved=JSON.parse(localStorage.getItem('sp_refplanes')||'[]');saved.forEach(v=>{if(!v.data)return;const i=new Image();i.onload=()=>{const o=addRefPlane(i,v.name,v.data);Object.assign(o,{axis:v.axis||'front',x:Number(v.x)||0,y:Number(v.y)||0,z:Number(v.z)===-9?0:(Number(v.z)||0),scale:Number(v.scale)||100,opacity:Number(v.opacity)||65,visible:v.visible!==false,rotation:Number(v.rotation)||0,flipX:!!v.flipX,flipY:!!v.flipY,locked:!!v.locked});refPlace(o);renderRefList();syncRefControls();req()};i.src=v.data})}catch(e){}
-const cam=new THREE.PerspectiveCamera(35,1,.05,2000),cp=new THREE.Vector3(0,0,95);pivot.rotation.set(.15,-.6,0);
-let q=false,dirty=true,vOnly=0,gzK='',gridK='';
-new ResizeObserver(resize).observe($('stage'));
+/* 02-scene3d.fn — ФУНКЦИИ зоны (объявления). Грузятся ДО остальных файлов ядра (замена hoisting монолита). */
+function geo(p,u,v,g,pi,mn){const kk=mn?1:KS,tw=mn?64:TW,th=mn?64:TH;const [,,w,h,d]=[0,0,p[2],p[3],p[4]];const gg=g?(pi===0?1:.5):0;const G=new THREE.BoxGeometry(w+gg,h+gg,d+gg);
+ const f=[[u+d+w,v+d,u+2*d+w,v+d+h],[u,v+d,u+d,v+d+h],[u+d,v,u+d+w,v+d],[u+d+w,v,u+2*w+d,v+d],[u+d,v+d,u+d+w,v+d+h],[u+2*d+w,v+d,u+2*d+2*w,v+d+h]];
+ const uv=G.attributes.uv;
+ f.forEach((r0,i)=>{const r=r0.map(v=>v*kk);if(!mn){rects.push(r);FT.push({p:pi,l:g?1:0,f:i,r})}const a=r[0]/tw,b=r[2]/tw,c=1-r[1]/th,e=1-r[3]/th;
+  uv.setXY(i*4,a,c);uv.setXY(i*4+1,b,c);uv.setXY(i*4+2,a,e);uv.setXY(i*4+3,b,e)});
+ const col=new Float32Array(72),sh=[.6,.6,1,.5,.8,.8];for(let i=0;i<24;i++){const k=sh[i>>2];col[i*3]=col[i*3+1]=col[i*3+2]=k}G.setAttribute('color',new THREE.BufferAttribute(col,3));return G}
+function clearModel(){[...pivot.children].forEach(c=>{if(!c.isLight&&c!==fg)pivot.remove(c)});jt.length=base.length=over.length=FT.length=rects.length=0}
+function buildSkin(slim){clearModel();parts[2][2]=parts[3][2]=slim?3:4;parts[2][7]=PX[2]=slim?-5.5:-6;parts[3][7]=PX[3]=slim?5.5:6;
+parts.forEach((p,i)=>{const g=new THREE.Group();g.position.set(PX[i],PY[i]-16,0);pivot.add(g);jt.push(g);
+ const m=new THREE.Mesh(geo(p,p[0],p[1],0,i),mat);m.position.set(p[7]-PX[i],p[8]-PY[i],0);g.add(m);base.push(m);
+ const o=new THREE.Mesh(geo(p,p[5],p[6],1,i),mat);o.position.copy(m.position);o.renderOrder=1;g.add(o);over.push(o)})}
+function refPlace(o){const a=o.axis||'front';o.mesh.rotation.set(0,0,(Number(o.rotation)||0)*Math.PI/180);if(a==='front'){o.mesh.position.set(o.x||0,o.y||0,-9+(o.z||0))}else if(a==='back'){o.mesh.rotation.y=Math.PI;o.mesh.position.set(o.x||0,o.y||0,9+(o.z||0))}else if(a==='left'){o.mesh.rotation.y=Math.PI/2;o.mesh.position.set(-9+(o.x||0),o.y||0,o.z||0)}else if(a==='right'){o.mesh.rotation.y=-Math.PI/2;o.mesh.position.set(9+(o.x||0),o.y||0,o.z||0)}else if(a==='top'){o.mesh.rotation.x=-Math.PI/2;o.mesh.position.set(o.x||0,25+(o.y||0),o.z||0)}else{o.mesh.rotation.x=Math.PI/2;o.mesh.position.set(o.x||0,-17+(o.y||0),o.z||0)}o.mesh.scale.set((o.scale||100)/100*(o.flipX?-1:1),(o.scale||100)/100*(o.flipY?-1:1),(o.scale||100)/100);o.mesh.material.opacity=(o.opacity||65)/100;o.mesh.visible=o.visible!==false}
+function addRefPlane(img,name,data){const texr=new THREE.Texture(img);texr.needsUpdate=true;texr.magFilter=THREE.LinearFilter;texr.minFilter=THREE.LinearFilter;const h=32,w=h*(img.naturalWidth||img.width)/(img.naturalHeight||img.height);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:texr,transparent:true,opacity:.65,side:THREE.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));m.renderOrder=0;scene.add(m);const o={name:name||'Референс '+(refPlanes.length+1),img,data:data||null,mesh:m,axis:'front',x:0,y:0,z:0,scale:100,opacity:65,rotation:0,flipX:false,flipY:false,locked:false,visible:true};refPlanes.push(o);activeRef=refPlanes.length-1;refPlace(o);renderRefList();syncRefControls();saveRefPlanes();req();return o}
+function saveRefPlanes(){try{localStorage.setItem('sp_refplanes',JSON.stringify(refPlanes.filter(r=>r.data).map(r=>({name:r.name,data:r.data,axis:r.axis,x:r.x,y:r.y,z:r.z,scale:r.scale,opacity:r.opacity,visible:r.visible,rotation:r.rotation||0,flipX:!!r.flipX,flipY:!!r.flipY,locked:!!r.locked}))))}catch(e){toast('Референсы слишком большие для автосохранения')}}
+function renderRefList(){const e=$('refList');if(!e)return;e.innerHTML=refPlanes.map((r,i)=>'<div class="lr '+(i===activeRef?'on':'')+'" data-ref="'+i+'"><span>'+String(r.name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</span><small>'+(r.visible?'●':'○')+'</small></div>').join('')||'<div class="hn">Пока нет изображений. Нажми «Добавить изображение».</div>'}
+function syncRefControls(){const o=refPlanes[activeRef];if(!o)return;[['refAxis','axis'],['refX','x'],['refY','y'],['refZ','z'],['refScale','scale'],['refOpacity','opacity'],['refRotation','rotation'],['refName','name']].forEach(([id,k])=>{const e=$(id);if(e)e.value=o[k]});$('refScaleVal').textContent=o.scale+'%';$('refOpacityVal').textContent=o.opacity+'%';$('refRotationVal').textContent=(o.rotation||0)+'°';['X','Y','Z'].forEach(k=>{const e=$('ref'+k+'Val');if(e)e.textContent=String(o[k]||0)});$('refVisible').textContent=o.visible?'Скрыть':'Показать';$('refLock').textContent=o.locked?'Открепить':'Закрепить';['refAxis','refX','refY','refZ','refScale','refOpacity','refRotation','refName','refFlipX','refFlipY','refDuplicate','refReset'].forEach(id=>{const e=$(id);if(e)e.disabled=!!o.locked});$('refLock').disabled=false}
+function updateRef(k,v){const o=refPlanes[activeRef];if(!o)return;if(o.locked&&!['visible','locked'].includes(k))return;o[k]=(['x','y','z','scale','opacity','rotation'].includes(k)?Number(v):v);refPlace(o);syncRefControls();saveRefPlanes();req()}function req(){if(!vOnly)dirty=true;if(q)return;q=true;requestAnimationFrame(()=>{q=false;const dt=dirty;dirty=false;if(dt){comp();tex.needsUpdate=true}cam.position.copy(cp);const d3=view==='3d';
+ if(!d3){gzK='';draw2()}else{const gk=[cfg.g3,cfg.gs,cfg.ga,TW,TH,layer,base.length,over.length,R.getPixelRatio(),tex.image===S].join();if(dt||gk!==gridK){gridK=gk;syncGrid()}R.render(scene,cam)}
+ {const g=$('gz'),gd=d3?'block':'none';if(g.style.display!==gd)g.style.display=gd;
+ if(d3){const Q=pivot.quaternion,k=Q.x+','+Q.y+','+Q.z+','+Q.w;if(k!==gzK||dt){gzK=k;drawGz()}}
+ const u=$('uvm'),ud=cfg.uv&&d3?'block':'none',ch=u.style.display!==ud;if(ch)u.style.display=ud;if(ud==='block'&&(dt||ch))drawUV()}})}
+function reqV(){vOnly=1;try{req()}finally{vOnly=0}}
+function resize(){const s=$('stage'),w=s.clientWidth,h=s.clientHeight;if(!w||!h)return;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();
+ fit2();req()}
