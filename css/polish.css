@@ -197,3 +197,8 @@ input{caret-color:var(--ac)}
  #tb .b:not(.gb){min-width:44px;min-height:44px}
  #tb .tw.on .gb::after{content:"";position:absolute;inset:-8px -4px -4px -8px}
 }
+
+/* папки в библиотеке, как в проводнике */
+#mn #ms .fdir b{font-size:44px;line-height:1.2;font-weight:400}
+#mn #ms .fdir small{opacity:.6}
+#mn #ms .fback{min-height:40px;display:flex;align-items:center;font-size:14px}
