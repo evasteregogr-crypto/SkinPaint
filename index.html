@@ -2,6 +2,13 @@
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>index</title>
+<script>/* временная диагностика */
+(()=>{const L=[];let box;
+const show=m=>{if(L.length>7||L.includes(m))return;L.push(m);if(!box){box=document.createElement('pre');box.style.cssText='position:fixed;left:8px;right:8px;top:90px;z-index:2147483647;margin:0;padding:10px;background:#000;color:#ff8080;font:12px monospace;white-space:pre-wrap;max-height:60vh;overflow:auto';box.onclick=()=>{box.remove()}}box.textContent=L.join('\n\n');document.documentElement.appendChild(box)};
+addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='SCRIPT')show('не загрузился: '+t.src);else if(e.message)show(e.message+'\n'+(e.filename||'').split('/').slice(-3).join('/')+':'+e.lineno)},true);
+addEventListener('unhandledrejection',e=>show('promise: '+((e.reason&&e.reason.message)||e.reason)));
+addEventListener('load',()=>setTimeout(()=>{if(!window.THREE)show('3D-библиотека THREE не загрузилась')},8000))})();
+</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#0e0e10"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Story E. Skin"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
 <link rel="stylesheet" href="css/base.css">
