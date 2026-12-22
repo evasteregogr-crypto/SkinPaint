@@ -21,14 +21,23 @@ const S=()=>window.SE||{};
 const url=p=>S().sb.storage.from('market').getPublicUrl(p).data.publicUrl;
 const img=src=>new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=()=>no(new Error('Не удалось открыть картинку'));i.src=src});
 /* вид спереди из развёртки 64×64 */
-async function front(cv,path,slim){
- const i=await img(url(path)),a=slim?3:4;cv.width=16;cv.height=32;const g=cv.getContext('2d');g.imageSmoothingEnabled=false;
+function dress(part,cat){
+ const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#b9a89a';
+ [[0,0,32,16],[16,16,24,16],[40,16,16,16],[0,16,16,16],[16,48,16,16],[32,48,16,16]].forEach(r=>g.fillRect(...r));
+ if(cat==='eyes')g.drawImage(part,8,8,8,8,8,8,8,8);
+ else if(cat==='pants')[[0,16],[0,32],[16,48],[0,48]].forEach(([x,y])=>g.drawImage(part,x,y,16,16,x,y,16,16));
+ else g.drawImage(part,0,0);
+ return c;
+}
+async function front(cv,it){
+ const raw=await img(url(it.file_path)),i=it.kind==='part'?dress(raw,it.cat):raw,a=it.model==='s'?3:4;cv.width=16;cv.height=32;const g=cv.getContext('2d');g.imageSmoothingEnabled=false;
  const d=(sx,sy,w,h,x,y)=>g.drawImage(i,sx,sy,w,h,x,y,w,h);
  d(8,8,8,8,4,0);d(20,20,8,12,4,8);d(44,20,a,12,4-a,8);d(36,52,a,12,12,8);d(4,20,4,12,4,20);d(20,52,4,12,8,20);
  d(40,8,8,8,4,0);d(20,36,8,12,4,8);d(44,36,a,12,4-a,8);d(52,52,a,12,12,8);d(4,36,4,12,4,20);d(4,52,4,12,8,20);
 }
-const paint=(root,items)=>root.querySelectorAll('canvas[data-id]').forEach(c=>{const it=items.find(x=>x.id===c.dataset.id);if(it)front(c,it.file_path,it.model==='s').catch(()=>{})});
-const card=it=>'<button type="button" class="mk-card" data-open="'+esc(it.id)+'">'+(it.kind==='skin'?'<canvas data-id="'+esc(it.id)+'"></canvas>':'<img loading="lazy" alt="" src="'+esc(url(it.cover1))+'">')+'<span>'+esc(it.title)+'</span></button>';
+const paint=(root,items)=>root.querySelectorAll('canvas[data-id]').forEach(c=>{const it=items.find(x=>x.id===c.dataset.id);if(it)front(c,it).catch(()=>{})});
+const covers=it=>[it.cover1,it.cover2].filter(Boolean);
+const card=it=>'<button type="button" class="mk-card" data-open="'+esc(it.id)+'">'+(covers(it)[0]?'<img loading="lazy" alt="" src="'+esc(url(covers(it)[0]))+'">':'<canvas data-id="'+esc(it.id)+'"></canvas>')+'<span>'+esc(it.title)+'</span></button>';
 const chip=(a,v,t,on)=>'<button type="button" class="b'+(on?' on':'')+'" data-'+a+'="'+v+'">'+t+'</button>';
 
 function draw(msg){
@@ -80,7 +89,7 @@ async function remove(it){
 }
 function show(it){
  const mine=S().me&&S().me.id===it.author,part=it.kind==='part';
- const m=open((part?'<img class="big" alt="" src="'+esc(url(it.cover1))+'"><img class="big" alt="" src="'+esc(url(it.cover2))+'">':'<canvas class="big" data-id="'+esc(it.id)+'"></canvas>')
+ const m=open((covers(it).length?covers(it).map(p=>'<img class="big" alt="" src="'+esc(url(p))+'">').join(''):'<canvas class="big" data-id="'+esc(it.id)+'"></canvas>')
   +'<b>'+esc(it.title)+'</b><div class="fh">'+esc(it.profiles&&it.profiles.name)+(part?' · '+CATS[it.cat]:'')+' · сохранили: '+((it.saves&&it.saves[0]&&it.saves[0].count)||0)+'</div><div>'+esc(it.descr)+'</div>'
   +'<button type="button" class="b on" data-do="png">Скачать PNG</button>'+(part?'<button type="button" class="b" data-do="cons">Сохранить в конструктор</button>':'')
   +(mine?'<button type="button" class="b" data-do="del">Удалить мою работу</button>':''));
@@ -110,7 +119,7 @@ function form(k){
   +field('Модель','<select class="ac-in" name="model">'+opt({c:'Wide (обычная)',s:'Slim (тонкая)'})+'</select>')
   +(part?field('Для волос: пол','<select class="ac-in" name="gender">'+opt({f:'Женские',m:'Мужские'})+'</select>'):'')
   +field(part?'1. Файл детали (PNG 64×64)':'Файл скина (PNG 64×64)',file('png','image/png'))
-  +(part?field('2. Первая обложка',file('c1','image/*'))+field('3. Вторая обложка',file('c2','image/*')):'')
+  +(part?field('2. Обложка (не обязательно)',file('c1','image/*'))+field('3. Вторая обложка (не обязательно)',file('c2','image/*')):'')
   +'<button type="button" class="b on" data-do="pub">Выложить</button>');
  let busy=false;
  if(part&&cat)m.querySelector('[name=cat]').value=cat;
@@ -124,9 +133,8 @@ function form(k){
    if(part&&!v('cat'))throw new Error('Выберите категорию');
    if(!v('title'))throw new Error('Напишите название');
    if(!v('png'))throw new Error('Выберите файл PNG');
-   if(part&&(!v('c1')||!v('c2')))throw new Error('Нужны обе обложки');
    say('Загружаю…');await checkSkin(v('png'));
-   const files=[[v('png'),'png']];if(part)files.push([await cover(v('c1')),'jpg'],[await cover(v('c2')),'jpg']);
+   const files=[[v('png'),'png']];if(part)for(const n of ['c1','c2'])if(v(n))files.push([await cover(v(n)),'jpg']);
    for(const [body,ext] of files){const p=me.id+'/'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+'.'+ext;
     const r=await sb.storage.from('market').upload(p,body,{contentType:ext==='png'?'image/png':'image/jpeg'});if(r.error)throw r.error;done.push(p)}
    const c=part?v('cat'):'skin';
