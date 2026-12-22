@@ -28,19 +28,22 @@ function box(w,h,d,u,v,grow,map){
  const G=new THREE.BoxGeometry(w+grow,h+grow,d+grow),a=G.attributes.uv;
  [[u+d+w,v+d,d,h],[u,v+d,d,h],[u+d,v,w,d],[u+d+w,v,w,d],[u+d,v+d,w,h],[u+2*d+w,v+d,w,h]].forEach(([x,y,fw,fh],f)=>{
   [[0,0],[1,0],[0,1],[1,1]].forEach(([s,t],k)=>a.setXY(f*4+k,(x+s*fw)/64,1-(y+t*fh)/64))});
- return new THREE.Mesh(G,new THREE.MeshLambertMaterial({map,transparent:!!grow,alphaTest:.5}))}
+ /* яркость граней: бока, верх, низ, перед, зад */
+ const col=new Float32Array(72);[.82,.82,1,.6,1,.62].forEach((k,f)=>col.fill(k,f*12,f*12+12));G.setAttribute('color',new THREE.BufferAttribute(col,3));
+ return new THREE.Mesh(G,new THREE.MeshBasicMaterial({map,vertexColors:true,transparent:!!grow,alphaTest:.5}))}
 /* only: номера частей (0 голова, 1 торс, 2-3 руки, 4-5 ноги) */
 function rig(map,only){const out=new THREE.Group(),aw=slim?3:4;
  /* w,h,d, uv, uv второго слоя, точка сустава, смещение, наклон */
- [[8,8,8,0,0,32,0,0,25.5,0,4,0],[8,12,4,16,16,16,32,0,24,0,-6,0],
-  [aw,12,4,40,16,40,32,-5.5-aw/2,23,0,-5,-.11],[aw,12,4,32,48,48,48,5.5+aw/2,23,0,-5,.11],
-  [4,12,4,0,16,0,32,-3,11,0,-6,-.11],[4,12,4,16,48,0,48,3,11,0,-6,.11]]
+ [[8,8,8,0,0,32,0,0,24,0,4,0],[8,12,4,16,16,16,32,0,24,0,-6,0],
+  [aw,12,4,40,16,40,32,-4-aw/2,23,0,-5,0],[aw,12,4,32,48,48,48,4+aw/2,23,0,-5,0],
+  [4,12,4,0,16,0,32,-2,12,0,-6,0],[4,12,4,16,48,0,48,2,12,0,-6,0]]
  .forEach(([w,h,d,u,v,ou,ov,x,y,z,off_,rz],n)=>{if(only&&!only.includes(n))return;const p=new THREE.Group();p.position.set(x,y,z);p.rotation.z=rz;
+  p.userData.s=[[0,1.8,0],[0,0,0],[-1.5,0,-.11],[1.5,0,.11],[-1,-1,-.11],[1,-1,.11]][n];/* разлёт частей: dx, dy, наклон */
   [box(w,h,d,u,v,0,map),box(w,h,d,ou,ov,.5,map)].forEach(m=>{m.position.y=off_;p.add(m)});out.add(p)});
  return out}
 function build(){if(root)sc.remove(root);root=rig(tex);sc.add(root)}
 /* карточки: одна маленькая сцена рисует все превью по очереди */
-let T,tsc,tcam,thumbs=[],loop=0,spin=0,job=0;
+let T,tsc,tcam,thumbs=[],loop=0,spin=0,last=0,job=0;
 const VIEW={skin:[null,16,58],eyes:[[0],29.5,19],hair:[[0,1],25,34],wear:[[1,2,3],18,36],pants:[[4,5],5,28],acc:[null,16,58]};
 const free=()=>{thumbs.forEach(t=>{t.map.dispose();t.obj.traverse(m=>{if(m.geometry){m.geometry.dispose();m.material.dispose()}})});thumbs=[]};
 async function cardTex(t,id){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');
@@ -50,15 +53,41 @@ async function cardTex(t,id){const c=document.createElement('canvas');c.width=c.
  const map=new THREE.CanvasTexture(c);map.magFilter=map.minFilter=THREE.NearestFilter;return map}
 async function preview(){const n=++job,t=tab,made=[];
  for(const b of q('.cslist').querySelectorAll('[data-k]')){const map=await cardTex(t,b.dataset.k);if(n!==job)return map.dispose();made.push({map,cv:b.querySelector('canvas'),obj:rig(map,VIEW[t][0]),y:VIEW[t][1],z:VIEW[t][2]})}
- free();thumbs=made;if(!loop)loop=setInterval(tick,90)}
-function tick(){if(el.hidden){clearInterval(loop);loop=0;return}
- spin+=.12;const box_=q('.cslist').getBoundingClientRect();
+ free();thumbs=made;if(!loop)loop=requestAnimationFrame(tick)}
+function tick(now){if(el.hidden||!thumbs.length){loop=0;return}
+ loop=requestAnimationFrame(tick);const dt=now-last;if(dt<32)return;last=now;spin+=Math.min(dt,100)*.0013;const box_=q('.cslist').getBoundingClientRect();
  for(const t of thumbs){const r=t.cv.getBoundingClientRect();if(!r.width||r.right<box_.left||r.left>box_.right)continue;
   t.obj.rotation.y=spin;tsc.add(t.obj);tcam.position.set(0,t.y,t.z);tcam.lookAt(0,t.y,0);T.render(tsc,tcam);tsc.remove(t.obj);
   const x=t.cv.getContext('2d');x.clearRect(0,0,96,96);x.drawImage(T.domElement,0,0,96,96)}}
+/* живые анимации: дыхание, оглядывание и случайные действия */
+const ACT={wave:1.8,jump:.8,spin:1.1,walk:2.4,nod:1.1,dance:2.8,look:2.2};
+let act=null,at=0,next=3,look=[0,0],lookAt_=0,anim=0,was=0,clock=0,extra=0,sw=0,sh=0,hold=false,spr=0,timer=0;
+const play=n=>{const k=Object.keys(ACT);act=n||k[Math.random()*k.length|0];at=0};
+function step(now){if(el.hidden){anim=0;return}
+ anim=requestAnimationFrame(step);const dt=(now-was)/1000;if(dt<.032)return;was=now;const d=Math.min(dt,.1);clock+=d;
+ if(clock>lookAt_){lookAt_=clock+1.2+Math.random()*2.5;look=[(Math.random()-.5)*1.1,(Math.random()-.5)*.35]}
+ if(!act&&!hold&&(next-=d)<0){next=3+Math.random()*4;play()}
+ const p=root.children,[head,body,ar,al,lr,ll]=p;
+ p.forEach(m=>{const u=m.userData;if(!u.p){u.p=m.position.clone();u.z=m.rotation.z}m.position.copy(u.p);m.rotation.x=0;m.rotation.z=u.z});
+ const b=Math.sin(clock*2.2),s=Math.min(1,d*5);
+ head.rotation.y+=(look[0]-head.rotation.y)*s;head.rotation.x=head.userData.x=(head.userData.x||0)+(look[1]-(head.userData.x||0))*s;
+ spr+=((hold?1:0)-spr)*Math.min(1,d*8);
+ p.forEach(m=>{const[x,y,z]=m.userData.s;m.position.x+=x*spr;m.position.y+=y*spr;m.rotation.z+=z*spr});
+ [head,ar,al].forEach(m=>m.position.y+=b*.06);ar.rotation.z-=.04+b*.04;al.rotation.z+=.04+b*.04;
+ root.position.y=0;root.rotation.z=0;extra=0;
+ if(act){at+=d;const k=Math.min(1,at/ACT[act]),e=Math.sin(Math.PI*k),w=Math.sin(at*11);
+  if(act==='wave'){const up=Math.min(1,e*3);ar.rotation.z+=(-2.6+w*.35-ar.rotation.z)*up}
+  if(act==='jump'){root.position.y=e*6;ar.rotation.z-=e*1.2;al.rotation.z+=e*1.2;lr.rotation.z-=e*.2;ll.rotation.z+=e*.2}
+  if(act==='spin'){extra=(1-Math.cos(Math.PI*k))*Math.PI;root.position.y=e*2}
+  if(act==='walk'){const v=Math.sin(at*7)*.7*Math.min(1,e*3);lr.rotation.x=v;ll.rotation.x=-v;ar.rotation.x=-v;al.rotation.x=v}
+  if(act==='nod')head.rotation.x+=Math.sin(k*Math.PI*4)*.3;
+  if(act==='dance'){const v=Math.sin(at*7)*Math.min(1,e*3);root.rotation.z=v*.08;ar.rotation.z-=Math.max(0,v)*2.2;al.rotation.z+=Math.max(0,-v)*2.2;head.rotation.z=-v*.15}
+  if(act==='look')head.rotation.y=Math.sin(k*Math.PI*2)*1.1;
+  if(k>=1)act=null}
+ draw()}
 function draw(){if(!el||el.hidden)return;const b=q('.cs3d'),w=b.clientWidth,h=b.clientHeight;
- R.setSize(w,h,false);cam.aspect=w/h;cam.position.set(0,16,Math.max(75,42/cam.aspect));cam.lookAt(0,16,0);cam.updateProjectionMatrix();
- root.rotation.y=ry;R.render(sc,cam)}
+ if(w!==sw||h!==sh){sw=w;sh=h;R.setSize(w,h,false)}cam.aspect=w/h;cam.position.set(0,16,Math.max(75,42/cam.aspect));cam.lookAt(0,16,0);cam.updateProjectionMatrix();
+ root.rotation.y=ry+extra;R.render(sc,cam)}
 const setLegs=(k,v)=>legs.forEach((l,n)=>{if(side===2||side===n)l[k]=v});
 const btn=(id,n,on)=>'<button type="button" class="b'+(on?' on':'')+'" data-k="'+E(id)+'"><canvas width="96" height="96"></canvas><span>'+E(n)+'</span></button>';
 const isOn=id=>tab==='skin'?id===sel:tab==='eyes'?id===eye:tab==='hair'?id===hair:tab==='wear'?id===wear:tab==='acc'?acc.has(id):(side===2?legs[0]===id&&legs[1]===id:legs[side]===id);
@@ -75,7 +104,7 @@ function pick(k){
  else if(tab==='eyes')eye=k;else if(tab==='hair')hair=k;else if(tab==='wear')wear=k;
  else if(tab==='pants')legs.forEach((_,n)=>{if(side===2||side===n)legs[n]=k});
  else if(k==='none')acc.clear();else acc.has(k)?acc.delete(k):acc.add(k);
- cards();paint()}
+ cards();paint();play(tab==='pants'?'walk':tab==='eyes'?'nod':Math.random()<.5?'wave':'jump')}
 async function upload(file){
  const url=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(file)});
  let i;try{i=await load(url)}catch(e){return toast('Не удалось прочитать файл')}
@@ -87,17 +116,17 @@ async function upload(file){
   row.hidden=true;tab=t;pick(it.id)}}
 const row=h=>'<div class="r">'+h+'</div>',bt=(a,n)=>'<button class="b" '+a+'>'+n+'</button>';
 function make(){
- const st=document.createElement('style');st.textContent='#spcons .cstabs{overflow-x:auto}#spcons .cstabs>.b{flex:1 0 auto}#spcons{position:fixed;inset:0;z-index:10000;background:#14161a;color:#eee;display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 10px)}#spcons[hidden],#spcons [hidden]{display:none!important}#spcons .r{display:flex;gap:8px;align-items:center}#spcons .r>.b{flex:1;min-height:44px}#spcons .csview{flex:1;min-height:140px;position:relative}#spcons .cs3d{position:absolute;inset:0;width:100%;height:100%;touch-action:none}#cwo,#cph{z-index:10001!important}#spcons .cslist{flex:none}#spcons .cslist .b{height:104px;padding:4px}#spcons .cslist canvas{width:72px;height:72px;pointer-events:none}#spcons .cslist .b{flex-direction:column;align-items:center;justify-content:center;display:flex}#spcons .cslist{display:flex;gap:8px;overflow-x:auto}#spcons .cslist .b{flex:0 0 auto;min-width:96px;min-height:56px}#spcons input[type=text]{flex:1;min-width:0;min-height:40px;font-size:16px}';
+ const st=document.createElement('style');st.textContent='#spcons .cstabs{overflow-x:auto}#spcons .cstabs>.b{flex:1 0 auto}#spcons{position:fixed;inset:0;z-index:10000;background:#14161a;color:#eee;display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 10px)}#spcons[hidden],#spcons [hidden]{display:none!important}#spcons .r{display:flex;gap:8px;align-items:center}#spcons .r>.b{flex:1;min-height:44px}#spcons .csview i{position:absolute;bottom:0;width:5px;height:5px;background:#6ea8ff;opacity:0;animation:csfly linear infinite;pointer-events:none}@keyframes csfly{10%{opacity:.5}100%{transform:translateY(-45vh) rotate(180deg);opacity:0}}@media(prefers-reduced-motion:reduce){#spcons .csview i{display:none}}#spcons .csview{overflow:hidden;flex:1;min-height:140px;position:relative}#spcons .cs3d{position:absolute;inset:0;width:100%;height:100%;touch-action:none}#cwo,#cph{z-index:10001!important}#spcons .cslist{flex:none}#spcons .cslist .b{height:104px;padding:4px}#spcons .cslist canvas{width:72px;height:72px;pointer-events:none}#spcons .cslist .b{flex-direction:column;align-items:center;justify-content:center;display:flex}#spcons .cslist{display:flex;gap:8px;overflow-x:auto}#spcons .cslist .b{flex:0 0 auto;min-width:96px;min-height:56px}#spcons input[type=text]{flex:1;min-width:0;min-height:40px;font-size:16px}';
  document.head.appendChild(st);
  el=document.createElement('div');el.id='spcons';el.hidden=true;
- el.innerHTML=row(bt('data-a="x"','‹ Назад')+bt('data-m="c"','Wide')+bt('data-m="s"','Slim'))+'<div class="csview"><canvas class="cs3d"></canvas></div><div class="r cstabs">'+[['skin','Кожа'],['eyes','Глаза'],['hair','Волосы'],['wear','Одежда'],['pants','Штаны'],['acc','Аксессуары'],['layer','Второй слой']].map(([t,n])=>bt('data-tab="'+t+'"',n)).join('')+'</div><div class="cslist"></div><label class="r cscol">Цвет кожи <input type="color"></label><div class="cseye">'+row(bt('data-e="up"','Выше')+bt('data-e="down"','Ниже')+bt('data-e="near"','Ближе')+bt('data-e="far"','Шире'))+'</div><div class="cshair">'+row(bt('data-s="all"','Все')+bt('data-s="f"','Женские')+bt('data-s="m"','Мужские'))+'</div><div class="cspants">'+row(bt('data-l="2"','Обе')+bt('data-l="0"','Правая')+bt('data-l="1"','Левая'))+'</div><div class="cslayer">'+row(LAYERS.map((l,n)=>bt('data-o="'+n+'"',l[0])).join(''))+'</div><div class="r csname" hidden><input type="text" maxlength="30" placeholder="Название"><select class="cssex" hidden><option value="f">Женская</option><option value="m">Мужская</option></select><button class="b on">Сохранить</button></div>'+row('<button class="b on" data-a="edit">Редактировать</button>'+bt('data-a="png"','Скачать PNG'))+'<input type="file" accept="image/png" hidden>';
+ el.innerHTML=row(bt('data-a="x"','‹ Назад')+bt('data-m="c"','Wide')+bt('data-m="s"','Slim'))+'<div class="csview">'+Array.from({length:16},(_,n)=>'<i style="left:'+(n*37%97)+'%;animation-duration:'+(5+n%5)+'s;animation-delay:-'+(n*.9).toFixed(1)+'s"></i>').join('')+'<canvas class="cs3d"></canvas></div><div class="r cstabs">'+[['skin','Кожа'],['eyes','Глаза'],['hair','Волосы'],['wear','Одежда'],['pants','Штаны'],['acc','Аксессуары'],['layer','Второй слой']].map(([t,n])=>bt('data-tab="'+t+'"',n)).join('')+'</div><div class="cslist"></div><label class="r cscol">Цвет кожи <input type="color"></label><div class="cseye">'+row(bt('data-e="up"','Выше')+bt('data-e="down"','Ниже')+bt('data-e="near"','Ближе')+bt('data-e="far"','Шире'))+'</div><div class="cshair">'+row(bt('data-s="all"','Все')+bt('data-s="f"','Женские')+bt('data-s="m"','Мужские'))+'</div><div class="cspants">'+row(bt('data-l="2"','Обе')+bt('data-l="0"','Правая')+bt('data-l="1"','Левая'))+'</div><div class="cslayer">'+row(LAYERS.map((l,n)=>bt('data-o="'+n+'"',l[0])).join(''))+'</div><div class="r csname" hidden><input type="text" maxlength="30" placeholder="Название"><select class="cssex" hidden><option value="f">Женская</option><option value="m">Мужская</option></select><button class="b on">Сохранить</button></div>'+row('<button class="b on" data-a="edit">Редактировать</button>'+bt('data-a="png"','Скачать PNG'))+'<input type="file" accept="image/png" hidden>';
  document.body.appendChild(el);
  R=new THREE.WebGLRenderer({canvas:q('.cs3d'),antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
  sc=new THREE.Scene();cam=new THREE.PerspectiveCamera(35,1,1,400);sc.add(new THREE.AmbientLight(0xffffff,.8));const l=new THREE.DirectionalLight(0xffffff,.3);l.position.set(2,3,4);sc.add(l);
  tex=new THREE.CanvasTexture(cv);tex.magFilter=tex.minFilter=THREE.NearestFilter;
  const file=q('input[type=file]'),col=q('input[type=color]');col.value=color;col.oninput=()=>{color=col.value;paint()};col.onchange=()=>cards();
  file.onchange=()=>{if(file.files[0])upload(file.files[0]);file.value=''};
- let px=null;const c=q('.cs3d');c.onpointerdown=e=>{px=e.clientX;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(px===null)return;ry+=(e.clientX-px)*.01;px=e.clientX;draw()};c.onpointerup=c.onpointercancel=()=>px=null;
+ let px=null,moved=0;const c=q('.cs3d');c.onpointerdown=e=>{moved=0;clearTimeout(timer);timer=setTimeout(()=>{if(moved<6){hold=true;act=null}},2000);px=e.clientX;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(px===null)return;moved+=Math.abs(e.clientX-px);ry+=(e.clientX-px)*.01;px=e.clientX;draw()};const rel=()=>{clearTimeout(timer);hold=false;px=null};c.onpointerup=()=>{if(px!==null&&moved<6&&!hold)play();rel()};c.onpointercancel=c.onlostpointercapture=rel;c.oncontextmenu=e=>e.preventDefault();
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.k!==undefined)pick(d.k);
   else if(d.tab){tab=d.tab;q('.csname').hidden=true;cards()}
@@ -113,5 +142,5 @@ function make(){
  new ResizeObserver(draw).observe(q('.csview'));
  T=new THREE.WebGLRenderer({antialias:true,alpha:true});T.setSize(96,96,false);tsc=new THREE.Scene();tsc.add(new THREE.AmbientLight(0xffffff,.8));const dl=new THREE.DirectionalLight(0xffffff,.3);dl.position.set(2,3,4);tsc.add(dl);tcam=new THREE.PerspectiveCamera(35,1,1,400)}
 function mode(s){slim=s;el.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',(x.dataset.m==='s')===s));build()}
-return{open(){if(!el)make();el.hidden=false;mode(slim);cards();paint()}}
+return{open(){if(!el)make();el.hidden=false;mode(slim);cards();paint().then(()=>play('wave'));if(!anim)anim=requestAnimationFrame(step)}}
 })();
