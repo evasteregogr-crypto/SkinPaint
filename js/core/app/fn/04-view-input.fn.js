@@ -1,5 +1,5 @@
 /* 04-view-input.fn — ФУНКЦИИ зоны (объявления). Грузятся ДО остальных файлов ядра (замена hoisting монолита). */
-function rot(dx,dy){pivot.rotation.y+=dx*.01;pivot.rotation.x=Math.max(-1.5,Math.min(1.5,pivot.rotation.x+dy*.01));reqV()}
+function rot(dx,dy){const s=window.__sens||1;dx*=s;dy*=s;pivot.rotation.y+=dx*.01;pivot.rotation.x=Math.max(-1.5,Math.min(1.5,pivot.rotation.x+dy*.01));reqV()}
 function pan(dx,dy){const u=2*Math.tan(cam.fov*Math.PI/360)*Math.max(Math.abs(cp.z),3)/cv.clientHeight;cp.x-=dx*u;cp.y+=dy*u;reqV()}
 function zoomAt(cx,cy,f){const r=cv.getBoundingClientRect(),nx=(cx-r.left)/r.width*2-1,ny=-((cy-r.top)/r.height)*2+1,t=Math.tan(cam.fov*Math.PI/360),m0=(1-1/f)*Math.max(Math.abs(cp.z),1.5),m=cp.z-Math.max(3,Math.min(400,cp.z-m0));
  cp.x+=nx*t*cam.aspect*m;cp.y+=ny*t*m;cp.z-=m;reqV()}
