@@ -1,0 +1,14 @@
+/* account.css — регистрация и профиль; цвета из темы */
+.ac{display:flex;flex-direction:column;gap:10px;width:100%;max-width:360px;margin:0 auto;text-align:center}
+.ac-ava{width:96px;height:96px;flex:none;margin:0 auto;border-radius:50%;border:1px solid var(--mn-line,var(--bd));background:var(--mn-panel2,var(--card)) center/cover;display:flex;align-items:center;justify-content:center;font-size:32px;cursor:pointer}
+.ac-in{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--mn-line,var(--bd));background:var(--mn-panel2,var(--card));color:var(--mn-text,var(--fg));font:16px system-ui,sans-serif;user-select:text;-webkit-user-select:text}
+.ac .b{min-height:44px}
+.ac-show{display:flex;gap:8px;justify-content:center;align-items:center}
+.ac-msg{color:#e5484d}
+.ac-msg:empty{display:none}
+.ac-name{font-size:20px}
+.ac-links{display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
+.ac-links a{color:var(--mn-blue,var(--ac))}
+#acgate{position:fixed;inset:0;z-index:100;overflow:auto;display:flex;padding:24px 16px;background:var(--mn-bg,var(--bg));color:var(--mn-text,var(--fg))}
+#acgate .ac{margin:auto}
+@media (max-width:430px){#mnt .mt{font-size:12px;padding:0 2px}}
