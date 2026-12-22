@@ -4,15 +4,20 @@ if(window.seMarket)return;window.seMarket=1;
 const tab=document.getElementById('mkt');if(!tab)return;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const CATS={skin:'Кожа',eyes:'Глаза',hair:'Волосы',wear:'Одежда',pants:'Штаны',acc:'Аксессуары'};
-const PAGE=30,SEL='*,profiles!items_author_fkey(name),saves(count)';
+const PAGE=30,SEL='*,profiles!items_author_fkey(name,avatar_url),saves(count),likes(count)';
 let kind='skin',cat='',list=[],more=false,job=0,uid=null,modal=null;
 
 const st=document.createElement('style');st.textContent=
 '#mnt{overflow-x:auto;scrollbar-width:none}#mnt .mt{flex:1 0 auto;padding:0 8px}'
 +'.mk{display:flex;flex-direction:column;gap:10px}.mk .b{min-height:44px}.mk-row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.mk-row .b{flex:1 0 auto}'
-+'.mk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}'
-+'.mk-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border-radius:12px;border:1px solid var(--mn-line,var(--bd));background:var(--mn-panel2,var(--card));color:var(--mn-text,var(--fg));overflow:hidden;cursor:pointer}'
-+'.mk-card img,.mk-card canvas{width:100%;height:130px;object-fit:contain}.mk-card span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
++'.mk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}'
++'.mk-card{display:flex;flex-direction:column;gap:6px;padding:8px;min-width:0;border-radius:16px;border:1px solid var(--mn-line,var(--bd));background:var(--mn-panel2,var(--card));color:var(--mn-text,var(--fg));cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.22);transition:transform .12s}.mk-card:active{transform:scale(.97)}'
++'.mk-pic{height:150px;border-radius:12px;background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.12),rgba(0,0,0,.18));overflow:hidden}.mk-pic img,.mk-pic canvas{width:100%;height:100%;object-fit:contain}'
++'.mk-title{font-weight:600;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
++'.mk-foot{display:flex;align-items:center;justify-content:space-between;gap:6px}'
++'.mk-who{display:flex;align-items:center;gap:6px;min-width:0;font-size:12px;opacity:.85}.mk-who img,.mk-who i{width:22px;height:22px;flex:none;border-radius:50%;object-fit:cover}.mk-who i{display:flex;align-items:center;justify-content:center;font-style:normal;background:var(--mn-blue,var(--ac));color:#fff}.mk-who em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
++'.mk-like{flex:none;min-height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--mn-line,var(--bd));background:transparent;color:var(--mn-text,var(--fg));font:600 13px system-ui,sans-serif}.mk-like.on{color:#ff5a72;border-color:#ff5a72}.mk-like b{font-weight:600}'
++'#mkmodal .mk-foot .mk-who{font-size:15px}#mkmodal .mk-who img,#mkmodal .mk-who i{width:36px;height:36px}#mkmodal .big{border-radius:16px;background:rgba(0,0,0,.18)}'
 +'#mkmodal{position:fixed;inset:0;z-index:110;overflow:auto;padding:calc(env(safe-area-inset-top) + 12px) 16px 30px;background:var(--mn-bg,var(--bg));color:var(--mn-text,var(--fg))}'
 +'#mkmodal .mk{max-width:420px;margin:0 auto;text-align:center}#mkmodal .big{width:100%;max-height:320px;object-fit:contain}#mkmodal textarea.ac-in{padding:10px 12px;min-height:80px}#mkmodal label{display:flex;flex-direction:column;gap:4px;text-align:left}';
 document.head.appendChild(st);
@@ -54,8 +59,31 @@ async function front(cv,it){
  render(cv,dress(it.kind==='part'?await img(MAN[it.model]):raw,raw,it.kind==='part'?it.cat:'skin'),it.model==='s');
 }
 const paint=(root,items)=>root.querySelectorAll('canvas[data-id]').forEach(c=>{const it=items.find(x=>x.id===c.dataset.id);if(it)front(c,it).catch(()=>{})});
+const liked=new Set(),seen=new Map();
+const num=(it,k)=>(it[k]&&it[k][0]&&it[k][0].count)||0;
+const who=it=>{const p=it.profiles||{};return '<span class="mk-who">'+(p.avatar_url?'<img alt="" loading="lazy" src="'+esc(p.avatar_url)+'">':'<i>'+esc((p.name||'?')[0].toUpperCase())+'</i>')+'<em>'+esc(p.name)+'</em></span>'};
+const like=it=>'<button type="button" class="mk-like'+(liked.has(it.id)?' on':'')+'" data-like="'+esc(it.id)+'" aria-label="Лайк">'+(liked.has(it.id)?'♥':'♡')+' <b>'+num(it,'likes')+'</b></button>';
+/* какие из этих работ я уже лайкнул */
+async function myLikes(items){
+ items.forEach(x=>seen.set(x.id,x));const {sb,me}=S();if(!me||!items.length)return;
+ const {data}=await sb.from('likes').select('item_id').eq('user_id',me.id).in('item_id',items.map(x=>x.id));
+ (data||[]).forEach(x=>liked.add(x.item_id));
+}
+const busyLikes=new Set();
+async function toggle(id){
+ const {sb,me}=S(),it=seen.get(id);if(!it)return;
+ if(!me){const t='Чтобы ставить лайки, войдите в аккаунт';if(modal)say(t);else try{toast(t)}catch(e){}return}
+ if(busyLikes.has(id))return;busyLikes.add(id);
+ const on=liked.has(id);
+ const set=v=>{v?liked.add(id):liked.delete(id);it.likes=[{count:Math.max(0,num(it,'likes')+(v?1:-1))}];
+  [...list,...works].forEach(x=>{if(x.id===id)x.likes=it.likes});
+  document.querySelectorAll('[data-like="'+id+'"]').forEach(b=>{b.outerHTML=like(it)})};
+ set(!on);
+ const r=on?await sb.from('likes').delete().eq('user_id',me.id).eq('item_id',id):await sb.from('likes').upsert({user_id:me.id,item_id:id},{ignoreDuplicates:true});
+ if(r.error)set(on);busyLikes.delete(id);
+}
 const covers=it=>[it.cover1,it.cover2].filter(Boolean);
-const card=it=>'<button type="button" class="mk-card" data-open="'+esc(it.id)+'">'+(covers(it)[0]?'<img loading="lazy" alt="" src="'+esc(url(covers(it)[0]))+'">':'<canvas data-id="'+esc(it.id)+'"></canvas>')+'<span>'+esc(it.title)+'</span></button>';
+const card=it=>'<div class="mk-card" data-open="'+esc(it.id)+'" role="button" tabindex="0"><div class="mk-pic">'+(covers(it)[0]?'<img loading="lazy" alt="" src="'+esc(url(covers(it)[0]))+'">':'<canvas data-id="'+esc(it.id)+'"></canvas>')+'</div><span class="mk-title">'+esc(it.title)+'</span><div class="mk-foot">'+who(it)+like(it)+'</div></div>';
 const chip=(a,v,t,on)=>'<button type="button" class="b'+(on?' on':'')+'" data-'+a+'="'+v+'">'+t+'</button>';
 
 function draw(msg){
@@ -73,6 +101,7 @@ async function load(add){
  if(kind==='part'&&cat)q=q.eq('cat',cat);
  const {data,error}=await q;if(n!==job)return;
  if(error){draw('Ошибка: '+error.message);return}
+ await myLikes(data);if(n!==job)return;
  list=list.concat(data);more=data.length===PAGE;draw();
 }
 
@@ -108,11 +137,11 @@ async function remove(it){
 function show(it){
  const mine=S().me&&S().me.id===it.author,part=it.kind==='part';
  const m=open((covers(it).length?covers(it).map(p=>'<img class="big" alt="" src="'+esc(url(p))+'">').join(''):'<canvas class="big" data-id="'+esc(it.id)+'"></canvas>')
-  +'<b>'+esc(it.title)+'</b><div class="fh">'+esc(it.profiles&&it.profiles.name)+(part?' · '+CATS[it.cat]:'')+' · сохранили: '+((it.saves&&it.saves[0]&&it.saves[0].count)||0)+'</div><div>'+esc(it.descr)+'</div>'
+  +'<div class="mk-foot">'+who(it)+like(it)+'</div><b>'+esc(it.title)+'</b><div class="fh">'+(part?CATS[it.cat]+' · ':'')+'сохранили: '+num(it,'saves')+'</div><div>'+esc(it.descr)+'</div>'
   +'<button type="button" class="b on" data-do="png">Скачать PNG</button>'+(part?'<button type="button" class="b" data-do="cons">Сохранить в конструктор</button>':'')
   +(mine?'<button type="button" class="b" data-do="del">Удалить мою работу</button>':''));
  paint(m,[it]);let sure=false,busy=false;
- m.onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.close)return close();
+ m.onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.close)return close();if(b.dataset.like)return toggle(b.dataset.like);
   const a=b.dataset.do;if(!a||busy)return;
   if(a==='del'&&!sure){sure=true;b.textContent='Точно удалить? Нажмите ещё раз';return}
   busy=true;say('Подождите…');
@@ -163,9 +192,10 @@ function form(k){
   busy=false};
 }
 
-tab.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.kind){kind=d.kind;cat='';load()}else if(d.cat!==undefined){cat=d.cat;load()}else if(d.more)load(true);else if(d.reload)load();
- else if(d.add)form(kind);else if(d.open){const it=list.find(x=>x.id===d.open);if(it)show(it)}});
+tab.addEventListener('click',e=>{const h=e.target.closest('[data-like]');if(h)return toggle(h.dataset.like);
+ const c=e.target.closest('[data-open]');if(c){const it=list.find(x=>x.id===c.dataset.open);if(it)show(it);return}
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.kind){kind=d.kind;cat='';load()}else if(d.cat!==undefined){cat=d.cat;load()}else if(d.more)load(true);else if(d.reload)load();else if(d.add)form(kind)});
 
 /* работы автора в профиле */
 let works=[],wjob=0;
@@ -173,11 +203,12 @@ async function mine(){
  const box=document.getElementById('ac-works'),{sb,me}=S();if(!box||!sb||!me)return;
  const n=++wjob,{data,error}=await sb.from('items').select(SEL).eq('author',me.id).order('created_at',{ascending:false});if(n!==wjob)return;
  if(error){box.textContent='Ошибка: '+error.message;return}
+ await myLikes(data);if(n!==wjob)return;
  works=data;const total=data.reduce((s,x)=>s+((x.saves&&x.saves[0]&&x.saves[0].count)||0),0);
  box.innerHTML='<div class="mk"><div class="fh">Сохранили: '+total+'</div>'+(data.length?'<div class="mk-grid">'+data.map(card).join('')+'</div>':'<div class="fh">Работ пока нет. Выложите первую на вкладке «Рынок».</div>')+'</div>';
- paint(box,data);box.onclick=e=>{const b=e.target.closest('[data-open]');if(b){const it=works.find(x=>x.id===b.dataset.open);if(it)show(it)}};
+ paint(box,data);box.onclick=e=>{const h=e.target.closest('[data-like]');if(h)return toggle(h.dataset.like);const b=e.target.closest('[data-open]');if(b){const it=works.find(x=>x.id===b.dataset.open);if(it)show(it)}};
 }
-function sync(){const id=S().me?S().me.id:'';if(id!==uid){uid=id;load()}mine()}
+function sync(){const id=S().me?S().me.id:'';if(id!==uid){uid=id;liked.clear();load()}mine()}
 document.addEventListener('se',sync);
 if(window.SE)sync();
 })();
