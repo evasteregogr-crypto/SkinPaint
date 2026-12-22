@@ -1,0 +1,97 @@
+/* Конструктор скинов, этап 1: модель, Wide/Slim, выбор кожи */
+window.spCons=(()=>{
+const TEX={c:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAQKADAAQAAAABAAAAQAAAAABGUUKwAAACqElEQVR4Ae1avUoDQRC+SEAhnYIJRERR8RXSW9rZ+Aj2Poex0MoqWIiVVj5EsL5GUPzBQCK2Kaw0u/DB3mTvdjebuHvcHMje7Ox8s/ftZm7Wm1piuB7S99+iIb3uZZE6ueud1QoHBFbWbfx3dje0w/rPn7K/3Wxp9YPRUNsfU+dSTJMJMRcmIATrMfnkHRDTaoSYi9VbANE+b4JliPZ5c68fDLuF7/nbdC3PVvZf760W6m9eTgvxV3bOg+YJcgd0muvah+iPvmT/Vquh1b8Nx7K/sb2p1Y9fP2T/cntfq/8ZPGn7/7OTg6AN20ftJBF/uKiM/jK2ld8BVm+B+0F2bamc1ZZL4h0g1gvRPm/tEO3z9Ij2efoYon3e3KbewfT8T8/7pvM9taeOKR7Vu+JTPJM99aeNATj/IwPEed8244M9dUbxqN4Vn+LZ2qt+OQaobOAezEJ2ZZbaAwetKx7s0FJ8H7waPQu00hP4ke3V40VGrh9/Z+TDhpIhTTTUPjN4Ipjw6HgTvgnPdNbInAXwNkDuj+iPXB/RHrk9ojvOEtSePowJj4434ZvwYE9xVbnyMYAJULdDFe95B1Rx1dVn5h2gslHFe94BVVx19ZllJogMDgpkWJCRAUKmGZbJHnZoTXgYh9aE74oHXG6ZAWaAGWAGmAFmgBlgBpgBZoAZYAaYAWagmgxM1Qf40kDrA1y/3/vau85/If8TFPUBao2AqC9AjYHNBH3tbXxgzEIIAHgZWm2FiO/Efb/f+9q7zN+bAFpfQGuLaS0xrR2m3/9d7U3f/01kzOUnIOoDUCMgHIr6AtQYCFnUF6DGQMiivgA1BkL2tRcYs15zIWBW5zHYMQExrELIOfAOCMl+DL55B8SwCiHnwDsgJPsx+PZOhcVD+H6/97X3IfIPyigIxGlhpKAAAAAASUVORK5CYII=',s:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAQKADAAQAAAABAAAAQAAAAABGUUKwAAACuklEQVR4Ae1avUoDQRBOJKCQTkEDEVFUfAV7SzsbH8He5zAWWlkFC7HSyocQ6zSC4g8GotimsFLn5IO9ydzuXu7ibrgJ6DozO9/OfbuZ23WnXnN8bnov37Yu3c6pzVy76h7VrR0CGxs+429vLIvdbh/eEn17qSXa++8DUR+TciamYELEogSEYD2mMXUFxDQbIWLxegsg22cFOA3ZPiv2xs6gY33PX/YWsnwT/fnmvNV+8XhoxZ9bPw66T0hWwPbSovgQt+8fiX611RTtz4Nhom+urYj24dNrop9tb4n2r/69qP9PpSZBH7b32rUa/eDDZeinsa38CvB6C1z303PL5bR1uiRdATRfyPZZc4dsn2VHts+yx5Dts2IbeQfz8z8/77vO99yfD8zxuD0Pvonl8uPjQBZzAM7/2AHivO+744M/BkHL8aBHmwffxPL1wzhmqznAZAN/g13IeRnm/sBBmxcPfmhN/KJYdX4WaPUOME7Snt2dpOTG/mdK3m0aO6RfC/dPdf4VXHi8vw3fhuV7xkidBfA2wN4f2R97fWR77O2R3XGW4P78YVx4vL8N34YFP44nyZXPAUqAtCyqpNMVUKXZlp5VV4DESpV0ugKqNNvSsyY7Qezg0AG7LMjYAULmOy2XP/zQuvDQD60NPy8WMLVVBpQBZUAZUAaUAWVAGVAGlAFlQBlQBpSB6jIwUh9QlApeH2De4RO26x7f9Dd9XX7jxj2R/wlSfYBZI0D1Bagx8AmU+/r4jNtnIgSMG0wIP7FCpGgg5v09YeW9wzf98/rmjb1wDphkfUEZ9/8uQkr5ClB9AGoEaECqL0CNAclUX4AaA5KpvgA1BiRL/qSnj+T7ZynndykElBNKGBQlIAzv8YyqKyCeuQgTia6AMLzHM6qugHjmIkwkpZwFbPf39FiuO3ybv8u3KG0/5AgF3/UrqPsAAAAASUVORK5CYII='};
+let el,R,sc,cam,root,tex,slim=false,sel='base',color='#c98d6b',ry=0;
+const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d',{willReadFrequently:true});
+const q=s=>el.querySelector(s);
+const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+const own=()=>lib.filter(x=>x.sk&&x.d);
+/* Свои варианты по разделам (PNG 64×64). Готовые добавляются позже */
+const KEY={eyes:'sp_eyes',hair:'sp_hair',wear:'sp_wear',pants:'sp_pants',acc:'sp_acc'};
+const items=t=>{try{return JSON.parse(localStorage.getItem(KEY[t]))||[]}catch(e){return[]}};
+const LAYERS=[['Голова',[[32,0,32,16]]],['Торс',[[16,32,24,16]]],['Руки',[[40,32,16,16],[48,48,16,16]]],['Ноги',[[0,32,16,16],[0,48,16,16]]]];
+let tab='skin',eye='none',hair='none',wear='none',sex='all',ey=4,inset=1,side=2;
+const legs=['none','none'],acc=new Set(),off=new Set();
+async function layer(t,id){const m=items(t).find(x=>x.id===id);return m?load(m.d):null}
+async function paint(){
+ const s=own().find(x=>x.id===sel);const i=await load(s?s.d:TEX[slim?'s':'c']);
+ g.clearRect(0,0,64,64);g.drawImage(i,0,0,64,64);
+ if(eye!=='none'&&!s){g.drawImage(cv,11,12,1,1,9,12,1,1);g.drawImage(cv,11,12,1,1,14,12,1,1)}
+ if(sel==='adapt'){const d=g.getImageData(0,0,64,64),p=d.data,c=[1,3,5].map(k=>parseInt(color.substr(k,2),16));
+  for(let n=0;n<p.length;n+=4){const l=(p[n]*.3+p[n+1]*.59+p[n+2]*.11)/190;for(let k=0;k<3;k++)p[n+k]=Math.min(255,c[k]*l)}g.putImageData(d,0,0)}
+ const e=await layer('eyes',eye);if(e){const o=inset-1;g.save();g.beginPath();g.rect(8,8,8,8);g.clip();g.drawImage(e,8,8,4,8,8+o,ey+4,4,8);g.drawImage(e,12,8,4,8,12-o,ey+4,4,8);g.restore()}
+ for(let n=0;n<2;n++){const p=await layer('pants',legs[n]);if(p)(n?[[16,48],[0,48]]:[[0,16],[0,32]]).forEach(([u,v])=>g.drawImage(p,u,v,16,16,u,v,16,16))}
+ for(const[t,id]of[['wear',wear],['hair',hair],...[...acc].map(id=>['acc',id])]){const x=await layer(t,id);if(x)g.drawImage(x,0,0)}
+ off.forEach(n=>LAYERS[n][1].forEach(a=>g.clearRect(...a)));
+ tex.needsUpdate=true;draw()}
+function box(w,h,d,u,v,grow){
+ const G=new THREE.BoxGeometry(w+grow,h+grow,d+grow),a=G.attributes.uv;
+ [[u+d+w,v+d,d,h],[u,v+d,d,h],[u+d,v,w,d],[u+d+w,v,w,d],[u+d,v+d,w,h],[u+2*d+w,v+d,w,h]].forEach(([x,y,fw,fh],f)=>{
+  [[0,0],[1,0],[0,1],[1,1]].forEach(([s,t],k)=>a.setXY(f*4+k,(x+s*fw)/64,1-(y+t*fh)/64))});
+ return new THREE.Mesh(G,new THREE.MeshLambertMaterial({map:tex,transparent:!!grow,alphaTest:.5}))}
+function build(){
+ if(root)sc.remove(root);root=new THREE.Group();const aw=slim?3:4;
+ /* w,h,d, uv, uv второго слоя, точка сустава, смещение, наклон */
+ [[8,8,8,0,0,32,0,0,25.5,0,4,0],[8,12,4,16,16,16,32,0,24,0,-6,0],
+  [aw,12,4,40,16,40,32,-5.5-aw/2,23,0,-5,-.11],[aw,12,4,32,48,48,48,5.5+aw/2,23,0,-5,.11],
+  [4,12,4,0,16,0,32,-3,11,0,-6,-.11],[4,12,4,16,48,0,48,3,11,0,-6,.11]]
+ .forEach(([w,h,d,u,v,ou,ov,x,y,z,off,rz])=>{const p=new THREE.Group();p.position.set(x,y,z);p.rotation.z=rz;
+  [box(w,h,d,u,v,0),box(w,h,d,ou,ov,.5)].forEach(m=>{m.position.y=off;p.add(m)});root.add(p)});
+ sc.add(root)}
+function draw(){if(!el||el.hidden)return;const b=q('.cs3d'),w=b.clientWidth,h=b.clientHeight;
+ R.setSize(w,h,false);cam.aspect=w/h;cam.position.set(0,16,Math.max(75,42/cam.aspect));cam.lookAt(0,16,0);cam.updateProjectionMatrix();
+ root.rotation.y=ry;R.render(sc,cam)}
+const setLegs=(k,v)=>legs.forEach((l,n)=>{if(side===2||side===n)l[k]=v});
+const btn=(id,n,on)=>'<button type="button" class="b'+(on?' on':'')+'" data-k="'+E(id)+'">'+E(n)+'</button>';
+const isOn=id=>tab==='skin'?id===sel:tab==='eyes'?id===eye:tab==='hair'?id===hair:tab==='wear'?id===wear:tab==='acc'?acc.has(id):(side===2?legs[0]===id&&legs[1]===id:legs[side]===id);
+function cards(){
+ const mark=(sel_,v)=>el.querySelectorAll(sel_).forEach(x=>x.classList.toggle('on',v(x.dataset)));
+ mark('[data-tab]',d=>d.tab===tab);mark('[data-s]',d=>d.s===sex);mark('[data-l]',d=>+d.l===side);mark('[data-o]',d=>!off.has(+d.o));
+ q('.cscol').hidden=!(tab==='skin'&&sel==='adapt');q('.cseye').hidden=tab!=='eyes';q('.cshair').hidden=tab!=='hair';q('.cspants').hidden=tab!=='pants';q('.cslayer').hidden=tab!=='layer';
+ const list=q('.cslist');list.hidden=tab==='layer';if(tab==='layer')return;
+ const base=tab==='skin'?[['base','Манекен'],['adapt','Адаптивная'],...own().map(x=>[x.id,x.n])]:[['none',tab==='acc'?'Снять всё':'Нет'],...items(tab).filter(x=>tab!=='hair'||sex==='all'||x.g===sex).map(x=>[x.id,x.n])];
+ list.innerHTML=base.map(([id,n])=>btn(id,n,isOn(id))).join('')+'<button type="button" class="b" data-a="add" aria-label="Добавить своё">＋</button>'}
+function pick(k){
+ if(tab==='skin'){sel=k;const s=own().find(x=>x.id===k);if(s&&(s.m==='s')!==slim)mode(s.m==='s')}
+ else if(tab==='eyes')eye=k;else if(tab==='hair')hair=k;else if(tab==='wear')wear=k;
+ else if(tab==='pants')legs.forEach((_,n)=>{if(side===2||side===n)legs[n]=k});
+ else if(k==='none')acc.clear();else acc.has(k)?acc.delete(k):acc.add(k);
+ cards();paint()}
+async function upload(file){
+ const url=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(file)});
+ let i;try{i=await load(url)}catch(e){return toast('Не удалось прочитать файл')}
+ if(i.width!==64||i.height!==64)return toast('Нужен PNG 64×64');
+ const t=tab,row=q('.csname'),inp=row.querySelector('input'),sx=q('.cssex');row.hidden=false;sx.hidden=t!=='hair';sx.value=sex==='m'?'m':'f';inp.value=file.name.replace(/\.[^.]+$/,'').slice(0,30);
+ row.querySelector('button').onclick=async()=>{const it={id:t+Date.now().toString(36),n:inp.value.trim()||'Без названия',d:url};
+  if(t==='skin'){lib.unshift(Object.assign(it,{f:'',m:slim?'s':'c',sk:1}));if(!await saveAll())return toast('Не удалось сохранить');renderMenu()}
+  else{if(t==='hair'){it.g=sx.value;sex=it.g}try{localStorage.setItem(KEY[t],JSON.stringify(items(t).concat(it)))}catch(e){return toast('Не удалось сохранить')}}
+  row.hidden=true;tab=t;pick(it.id)}}
+const row=h=>'<div class="r">'+h+'</div>',bt=(a,n)=>'<button class="b" '+a+'>'+n+'</button>';
+function make(){
+ const st=document.createElement('style');st.textContent='#spcons .cstabs{overflow-x:auto}#spcons .cstabs>.b{flex:1 0 auto}#spcons{position:fixed;inset:0;z-index:10000;background:#14161a;color:#eee;display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 10px)}#spcons[hidden],#spcons [hidden]{display:none!important}#spcons .r{display:flex;gap:8px;align-items:center}#spcons .r>.b{flex:1;min-height:44px}#spcons .cs3d{flex:1;min-height:0;width:100%;touch-action:none}#spcons .cslist{display:flex;gap:8px;overflow-x:auto}#spcons .cslist .b{flex:0 0 auto;min-width:96px;min-height:56px}#spcons input[type=text]{flex:1;min-width:0;min-height:40px;font-size:16px}';
+ document.head.appendChild(st);
+ el=document.createElement('div');el.id='spcons';el.hidden=true;
+ el.innerHTML=row(bt('data-a="x"','‹ Назад')+bt('data-m="c"','Wide')+bt('data-m="s"','Slim'))+'<canvas class="cs3d"></canvas><div class="r cstabs">'+[['skin','Кожа'],['eyes','Глаза'],['hair','Волосы'],['wear','Одежда'],['pants','Штаны'],['acc','Аксессуары'],['layer','Второй слой']].map(([t,n])=>bt('data-tab="'+t+'"',n)).join('')+'</div><div class="cslist"></div><label class="r cscol">Цвет кожи <input type="color"></label><div class="cseye">'+row(bt('data-e="up"','Выше')+bt('data-e="down"','Ниже')+bt('data-e="near"','Ближе')+bt('data-e="far"','Шире'))+'</div><div class="cshair">'+row(bt('data-s="all"','Все')+bt('data-s="f"','Женские')+bt('data-s="m"','Мужские'))+'</div><div class="cspants">'+row(bt('data-l="2"','Обе')+bt('data-l="0"','Правая')+bt('data-l="1"','Левая'))+'</div><div class="cslayer">'+row(LAYERS.map((l,n)=>bt('data-o="'+n+'"',l[0])).join(''))+'</div><div class="r csname" hidden><input type="text" maxlength="30" placeholder="Название"><select class="cssex" hidden><option value="f">Женская</option><option value="m">Мужская</option></select><button class="b on">Сохранить</button></div>'+row('<button class="b on" data-a="edit">Редактировать</button>'+bt('data-a="png"','Скачать PNG'))+'<input type="file" accept="image/png" hidden>';
+ document.body.appendChild(el);
+ R=new THREE.WebGLRenderer({canvas:q('.cs3d'),antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+ sc=new THREE.Scene();cam=new THREE.PerspectiveCamera(35,1,1,400);sc.add(new THREE.AmbientLight(0xffffff,.8));const l=new THREE.DirectionalLight(0xffffff,.3);l.position.set(2,3,4);sc.add(l);
+ tex=new THREE.CanvasTexture(cv);tex.magFilter=tex.minFilter=THREE.NearestFilter;
+ const file=q('input[type=file]'),col=q('input[type=color]');col.value=color;col.oninput=()=>{color=col.value;paint()};
+ file.onchange=()=>{if(file.files[0])upload(file.files[0]);file.value=''};
+ let px=null;const c=q('.cs3d');c.onpointerdown=e=>{px=e.clientX;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(px===null)return;ry+=(e.clientX-px)*.01;px=e.clientX;draw()};c.onpointerup=c.onpointercancel=()=>px=null;
+ el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.k!==undefined)pick(d.k);
+  else if(d.tab){tab=d.tab;q('.csname').hidden=true;cards()}
+  else if(d.m){mode(d.m==='s');paint()}
+  else if(d.s){sex=d.s;cards()}
+  else if(d.l){side=+d.l;cards()}
+  else if(d.o){const n=+d.o;off.has(n)?off.delete(n):off.add(n);cards();paint()}
+  else if(d.e){if(d.e==='up')ey=Math.max(0,ey-1);if(d.e==='down')ey=Math.min(7,ey+1);if(d.e==='near')inset=Math.min(2,inset+1);if(d.e==='far')inset=Math.max(0,inset-1);paint()}
+  else if(d.a==='x')el.hidden=true;
+  else if(d.a==='add')file.click();
+  else if(d.a==='png'){const n=document.createElement('a');n.href=cv.toDataURL('image/png');n.download='skin.png';n.click()}
+  else if(d.a==='edit')openSaved({d:cv.toDataURL('image/png'),m:slim?'s':'c'}).then(()=>{curId=null;el.hidden=true;closeMenu()}).catch(()=>toast('Не удалось открыть скин'))};
+ addEventListener('resize',draw)}
+function mode(s){slim=s;el.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',(x.dataset.m==='s')===s));build()}
+return{open(){if(!el)make();el.hidden=false;mode(slim);cards();paint()}}
+})();

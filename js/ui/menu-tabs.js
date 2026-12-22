@@ -29,6 +29,7 @@ seg.onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;seg.querySelec
 /* блок «Фоторежим» под «Создать» → js/ui/photo-mode.js (просмотр скина в 3D без рисования) */
 const photoSec=mk('section',0,'<h4>Фоторежим</h4><div class="fh">Просмотр скина в 3D без редактирования: обычная и слим-модель, загрузка файла скина</div>');
 const phb=mk('button','b','Открыть фоторежим'),phs=mk('div','fh');phb.type='button';phb.id='phb';phs.id='phs';photoSec.append(phb,phs);
+const csb=mk('button','b','Конструктор скинов');csb.type='button';csb.id='csb';csb.onclick=()=>window.spCons.open();photoSec.append(csb);
 const ldJs=src=>new Promise(r=>{const e=document.createElement('script');e.src=src+'?t='+Date.now();e.onload=()=>r(1);e.onerror=()=>r(0);document.head.appendChild(e)});
 phb.onclick=async()=>{phs.textContent='';
  try{
