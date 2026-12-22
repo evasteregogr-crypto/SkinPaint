@@ -51,7 +51,7 @@ const VIEW={skin:[null,16,58],eyes:[[0],29.5,19],hair:[[0,1],25,34],wear:[[1,2,3
 const release=t=>{if(t.map){t.map.dispose();drop(t.obj);t.map=t.obj=null}};
 const free=()=>{if(io)io.disconnect();thumbs.forEach(t=>{t.dead=true;release(t)});thumbs=[]};
 function sheet(key){let s=SHEETS.get(key);if(s)SHEETS.delete(key);else{const c=document.createElement('canvas');c.width=96*12;c.height=96*N/12;s={c,x:c.getContext('2d'),has:new Uint8Array(N),n:0}}
- SHEETS.set(key,s);if(SHEETS.size>14)SHEETS.delete(SHEETS.keys().next().value);return s}
+ SHEETS.set(key,s);for(const[k,v]of SHEETS){if(SHEETS.size<=8)break;if(v!==s&&!thumbs.some(t=>t.s===v)){v.c.width=0;SHEETS.delete(k)}}return s}
 async function cardTex(t,id){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');
  const s=t==='skin'&&own().find(o=>o.id===id);x.drawImage(await load(s?s.d:TEX[slim?'s':'c']),0,0);
  if(t==='skin'&&id==='adapt'){const d=x.getImageData(0,0,64,64),p=d.data,k=[1,3,5].map(n=>parseInt(color.substr(n,2),16));for(let n=0;n<p.length;n+=4){const l=(p[n]*.3+p[n+1]*.59+p[n+2]*.11)/190;for(let j=0;j<3;j++)p[n+j]=Math.min(255,k[j]*l)}x.putImageData(d,0,0)}
@@ -64,6 +64,7 @@ function preview(){free();const t=tab,list=q('.cslist');
  if(!loop)loop=requestAnimationFrame(tick)}
 function shot(th,i){const s=th.s,[only,y,z]=VIEW[th.t];
  if(!th.obj){if(!th.wait)th.wait=cardTex(th.t,th.id).then(map=>{if(th.dead)return map.dispose();th.map=map;th.obj=rig(map,only)}).catch(()=>{});return false}
+ if(T.getContext().isContextLost())return false;
  th.obj.rotation.y=i/N*Math.PI*2;tsc.add(th.obj);tcam.position.set(0,y,z);tcam.lookAt(0,y,0);T.render(tsc,tcam);tsc.remove(th.obj);
  s.x.drawImage(T.domElement,i%12*96,(i/12|0)*96,96,96);s.has[i]=1;if(++s.n===N)release(th);return true}
 function tick(now){if(el.hidden||!thumbs.length){loop=0;return}
@@ -140,7 +141,7 @@ function make(){
  tex=new THREE.CanvasTexture(cv);tex.magFilter=tex.minFilter=THREE.NearestFilter;
  const file=q('input[type=file]'),col=q('input[type=color]');col.value=color;col.oninput=()=>{color=col.value;paint()};col.onchange=()=>cards();
  file.onchange=()=>{if(file.files[0])upload(file.files[0]);file.value=''};
- let px=null,moved=0;const c=q('.cs3d');c.onpointerdown=e=>{moved=0;clearTimeout(timer);timer=setTimeout(()=>{if(moved<6){hold=true;act=null}},2000);px=e.clientX;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(px===null)return;moved+=Math.abs(e.clientX-px);ry+=(e.clientX-px)*.01;px=e.clientX;dirty=true};const rel=()=>{clearTimeout(timer);hold=false;px=null};c.onpointerup=rel;c.onpointercancel=c.onlostpointercapture=rel;c.oncontextmenu=e=>e.preventDefault();
+ let px=null,moved=0;const c=q('.cs3d');c.onpointerdown=e=>{moved=0;clearTimeout(timer);timer=setTimeout(()=>{if(moved<6){hold=true;act=null}},2000);px=e.clientX;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(px===null)return;moved+=Math.abs(e.clientX-px);ry+=(e.clientX-px)*.01;px=e.clientX;dirty=true;draw()};const rel=()=>{clearTimeout(timer);hold=false;px=null};c.onpointerup=rel;c.onpointercancel=c.onlostpointercapture=rel;c.oncontextmenu=e=>e.preventDefault();
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.k!==undefined)pick(d.k);
   else if(d.tab){tab=d.tab;q('.csname').hidden=true;cards()}
@@ -153,8 +154,9 @@ function make(){
   else if(d.a==='add')file.click();
   else if(d.a==='png'){const n=document.createElement('a');n.href=cv.toDataURL('image/png');n.download='skin.png';n.click()}
   else if(d.a==='edit')openSaved({d:cv.toDataURL('image/png'),m:slim?'s':'c'}).then(()=>{curId=null;el.hidden=true;closeMenu()}).catch(()=>toast('Не удалось открыть скин'))};
+ c.addEventListener('webglcontextrestored',()=>setTimeout(()=>{tex.needsUpdate=true;sw=0;fit()}));
  new ResizeObserver(fit).observe(q('.csview'));
  T=new THREE.WebGLRenderer({antialias:true,alpha:true});T.setSize(96,96,false);tsc=new THREE.Scene();tsc.add(new THREE.AmbientLight(0xffffff,.8));const dl=new THREE.DirectionalLight(0xffffff,.3);dl.position.set(2,3,4);tsc.add(dl);tcam=new THREE.PerspectiveCamera(35,1,1,400)}
 function mode(s){slim=s;el.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',(x.dataset.m==='s')===s));build()}
-return{open(){if(!el)make();el.hidden=false;mode(slim);cards();paint();if(!anim)anim=requestAnimationFrame(step)}}
+return{open(){if(!el)make();el.hidden=false;mode(slim);cards();paint();requestAnimationFrame(fit);if(!anim)anim=requestAnimationFrame(step)}}
 })();
