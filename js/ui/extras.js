@@ -10,6 +10,9 @@ try{
  const bs={},save=()=>{try{localStorage.setItem('sp_gest',JSON.stringify(GEST))}catch(e){}},
  upd=()=>Object.keys(GEST_DEF).forEach(k=>{bs[k].innerHTML='<span>'+GEST_DEF[k][0]+'</span><i>'+(gOn(k)?'вкл':'выкл')+'</i>';bs[k].classList.toggle('on',gOn(k))});
  Object.keys(GEST_DEF).forEach(k=>{const b=document.createElement('button');b.className='b tg';b.type='button';b.onclick=()=>{GEST[k]=!gOn(k);save();upd()};bs[k]=b;sec.appendChild(b)});
+ {const l=document.createElement('label'),t=document.createElement('span'),i=document.createElement('input');l.style.cssText='display:flex;flex-direction:column;gap:6px;width:100%';
+  i.type='range';i.min=25;i.max=200;i.step=5;i.style.width='100%';let v=100;try{v=+localStorage.getItem('sp_sens')||100}catch(e){}
+  const set=n=>{window.__sens=n/100;t.textContent='Чувствительность поворота: '+n+'%'};i.value=v;set(v);i.oninput=()=>{set(+i.value);try{localStorage.setItem('sp_sens',i.value)}catch(e){}};l.append(t,i);sec.appendChild(l)}
  const r=document.createElement('div');r.className='r';
  [['Все вкл',true],['Все выкл',false]].forEach(([t,v])=>{const b=document.createElement('button');b.className='b';b.textContent=t;b.onclick=()=>{Object.keys(GEST_DEF).forEach(k=>GEST[k]=v);save();upd()};r.appendChild(b)});
  sec.appendChild(r);(a?a.after(sec):document.querySelector('#sm .pc').prepend(sec));upd();
