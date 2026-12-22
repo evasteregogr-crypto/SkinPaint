@@ -62,18 +62,19 @@ function preview(){free();const t=tab,list=q('.cslist');
  for(const b of list.querySelectorAll('[data-k]')){const id=b.dataset.k,c=b.querySelector('canvas');
   const th={t,id,x:c.getContext('2d'),s:sheet([t,id,slim,id==='adapt'?color:''].join('|')),i:-1};c.th=th;thumbs.push(th);io.observe(c)}
  if(!loop)loop=requestAnimationFrame(tick)}
-function shot(th,i){const s=th.s,[only,y,z]=VIEW[th.t];
+function shot(th,i){if(shots>1||drag())return false;const s=th.s,[only,y,z]=VIEW[th.t];
  if(!th.obj){if(!th.wait)th.wait=cardTex(th.t,th.id).then(map=>{if(th.dead)return map.dispose();th.map=map;th.obj=rig(map,only)}).catch(()=>{});return false}
  if(T.getContext().isContextLost())return false;
+ shots++;
  th.obj.rotation.y=i/N*Math.PI*2;tsc.add(th.obj);tcam.position.set(0,y,z);tcam.lookAt(0,y,0);T.render(tsc,tcam);tsc.remove(th.obj);
  s.x.drawImage(T.domElement,i%12*96,(i/12|0)*96,96,96);s.has[i]=1;if(++s.n===N)release(th);return true}
 function tick(now){if(el.hidden||!thumbs.length){loop=0;return}
- loop=requestAnimationFrame(tick);const i=(now*.0013/(Math.PI*2)*N|0)%N;
+ loop=requestAnimationFrame(tick);shots=0;const i=(now*.0013/(Math.PI*2)*N|0)%N;
  for(const th of thumbs){if(!th.vis||th.i===i||(!th.s.has[i]&&!shot(th,i)))continue;
   th.i=i;th.x.clearRect(0,0,96,96);th.x.drawImage(th.s.c,i%12*96,(i/12|0)*96,96,96,0,0,96,96)}}
 /* живые анимации: дыхание, оглядывание и случайные действия */
 const ACT={wave:1.8,jump:.8,spin:1.1,walk:2.4,nod:1.1,dance:2.8,look:2.2};
-let act=null,at=0,next=60,look=[0,0],lookAt_=0,anim=0,was=0,clock=0,extra=0,sw=0,sh=0,hold=false,spr=0,timer=0,dirty=false;
+let act=null,at=0,next=60,look=[0,0],lookAt_=0,anim=0,was=0,clock=0,extra=0,sw=0,sh=0,hold=false,spr=0,timer=0,dirty=false,drag=()=>false;
 const ease=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
 const play=n=>{const k=Object.keys(ACT);act=n||k[Math.random()*k.length|0];at=0};
 function step(now){if(el.hidden){anim=0;return}
@@ -99,7 +100,9 @@ function step(now){if(el.hidden){anim=0;return}
   if(act==='dance'){const v=Math.sin(at*7)*ease(e*3);root.rotation.z=v*.08;ar.rotation.z-=Math.max(0,v)*2.2;al.rotation.z+=Math.max(0,-v)*2.2;head.rotation.z=-v*.15}
   if(act==='look')head.rotation.y+=(Math.sin(k*Math.PI*2)*1.1-head.rotation.y)*ease(e*3);
   if(k>=1)act=null}
- draw()}
+ ask()}
+let rq=0,shots=0;
+const ask=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;draw()})};
 function fit(){const b=q('.cs3d'),w=b.clientWidth,h=b.clientHeight;if(!w||!h)return;
  if(w!==sw||h!==sh){sw=w;sh=h;R.setSize(w,h,false);cam.aspect=w/h;cam.position.set(0,16,Math.max(75,42/cam.aspect));cam.lookAt(0,16,0);cam.updateProjectionMatrix()}draw()}
 function draw(){if(!el||el.hidden||!sw)return;root.rotation.y=ry+extra;R.render(sc,cam)}
@@ -139,9 +142,9 @@ function make(){
  R=new THREE.WebGLRenderer({canvas:q('.cs3d'),antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,1.5));
  sc=new THREE.Scene();cam=new THREE.PerspectiveCamera(35,1,1,400);sc.add(new THREE.AmbientLight(0xffffff,.8));const l=new THREE.DirectionalLight(0xffffff,.3);l.position.set(2,3,4);sc.add(l);
  tex=new THREE.CanvasTexture(cv);tex.magFilter=tex.minFilter=THREE.NearestFilter;
- const file=q('input[type=file]'),col=q('input[type=color]');col.value=color;col.oninput=()=>{color=col.value;paint()};col.onchange=()=>cards();
+ const file=q('input[type=file]'),col=q('input[type=color]');col.value=color;let pq=0;col.oninput=()=>{color=col.value;if(!pq)pq=requestAnimationFrame(()=>{pq=0;paint()})};col.onchange=()=>cards();
  file.onchange=()=>{if(file.files[0])upload(file.files[0]);file.value=''};
- let px=null,moved=0;const c=q('.cs3d');c.onpointerdown=e=>{moved=0;clearTimeout(timer);timer=setTimeout(()=>{if(moved<6){hold=true;act=null}},2000);px=e.clientX;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(px===null)return;moved+=Math.abs(e.clientX-px);ry+=(e.clientX-px)*.01;px=e.clientX;dirty=true;draw()};const rel=()=>{clearTimeout(timer);hold=false;px=null};c.onpointerup=rel;c.onpointercancel=c.onlostpointercapture=rel;c.oncontextmenu=e=>e.preventDefault();
+ let px=null,moved=0;const c=q('.cs3d');c.onpointerdown=e=>{moved=0;clearTimeout(timer);timer=setTimeout(()=>{if(moved<6){hold=true;act=null}},2000);px=e.clientX;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(px===null)return;moved+=Math.abs(e.clientX-px);ry+=(e.clientX-px)*.01;px=e.clientX;dirty=true;ask()};drag=()=>px!==null;const rel=()=>{clearTimeout(timer);hold=false;px=null};c.onpointerup=rel;c.onpointercancel=c.onlostpointercapture=rel;c.oncontextmenu=e=>e.preventDefault();
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.k!==undefined)pick(d.k);
   else if(d.tab){tab=d.tab;q('.csname').hidden=true;cards()}
@@ -158,5 +161,5 @@ function make(){
  new ResizeObserver(fit).observe(q('.csview'));
  T=new THREE.WebGLRenderer({antialias:true,alpha:true});T.setSize(96,96,false);tsc=new THREE.Scene();tsc.add(new THREE.AmbientLight(0xffffff,.8));const dl=new THREE.DirectionalLight(0xffffff,.3);dl.position.set(2,3,4);tsc.add(dl);tcam=new THREE.PerspectiveCamera(35,1,1,400)}
 function mode(s){slim=s;el.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',(x.dataset.m==='s')===s));build()}
-return{open(){if(!el)make();el.hidden=false;mode(slim);cards();paint();requestAnimationFrame(fit);if(!anim)anim=requestAnimationFrame(step)}}
+return{on:()=>!!el&&!el.hidden,open(){if(!el)make();el.hidden=false;mode(slim);cards();paint();requestAnimationFrame(fit);if(!anim)anim=requestAnimationFrame(step)}}
 })();
