@@ -42,7 +42,8 @@ phb.onclick=async()=>{phs.textContent='';
   if(window.spPhoto.err)phs.textContent=window.spPhoto.err;
  }catch(e){phs.textContent='Ошибка: '+(e&&e.message||e)}};
 
-const TABS=[['Сохранённые',[savedSec]],['Ник',[nickSec,hist]],['Создать',[modelSec,photoSec]],['Градиент',[seg,sub.g,sub.p,sub.h]]];
+const accSec=mk('section');accSec.id='acc';
+const TABS=[['Сохранённые',[savedSec]],['Ник',[nickSec,hist]],['Создать',[modelSec,photoSec]],['Градиент',[seg,sub.g,sub.p,sub.h]],['Профиль',[accSec]]];
 const DEF=2,bar=mk('div'),box=mk('div'),btns=[],panes=[];
 bar.id='mnt';box.id='mnp';bar.setAttribute('role','tablist');
 TABS.forEach(([n,els],i)=>{const b=mk('button','mt',n);b.type='button';b.setAttribute('role','tab');b.onclick=()=>go(i);bar.appendChild(b);btns.push(b);
