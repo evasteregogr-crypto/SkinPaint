@@ -2,6 +2,7 @@
 window.spCons=(()=>{
 const TEX={c:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAQKADAAQAAAABAAAAQAAAAABGUUKwAAACqElEQVR4Ae1avUoDQRC+SEAhnYIJRERR8RXSW9rZ+Aj2Poex0MoqWIiVVj5EsL5GUPzBQCK2Kaw0u/DB3mTvdjebuHvcHMje7Ox8s/ftZm7Wm1piuB7S99+iIb3uZZE6ueud1QoHBFbWbfx3dje0w/rPn7K/3Wxp9YPRUNsfU+dSTJMJMRcmIATrMfnkHRDTaoSYi9VbANE+b4JliPZ5c68fDLuF7/nbdC3PVvZf760W6m9eTgvxV3bOg+YJcgd0muvah+iPvmT/Vquh1b8Nx7K/sb2p1Y9fP2T/cntfq/8ZPGn7/7OTg6AN20ftJBF/uKiM/jK2ld8BVm+B+0F2bamc1ZZL4h0g1gvRPm/tEO3z9Ij2efoYon3e3KbewfT8T8/7pvM9taeOKR7Vu+JTPJM99aeNATj/IwPEed8244M9dUbxqN4Vn+LZ2qt+OQaobOAezEJ2ZZbaAwetKx7s0FJ8H7waPQu00hP4ke3V40VGrh9/Z+TDhpIhTTTUPjN4Ipjw6HgTvgnPdNbInAXwNkDuj+iPXB/RHrk9ojvOEtSePowJj4434ZvwYE9xVbnyMYAJULdDFe95B1Rx1dVn5h2gslHFe94BVVx19ZllJogMDgpkWJCRAUKmGZbJHnZoTXgYh9aE74oHXG6ZAWaAGWAGmAFmgBlgBpgBZoAZYAaYAWagmgxM1Qf40kDrA1y/3/vau85/If8TFPUBao2AqC9AjYHNBH3tbXxgzEIIAHgZWm2FiO/Efb/f+9q7zN+bAFpfQGuLaS0xrR2m3/9d7U3f/01kzOUnIOoDUCMgHIr6AtQYCFnUF6DGQMiivgA1BkL2tRcYs15zIWBW5zHYMQExrELIOfAOCMl+DL55B8SwCiHnwDsgJPsx+PZOhcVD+H6/97X3IfIPyigIxGlhpKAAAAAASUVORK5CYII=',s:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAQKADAAQAAAABAAAAQAAAAABGUUKwAAACuklEQVR4Ae1avUoDQRBOJKCQTkEDEVFUfAV7SzsbH8He5zAWWlkFC7HSyocQ6zSC4g8GotimsFLn5IO9ydzuXu7ibrgJ6DozO9/OfbuZ23WnXnN8bnov37Yu3c6pzVy76h7VrR0CGxs+429vLIvdbh/eEn17qSXa++8DUR+TciamYELEogSEYD2mMXUFxDQbIWLxegsg22cFOA3ZPiv2xs6gY33PX/YWsnwT/fnmvNV+8XhoxZ9bPw66T0hWwPbSovgQt+8fiX611RTtz4Nhom+urYj24dNrop9tb4n2r/69qP9PpSZBH7b32rUa/eDDZeinsa38CvB6C1z303PL5bR1uiRdATRfyPZZc4dsn2VHts+yx5Dts2IbeQfz8z8/77vO99yfD8zxuD0Pvonl8uPjQBZzAM7/2AHivO+744M/BkHL8aBHmwffxPL1wzhmqznAZAN/g13IeRnm/sBBmxcPfmhN/KJYdX4WaPUOME7Snt2dpOTG/mdK3m0aO6RfC/dPdf4VXHi8vw3fhuV7xkidBfA2wN4f2R97fWR77O2R3XGW4P78YVx4vL8N34YFP44nyZXPAUqAtCyqpNMVUKXZlp5VV4DESpV0ugKqNNvSsyY7Qezg0AG7LMjYAULmOy2XP/zQuvDQD60NPy8WMLVVBpQBZUAZUAaUAWVAGVAGlAFlQBlQBpSB6jIwUh9QlApeH2De4RO26x7f9Dd9XX7jxj2R/wlSfYBZI0D1Bagx8AmU+/r4jNtnIgSMG0wIP7FCpGgg5v09YeW9wzf98/rmjb1wDphkfUEZ9/8uQkr5ClB9AGoEaECqL0CNAclUX4AaA5KpvgA1BiRL/qSnj+T7ZynndykElBNKGBQlIAzv8YyqKyCeuQgTia6AMLzHM6qugHjmIkwkpZwFbPf39FiuO3ybv8u3KG0/5AgF3/UrqPsAAAAASUVORK5CYII='};
 let el,R,sc,cam,root,tex,slim=false,sel='base',color='#c98d6b',ry=0;
+let paintVersion=0, rotationVelocity=0;
 const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d',{willReadFrequently:true});
 const q=s=>el.querySelector(s);
 const IM=new Map();
@@ -15,16 +16,35 @@ let tab='skin',eye='none',hair='none',wear='none',sex='all',ey=4,inset=1,side=2;
 const legs=['none','none'],acc=new Set(),off=new Set();
 async function layer(t,id){const m=items(t).find(x=>x.id===id);return m?load(m.d):null}
 async function paint(){
- const s=own().find(x=>x.id===sel);const i=await load(s?s.d:TEX[slim?'s':'c']);
- g.clearRect(0,0,64,64);g.drawImage(i,0,0,64,64);
- if(eye!=='none'&&!s){g.drawImage(cv,11,12,1,1,9,12,1,1);g.drawImage(cv,11,12,1,1,14,12,1,1)}
- if(sel==='adapt'){const d=g.getImageData(0,0,64,64),p=d.data,c=[1,3,5].map(k=>parseInt(color.substr(k,2),16));
-  for(let n=0;n<p.length;n+=4){const l=(p[n]*.3+p[n+1]*.59+p[n+2]*.11)/190;for(let k=0;k<3;k++)p[n+k]=Math.min(255,c[k]*l)}g.putImageData(d,0,0)}
- const e=await layer('eyes',eye);if(e){const o=inset-1;g.save();g.beginPath();g.rect(8,8,8,8);g.clip();g.drawImage(e,8,8,4,8,8+o,ey+4,4,8);g.drawImage(e,12,8,4,8,12-o,ey+4,4,8);g.restore()}
- for(let n=0;n<2;n++){const p=await layer('pants',legs[n]);if(p)(n?[[16,48],[0,48]]:[[0,16],[0,32]]).forEach(([u,v])=>g.drawImage(p,u,v,16,16,u,v,16,16))}
- for(const[t,id]of[['wear',wear],['hair',hair],...[...acc].map(id=>['acc',id])]){const x=await layer(t,id);if(x)g.drawImage(x,0,0)}
- off.forEach(n=>LAYERS[n][1].forEach(a=>g.clearRect(...a)));
- tex.needsUpdate=true;draw()}
+ const version=++paintVersion;
+ const skin=own().find(x=>x.id===sel);
+ const baseSrc=skin?skin.d:TEX[slim?'s':'c'];
+ const selectedAcc=[...acc];
+ const safeLayer=(t,id)=>layer(t,id).catch(()=>null);
+ const [base,e,p0,p1,w,h,a]=await Promise.all([
+  load(baseSrc).catch(()=>load(TEX[slim?'s':'c'])),safeLayer('eyes',eye),safeLayer('pants',legs[0]),safeLayer('pants',legs[1]),
+  safeLayer('wear',wear),safeLayer('hair',hair),Promise.all(selectedAcc.map(id=>safeLayer('acc',id)))
+ ]);
+ if(version!==paintVersion||!tex)return;
+ g.clearRect(0,0,64,64);g.drawImage(base,0,0,64,64);
+ if(sel==='adapt'){
+  const d=g.getImageData(0,0,64,64),p=d.data,c=[1,3,5].map(k=>parseInt(color.slice(k,k+2),16));
+  for(let n=0;n<p.length;n+=4){const l=(p[n]*.3+p[n+1]*.59+p[n+2]*.11)/190;for(let k=0;k<3;k++)p[n+k]=Math.min(255,c[k]*l)}
+  g.putImageData(d,0,0);
+ }
+ // Накладываем предметы поверх базовой кожи и дублируем их UV-области
+ // на внешние грани модели. Так работают и обычные, и прозрачные PNG 64×64.
+ const copyUV=(img,regions)=>{if(!img)return;g.drawImage(img,0,0,64,64);for(const [sx,sy,dx,dy,ww,hh] of regions)g.drawImage(img,sx,sy,ww,hh,dx,dy,ww,hh)};
+ const headUV=[[0,0,32,0,32,16]];
+ const bodyUV=[[16,16,16,32,24,16],[40,16,40,32,16,16],[32,48,48,48,16,16]];
+ const legUV=[[0,16,0,32,16,16],[16,48,0,48,16,16]];
+ if(e){const o=inset-1;g.save();g.beginPath();g.rect(8,8,8,8);g.clip();g.drawImage(e,8,8,4,8,8+o,ey+4,4,8);g.drawImage(e,12,8,4,8,12-o,ey+4,4,8);g.restore()}
+ copyUV(p0,legUV);copyUV(p1,legUV);
+ copyUV(w,bodyUV);copyUV(h,headUV);
+ for(const img of a)copyUV(img,[[0,0,32,0,32,16],[16,16,16,32,24,16],[40,16,40,32,16,16],[32,48,48,48,16,16],[0,16,0,32,16,16],[16,48,0,48,16,16]]);
+ off.forEach(n=>LAYERS[n][1].forEach(rect=>g.clearRect(...rect)));
+ tex.needsUpdate=true;draw();
+}
 function box(w,h,d,u,v,grow){
  const G=new THREE.BoxGeometry(w+grow,h+grow,d+grow),a=G.attributes.uv;
  [[u+d+w,v+d,d,h],[u,v+d,d,h],[u+d,v,w,d],[u+d+w,v,w,d],[u+d,v+d,w,h],[u+2*d+w,v+d,w,h]].forEach(([x,y,fw,fh],f)=>{
@@ -43,50 +63,54 @@ function rig(map,only){const out=new THREE.Group(),aw=slim?3:4,M=[false,true].ma
   [box(w,h,d,u,v,0),box(w,h,d,ou,ov,.5)].forEach((G,i)=>{const m=new THREE.Mesh(G,M[i]);m.position.y=off_;p.add(m)});out.add(p)});
  return out}
 const drop=o=>o.traverse(m=>{if(m.geometry){m.geometry.dispose();m.material.dispose()}});
-function build(){if(root){sc.remove(root);drop(root)}root=rig(tex);sc.add(root)}
-/* карточки: одна маленькая сцена рисует все превью по очереди */
-const N=96,SHEETS=new Map();
-let T,tsc,tcam,thumbs=[],loop=0,io=null;
-const VIEW={skin:[null,16,58],eyes:[[0],29.5,19],hair:[[0,1],25,34],wear:[[1,2,3],18,36],pants:[[4,5],5,28],acc:[null,16,58]};
-const release=t=>{if(t.map){t.map.dispose();drop(t.obj);t.map=t.obj=null}};
-const free=()=>{if(io)io.disconnect();thumbs.forEach(t=>{t.dead=true;release(t)});thumbs=[]};
-function sheet(key){let s=SHEETS.get(key);if(s)SHEETS.delete(key);else{const c=document.createElement('canvas');c.width=96*12;c.height=96*N/12;s={c,x:c.getContext('2d'),has:new Uint8Array(N),n:0}}
- SHEETS.set(key,s);for(const[k,v]of SHEETS){if(SHEETS.size<=8)break;if(v!==s&&!thumbs.some(t=>t.s===v)){v.c.width=0;SHEETS.delete(k)}}return s}
-async function cardTex(t,id){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');
- const s=t==='skin'&&own().find(o=>o.id===id);x.drawImage(await load(s?s.d:TEX[slim?'s':'c']),0,0);
- if(t==='skin'&&id==='adapt'){const d=x.getImageData(0,0,64,64),p=d.data,k=[1,3,5].map(n=>parseInt(color.substr(n,2),16));for(let n=0;n<p.length;n+=4){const l=(p[n]*.3+p[n+1]*.59+p[n+2]*.11)/190;for(let j=0;j<3;j++)p[n+j]=Math.min(255,k[j]*l)}x.putImageData(d,0,0)}
- const m=t!=='skin'&&await layer(t,id);if(m){if(t==='eyes')x.drawImage(m,8,8,8,8,8,8,8,8);else if(t==='pants')[[0,16,16,16],[0,32,16,16],[16,48,16,16],[0,48,16,16]].forEach(a=>x.drawImage(m,...a,...a));else x.drawImage(m,0,0)}
- const map=new THREE.CanvasTexture(c);map.magFilter=map.minFilter=THREE.NearestFilter;return map}
-function preview(){free();const t=tab,list=q('.cslist');
- io=new IntersectionObserver(es=>es.forEach(e=>{e.target.th.vis=e.isIntersecting}),{root:list});
- for(const b of list.querySelectorAll('[data-k]')){const id=b.dataset.k,c=b.querySelector('canvas');
-  const th={t,id,x:c.getContext('2d'),s:sheet([t,id,slim,id==='adapt'?color:''].join('|')),i:-1};c.th=th;thumbs.push(th);io.observe(c)}
- if(!loop)loop=requestAnimationFrame(tick)}
-function shot(th,i){if(shots>1||drag())return false;const s=th.s,[only,y,z]=VIEW[th.t];
- if(!th.obj){if(!th.wait)th.wait=cardTex(th.t,th.id).then(map=>{if(th.dead)return map.dispose();th.map=map;th.obj=rig(map,only)}).catch(()=>{});return false}
- if(T.getContext().isContextLost())return false;
- shots++;
- th.obj.rotation.y=i/N*Math.PI*2;tsc.add(th.obj);tcam.position.set(0,y,z);tcam.lookAt(0,y,0);T.render(tsc,tcam);tsc.remove(th.obj);
- s.x.drawImage(T.domElement,i%12*96,(i/12|0)*96,96,96);s.has[i]=1;if(++s.n===N)release(th);return true}
-function tick(now){if(el.hidden||!thumbs.length){loop=0;return}
- loop=requestAnimationFrame(tick);shots=0;const i=(now*.0013/(Math.PI*2)*N|0)%N;
- for(const th of thumbs){if(!th.vis||th.i===i||(!th.s.has[i]&&!shot(th,i)))continue;
-  th.i=i;th.x.clearRect(0,0,96,96);th.x.drawImage(th.s.c,i%12*96,(i/12|0)*96,96,96,0,0,96,96)}}
+function build(){if(root){sc.remove(root);drop(root)}root=rig(tex);sc.add(root);if(tex)tex.needsUpdate=true;if(el&&!el.hidden)requestAnimationFrame(()=>{fit();draw()})}
+/* Быстрые статичные превью: не запускаем десятки отдельных WebGL-анимаций. */
+let previewVersion=0;
+async function cardTex(t,id){
+ const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');
+ const skin=t==='skin'&&own().find(o=>o.id===id);
+ x.drawImage(await load(skin?skin.d:TEX[slim?'s':'c']),0,0,64,64);
+ if(t==='skin'&&id==='adapt'){
+  const d=x.getImageData(0,0,64,64),p=d.data,k=[1,3,5].map(n=>parseInt(color.slice(n,n+2),16));
+  for(let n=0;n<p.length;n+=4){const l=(p[n]*.3+p[n+1]*.59+p[n+2]*.11)/190;for(let j=0;j<3;j++)p[n+j]=Math.min(255,k[j]*l)}x.putImageData(d,0,0);
+ }
+ const m=t!=='skin'&&await layer(t,id);
+ if(m){if(t==='eyes')x.drawImage(m,8,8,8,8,8,8,8,8);else x.drawImage(m,0,0,64,64)}
+ return c;
+}
+async function preview(){
+ const version=++previewVersion,list=q('.cslist');
+ for(const b of list.querySelectorAll('[data-k]')){
+  const id=b.dataset.k,c=b.querySelector('canvas');
+  cardTex(tab,id).then(img=>{
+   if(version!==previewVersion||!b.isConnected)return;
+   const x=c.getContext('2d');x.clearRect(0,0,96,96);x.imageSmoothingEnabled=false;
+   x.drawImage(img,0,0,96,96);
+  }).catch(()=>{});
+ }
+}
 /* живые анимации: дыхание, оглядывание и случайные действия */
 const ACT={wave:1.8,jump:.8,spin:1.1,walk:2.4,nod:1.1,dance:2.8,look:2.2};
 let act=null,at=0,next=60,look=[0,0],lookAt_=0,anim=0,was=0,clock=0,extra=0,sw=0,sh=0,hold=false,spr=0,timer=0,dirty=false,drag=()=>false;
 const ease=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
 const play=n=>{const k=Object.keys(ACT);act=n||k[Math.random()*k.length|0];at=0};
-function step(now){if(el.hidden){anim=0;return}
- anim=requestAnimationFrame(step);const dt=(now-was)/1000,busy=dirty||act||hold||spr>.01||Math.abs(look[0]-root.children[0].rotation.y)>.03;
- /* 60 к/с в движении, 30 в покое */
- if(dt<(busy?.015:.03))return;dirty=false;was=now;const d=Math.min(dt,.1);clock+=d;
+function step(now){
+ if(el.hidden){anim=0;return}
+ anim=requestAnimationFrame(step);
+ if(!root)return;
+ const dt=(now-was)/1000;
+ if(dt<1/60)return;
+ was=now;const d=Math.min(dt,.05);clock+=d;dirty=false;
+ // Инерция после отпускания мыши/пальца делает поворот плавным.
+ if(!drag()&&Math.abs(rotationVelocity)>.0005){ry+=rotationVelocity;rotationVelocity*=Math.exp(-d*7)}
+ else if(!drag())rotationVelocity=0;
  if(clock>lookAt_){lookAt_=clock+1.2+Math.random()*2.5;look=[(Math.random()-.5)*1.1,(Math.random()-.5)*.35]}
  if(!act&&!hold&&(next-=d)<0){next=60;play()}
  const p=root.children,[head,body,ar,al,lr,ll]=p;
  p.forEach(m=>{const u=m.userData;if(!u.p){u.p=m.position.clone();u.z=m.rotation.z}m.position.copy(u.p);m.rotation.x=0;m.rotation.z=u.z});
- const b=Math.sin(clock*2.2),s=1-Math.exp(-d*5);
- head.rotation.y+=(look[0]-head.rotation.y)*s;head.rotation.x=head.userData.x=(head.userData.x||0)+(look[1]-(head.userData.x||0))*s;
+ const b=Math.sin(clock*2.2),smooth=1-Math.exp(-d*5);
+ head.rotation.y+=(look[0]-head.rotation.y)*smooth;
+ head.rotation.x=head.userData.x=(head.userData.x||0)+(look[1]-(head.userData.x||0))*smooth;
  spr+=((hold?1:0)-spr)*(1-Math.exp(-d*8));
  p.forEach(m=>{const[x,y,z]=m.userData.s;m.position.x+=x*spr;m.position.y+=y*spr;m.rotation.z+=z*spr});
  [head,ar,al].forEach(m=>m.position.y+=b*.06);ar.rotation.z-=.04+b*.04;al.rotation.z+=.04+b*.04;
@@ -99,13 +123,14 @@ function step(now){if(el.hidden){anim=0;return}
   if(act==='nod')head.rotation.x+=Math.sin(k*Math.PI*4)*.3;
   if(act==='dance'){const v=Math.sin(at*7)*ease(e*3);root.rotation.z=v*.08;ar.rotation.z-=Math.max(0,v)*2.2;al.rotation.z+=Math.max(0,-v)*2.2;head.rotation.z=-v*.15}
   if(act==='look')head.rotation.y+=(Math.sin(k*Math.PI*2)*1.1-head.rotation.y)*ease(e*3);
-  if(k>=1)act=null}
- ask()}
-let rq=0,shots=0;
+  if(k>=1)act=null
+ }
+ ask();
+}
 const ask=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;draw()})};
 function fit(){const b=q('.cs3d'),w=b.clientWidth,h=b.clientHeight;if(!w||!h)return;
- if(w!==sw||h!==sh){sw=w;sh=h;R.setSize(w,h,false);cam.aspect=w/h;cam.position.set(0,16,Math.max(75,42/cam.aspect));cam.lookAt(0,16,0);cam.updateProjectionMatrix()}draw()}
-function draw(){if(!el||el.hidden||!sw)return;root.rotation.y=ry+extra;R.render(sc,cam)}
+ if(w!==sw||h!==sh){sw=w;sh=h;R.setSize(w,h,false);cam.aspect=w/h;cam.position.set(0,16,Math.max(58,34/cam.aspect));cam.lookAt(0,16,0);cam.updateProjectionMatrix()}draw()}
+function draw(){if(!el||el.hidden||!sw||!root||!R)return;root.rotation.y=ry+extra;R.render(sc,cam)}
 const setLegs=(k,v)=>legs.forEach((l,n)=>{if(side===2||side===n)l[k]=v});
 const btn=(id,n,on)=>'<button type="button" class="b'+(on?' on':'')+'" data-k="'+E(id)+'"><canvas width="96" height="96"></canvas><span>'+E(n)+'</span></button>';
 const isOn=id=>tab==='skin'?id===sel:tab==='eyes'?id===eye:tab==='hair'?id===hair:tab==='wear'?id===wear:tab==='acc'?acc.has(id):(side===2?legs[0]===id&&legs[1]===id:legs[side]===id);
@@ -134,7 +159,7 @@ async function upload(file){
   row.hidden=true;tab=t;pick(it.id)}}
 const row=h=>'<div class="r">'+h+'</div>',bt=(a,n)=>'<button class="b" '+a+'>'+n+'</button>';
 function make(){
- const st=document.createElement('style');st.textContent='#spcons .cstabs{overflow-x:auto}#spcons .cstabs>.b{flex:1 0 auto}#spcons{position:fixed;inset:0;z-index:10000;background:#14161a;color:#eee;display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 10px)}#spcons[hidden],#spcons [hidden]{display:none!important}#spcons .r{display:flex;gap:8px;align-items:center}#spcons .r>.b{flex:1;min-height:44px}#spcons .csview i{position:absolute;bottom:0;width:5px;height:5px;background:#6ea8ff;opacity:0;animation:csfly linear infinite;pointer-events:none}@keyframes csfly{10%{opacity:.5}100%{transform:translateY(-45vh) rotate(180deg);opacity:0}}@media(prefers-reduced-motion:reduce){#spcons .csview i{display:none}}#spcons .csview{overflow:hidden;flex:1;min-height:140px;position:relative}#spcons .cs3d{position:absolute;inset:0;width:100%;height:100%;touch-action:none}#cwo,#cph{z-index:10001!important}#spcons .cslist{flex:none}#spcons .cslist .b{height:104px;padding:4px}#spcons .cslist canvas{width:72px;height:72px;pointer-events:none}#spcons .cslist .b{flex-direction:column;align-items:center;justify-content:center;display:flex}#spcons .cslist{display:flex;gap:8px;overflow-x:auto}#spcons .cslist .b{flex:0 0 auto;min-width:96px;min-height:56px}#spcons input[type=text]{flex:1;min-width:0;min-height:40px;font-size:16px}';
+ const st=document.createElement('style');st.textContent='#spcons .cstabs{overflow-x:auto}#spcons .cstabs>.b{flex:1 0 auto}#spcons{position:fixed;inset:0;z-index:10000;background:#14161a;color:#eee;display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 10px)}#spcons[hidden],#spcons [hidden]{display:none!important}#spcons .r{display:flex;gap:8px;align-items:center}#spcons .r>.b{flex:1;min-height:44px}#spcons .csview i{position:absolute;bottom:0;width:5px;height:5px;background:#6ea8ff;opacity:0;animation:csfly linear infinite;pointer-events:none}@keyframes csfly{10%{opacity:.5}100%{transform:translateY(-45vh) rotate(180deg);opacity:0}}@media(prefers-reduced-motion:reduce){#spcons .csview i{display:none}}#spcons .csview{overflow:hidden;flex:1;min-height:220px;position:relative;contain:layout paint}#spcons .cs3d{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}#cwo,#cph{z-index:10001!important}#spcons .cslist{flex:none}#spcons .cslist .b{height:104px;padding:4px}#spcons .cslist canvas{width:72px;height:72px;pointer-events:none}#spcons .cslist .b{flex-direction:column;align-items:center;justify-content:center;display:flex}#spcons .cslist{display:flex;gap:8px;overflow-x:auto}#spcons .cslist .b{flex:0 0 auto;min-width:96px;min-height:56px}#spcons input[type=text]{flex:1;min-width:0;min-height:40px;font-size:16px}';
  document.head.appendChild(st);
  el=document.createElement('div');el.id='spcons';el.hidden=true;
  el.innerHTML=row(bt('data-a="x"','‹ Назад')+bt('data-m="c"','Wide')+bt('data-m="s"','Slim'))+'<div class="csview">'+Array.from({length:16},(_,n)=>'<i style="left:'+(n*37%97)+'%;animation-duration:'+(5+n%5)+'s;animation-delay:-'+(n*.9).toFixed(1)+'s"></i>').join('')+'<canvas class="cs3d"></canvas></div><div class="r cstabs">'+[['skin','Кожа'],['eyes','Глаза'],['hair','Волосы'],['wear','Одежда'],['pants','Штаны'],['acc','Аксессуары'],['layer','Второй слой']].map(([t,n])=>bt('data-tab="'+t+'"',n)).join('')+'</div><div class="cslist"></div><label class="r cscol">Цвет кожи <input type="color"></label><div class="cseye">'+row(bt('data-e="up"','Выше')+bt('data-e="down"','Ниже')+bt('data-e="near"','Ближе')+bt('data-e="far"','Шире'))+'</div><div class="cshair">'+row(bt('data-s="all"','Все')+bt('data-s="f"','Женские')+bt('data-s="m"','Мужские'))+'</div><div class="cspants">'+row(bt('data-l="2"','Обе')+bt('data-l="0"','Правая')+bt('data-l="1"','Левая'))+'</div><div class="cslayer">'+row(LAYERS.map((l,n)=>bt('data-o="'+n+'"',l[0])).join(''))+'</div><div class="r csname" hidden><input type="text" maxlength="30" placeholder="Название"><select class="cssex" hidden><option value="f">Женская</option><option value="m">Мужская</option></select><button class="b on">Сохранить</button></div>'+row('<button class="b on" data-a="edit">Редактировать</button>'+bt('data-a="png"','Скачать PNG'))+'<input type="file" accept="image/png" hidden>';
@@ -144,7 +169,7 @@ function make(){
  tex=new THREE.CanvasTexture(cv);tex.magFilter=tex.minFilter=THREE.NearestFilter;
  const file=q('input[type=file]'),col=q('input[type=color]');col.value=color;let pq=0;col.oninput=()=>{color=col.value;if(!pq)pq=requestAnimationFrame(()=>{pq=0;paint()})};col.onchange=()=>cards();
  file.onchange=()=>{if(file.files[0])upload(file.files[0]);file.value=''};
- let px=null,moved=0;const c=q('.cs3d');c.onpointerdown=e=>{moved=0;clearTimeout(timer);timer=setTimeout(()=>{if(moved<6){hold=true;act=null}},2000);px=e.clientX;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(px===null)return;moved+=Math.abs(e.clientX-px);ry+=(e.clientX-px)*.01;px=e.clientX;dirty=true;ask()};drag=()=>px!==null;const rel=()=>{clearTimeout(timer);hold=false;px=null};c.onpointerup=rel;c.onpointercancel=c.onlostpointercapture=rel;c.oncontextmenu=e=>e.preventDefault();
+ let px=null,moved=0;const c=q('.cs3d');c.onpointerdown=e=>{moved=0;clearTimeout(timer);timer=setTimeout(()=>{if(moved<6){hold=true;act=null}},2000);px=e.clientX;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(px===null)return;moved+=Math.abs(e.clientX-px);const dx=e.clientX-px;ry+=dx*.012;rotationVelocity=dx*.012;px=e.clientX;dirty=true;ask()};drag=()=>px!==null;const rel=()=>{clearTimeout(timer);hold=false;px=null};c.onpointerup=rel;c.onpointercancel=c.onlostpointercapture=rel;c.oncontextmenu=e=>e.preventDefault();
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.k!==undefined)pick(d.k);
   else if(d.tab){tab=d.tab;q('.csname').hidden=true;cards()}
@@ -159,7 +184,7 @@ function make(){
   else if(d.a==='edit')openSaved({d:cv.toDataURL('image/png'),m:slim?'s':'c'}).then(()=>{curId=null;el.hidden=true;closeMenu()}).catch(()=>toast('Не удалось открыть скин'))};
  c.addEventListener('webglcontextrestored',()=>setTimeout(()=>{tex.needsUpdate=true;sw=0;fit()}));
  new ResizeObserver(fit).observe(q('.csview'));
- T=new THREE.WebGLRenderer({antialias:true,alpha:true});T.setSize(96,96,false);tsc=new THREE.Scene();tsc.add(new THREE.AmbientLight(0xffffff,.8));const dl=new THREE.DirectionalLight(0xffffff,.3);dl.position.set(2,3,4);tsc.add(dl);tcam=new THREE.PerspectiveCamera(35,1,1,400)}
+}
 function mode(s){slim=s;el.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',(x.dataset.m==='s')===s));build()}
-return{on:()=>!!el&&!el.hidden,open(){if(!el)make();el.hidden=false;mode(slim);cards();paint();requestAnimationFrame(fit);if(!anim)anim=requestAnimationFrame(step)}}
+return{on:()=>!!el&&!el.hidden,open(){if(!el)make();el.hidden=false;if(!root)build();mode(slim);cards();paint().catch(()=>toast('Не удалось собрать скин'));sw=0;requestAnimationFrame(()=>{fit();draw()});if(!anim){was=0;anim=requestAnimationFrame(step)}}}
 })();
