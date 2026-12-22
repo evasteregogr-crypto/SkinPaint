@@ -26,7 +26,7 @@ function html(isGate){
    +[0,1,2].map(i=>inp('l'+i,'Ссылка на соцсеть','url',(me.links||[])[i],'off')).join('')+btn('save','Сохранить',1)+btn('back','Назад');
   const links=(me.links||[]).filter(l=>/^https:\/\//i.test(l)).map(l=>'<a href="'+esc(l)+'" target="_blank" rel="noopener noreferrer">'+esc(l.replace(/^https:\/\/(www\.)?/i,''))+'</a>').join('');
   return '<div class="ac-ava"'+(me.avatar_url?' style="background-image:url(\''+esc(me.avatar_url)+'\')"':'')+'></div><b class="ac-name">'+esc(me.name)+'</b><div class="ac-links">'+links+'</div>'
-   +'<div class="fh">Сохранили: 0</div><div class="fh">Работ пока нет. Публикация появится вместе с рынком.</div>'+btn('edit','Изменить профиль',1)+btn('out','Выйти');
+   +'<div id="ac-works"></div>'+btn('edit','Изменить профиль',1)+btn('out','Выйти');
  }
  if(view==='reg')return ava(draft&&draft.url)+inp('name','Имя','text','','username')+inp('p1','Пароль','password','','new-password')+inp('p2','Подтвердите пароль','password','','new-password')
   +'<label class="ac-show"><input type="checkbox" data-f="show"> Показать пароль</label><div class="fh">Пароль пока нельзя восстановить, запишите его.</div>'+btn('doreg','Готово',1)+btn('start','Назад');
@@ -37,6 +37,7 @@ function html(isGate){
 function draw(){
  tab.innerHTML='<div class="ac"><h4>Профиль</h4>'+html(false)+'<div class="ac-msg"></div></div>';
  if(gate)gate.innerHTML='<div class="ac"><h4>Story E. Skin</h4>'+html(true)+'<div class="ac-msg"></div></div>';
+ window.SE={sb,me};document.dispatchEvent(new Event('se'));
 }
 const go=v=>{view=v;draft=null;draw()};
 const closeGate=()=>{if(gate){gate.remove();gate=null}};
@@ -118,5 +119,7 @@ async function init(){
  if(!me&&!guest&&!gate){gate=document.createElement('div');gate.id='acgate';document.body.appendChild(gate);wire(gate)}
  view=me?'me':'start';draw();
 }
+window.seRedraw=()=>{if(view==='me')draw()};
 wire(tab);init();
+const ms=document.createElement('script');ms.src='js/online/market.js';document.body.appendChild(ms);
 })();
