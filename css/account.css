@@ -12,3 +12,36 @@
 #acgate{position:fixed;inset:0;z-index:100;overflow:auto;display:flex;padding:24px 16px;background:var(--mn-bg,var(--bg));color:var(--mn-text,var(--fg))}
 #acgate .ac{margin:auto}
 @media (max-width:430px){#mnt .mt{font-size:12px;padding:0 2px}}
+
+/* ===== компьютер: широкий экран и мышь ===== */
+@media (min-width:900px) and (pointer:fine){
+ /* меню: у широкого экрана своя раскладка с моделью справа, вкладкам даём перенос */
+ html #mnt{overflow:visible;flex-wrap:wrap}
+ /* рынок и окна */
+ .mk-row{flex-wrap:wrap;overflow:visible}
+ html .mk-row .b{flex:0 0 auto}
+ html .mk-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+ html .mk-pic{height:200px}
+ .mk-card:hover{transform:translateY(-3px)}
+ html #mkmodal .mk{max-width:640px}
+ html #mkmodal .big{max-height:55vh}
+ /* конструктор: модель слева, выбор деталей справа */
+ html #spcons{display:grid;grid-template-columns:minmax(0,1fr) 420px;grid-auto-rows:max-content;grid-template-rows:max-content;align-content:start;column-gap:16px;padding:12px 16px;overflow:auto}
+ html #spcons>*{grid-column:2;min-width:0}
+ html #spcons>.csview{grid-column:1;grid-row:1/span 12;height:calc(100vh - 24px);position:sticky;top:0}
+ html #spcons .cstabs{flex-wrap:wrap;overflow:visible}
+ html #spcons .cslist{flex-wrap:wrap;overflow:visible}
+}
+
+/* редактор на компьютере — раскладка как в Blockbench */
+@media (min-width:900px) and (pointer:fine){
+ html body{padding-left:240px!important}
+ html body>.row:first-of-type{margin-left:-240px!important}
+ /* левая панель: палитра и цвета */
+ html body #cols.row.bt{position:fixed!important;left:0;top:46px;bottom:0;width:240px;height:auto!important;max-height:none!important;margin:0!important;padding:10px!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-content:flex-start;gap:6px!important;overflow:auto;border-radius:0;z-index:5}
+ html body #cols .sw{width:30px;height:30px}
+ /* инструменты полосой над моделью */
+ html body #stage #tb{left:8px!important;top:8px!important;right:auto!important;bottom:auto!important;width:auto!important;height:auto!important;max-height:none!important;max-width:calc(100% - 90px);flex-direction:row!important;flex-wrap:wrap;align-items:center}
+ html body #stage #tb .hd{display:none}
+ html body #stage #ib{left:8px!important;top:66px!important}
+}
