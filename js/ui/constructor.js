@@ -4,7 +4,7 @@ const TEX={c:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHe
 let el,R,sc,cam,root,tex,slim=false,sel='base',color='#c98d6b',ry=0;
 const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d',{willReadFrequently:true});
 const q=s=>el.querySelector(s);
-const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+const imageCache=new Map();const load=src=>{if(imageCache.has(src))return imageCache.get(src);const task=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});imageCache.set(src,task);task.catch(()=>imageCache.delete(src));return task};
 const own=()=>lib.filter(x=>x.sk&&x.d);
 /* Свои варианты по разделам (PNG 64×64). Готовые добавляются позже */
 const KEY={eyes:'sp_eyes',hair:'sp_hair',wear:'sp_wear',pants:'sp_pants',acc:'sp_acc'};
@@ -55,15 +55,15 @@ async function preview(){const n=++job,t=tab,made=[];
  for(const b of q('.cslist').querySelectorAll('[data-k]')){const map=await cardTex(t,b.dataset.k);if(n!==job)return map.dispose();made.push({map,cv:b.querySelector('canvas'),obj:rig(map,VIEW[t][0]),y:VIEW[t][1],z:VIEW[t][2]})}
  free();thumbs=made;if(!loop)loop=requestAnimationFrame(tick)}
 function tick(now){if(el.hidden||!thumbs.length){loop=0;return}
- loop=requestAnimationFrame(tick);const dt=now-last;if(dt<32)return;last=now;spin+=Math.min(dt,100)*.0013;const box_=q('.cslist').getBoundingClientRect();
+ loop=animations?requestAnimationFrame(tick):0;const dt=now-last;if(dt<32&&animations)return;last=now;if(animations)spin+=Math.min(dt,100)*.0013;const box_=q('.cslist').getBoundingClientRect();
  for(const t of thumbs){const r=t.cv.getBoundingClientRect();if(!r.width||r.right<box_.left||r.left>box_.right)continue;
   t.obj.rotation.y=spin;tsc.add(t.obj);tcam.position.set(0,t.y,t.z);tcam.lookAt(0,t.y,0);T.render(tsc,tcam);tsc.remove(t.obj);
   const x=t.cv.getContext('2d');x.clearRect(0,0,96,96);x.drawImage(T.domElement,0,0,96,96)}}
 /* живые анимации: дыхание, оглядывание и случайные действия */
 const ACT={wave:1.8,jump:.8,spin:1.1,walk:2.4,nod:1.1,dance:2.8,look:2.2};
-let act=null,at=0,next=3,look=[0,0],lookAt_=0,anim=0,was=0,clock=0,extra=0,sw=0,sh=0,hold=false,spr=0,timer=0;
-const play=n=>{const k=Object.keys(ACT);act=n||k[Math.random()*k.length|0];at=0};
-function step(now){if(el.hidden){anim=0;return}
+let animations=true,act=null,at=0,next=3,look=[0,0],lookAt_=0,anim=0,was=0,clock=0,extra=0,sw=0,sh=0,hold=false,spr=0,timer=0;
+const play=n=>{if(!animations)return;const k=Object.keys(ACT);act=n||k[Math.random()*k.length|0];at=0};
+function step(now){if(el.hidden||!animations){anim=0;return}
  anim=requestAnimationFrame(step);const dt=(now-was)/1000;if(dt<.032)return;was=now;const d=Math.min(dt,.1);clock+=d;
  if(clock>lookAt_){lookAt_=clock+1.2+Math.random()*2.5;look=[(Math.random()-.5)*1.1,(Math.random()-.5)*.35]}
  if(!act&&!hold&&(next-=d)<0){next=3+Math.random()*4;play()}
@@ -85,8 +85,12 @@ function step(now){if(el.hidden){anim=0;return}
   if(act==='look')head.rotation.y=Math.sin(k*Math.PI*2)*1.1;
   if(k>=1)act=null}
  draw()}
+/* камера большого вида по разделам: высота центра, видимые высота и ширина. Нет раздела — вся модель */
+const CAM={eyes:[26,19,15],hair:[25,22,18],wear:[18,21,21],pants:[6.5,18,14]};
+let camY=16,camZ=0;
 function draw(){if(!el||el.hidden)return;const b=q('.cs3d'),w=b.clientWidth,h=b.clientHeight;
- if(w!==sw||h!==sh){sw=w;sh=h;R.setSize(w,h,false)}cam.aspect=w/h;cam.position.set(0,16,Math.max(75,42/cam.aspect));cam.lookAt(0,16,0);cam.updateProjectionMatrix();
+ if(w!==sw||h!==sh){sw=w;sh=h;R.setSize(w,h,false)}cam.aspect=w/h;const v=CAM[tab],ty=v?v[0]:16,tz=v?Math.max(v[1]*1.59,v[2]*1.59/cam.aspect)+4:Math.max(75,42/cam.aspect);
+ const k=animations&&camZ?.2:1;camY+=(ty-camY)*k;camZ+=(tz-camZ)*k;cam.position.set(0,camY,camZ);cam.lookAt(0,camY,0);cam.updateProjectionMatrix();
  root.rotation.y=ry+extra;R.render(sc,cam)}
 const setLegs=(k,v)=>legs.forEach((l,n)=>{if(side===2||side===n)l[k]=v});
 const btn=(id,n,on)=>'<button type="button" class="b'+(on?' on':'')+'" data-k="'+E(id)+'"><canvas width="96" height="96"></canvas><span>'+E(n)+'</span></button>';
@@ -116,10 +120,10 @@ async function upload(file){
   row.hidden=true;tab=t;pick(it.id)}}
 const row=h=>'<div class="r">'+h+'</div>',bt=(a,n)=>'<button class="b" '+a+'>'+n+'</button>';
 function make(){
- const st=document.createElement('style');st.textContent='#spcons .cstabs{overflow-x:auto}#spcons .cstabs>.b{flex:1 0 auto}#spcons{position:fixed;inset:0;z-index:10000;background:#14161a;color:#eee;display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 10px)}#spcons[hidden],#spcons [hidden]{display:none!important}#spcons .r{display:flex;gap:8px;align-items:center}#spcons .r>.b{flex:1;min-height:44px}#spcons .csview i{position:absolute;bottom:0;width:5px;height:5px;background:#6ea8ff;opacity:0;animation:csfly linear infinite;pointer-events:none}@keyframes csfly{10%{opacity:.5}100%{transform:translateY(-45vh) rotate(180deg);opacity:0}}@media(prefers-reduced-motion:reduce){#spcons .csview i{display:none}}#spcons .csview{overflow:hidden;flex:1;min-height:140px;position:relative}#spcons .cs3d{position:absolute;inset:0;width:100%;height:100%;touch-action:none}#cwo,#cph{z-index:10001!important}#spcons .cslist{flex:none}#spcons .cslist .b{height:104px;padding:4px}#spcons .cslist canvas{width:72px;height:72px;pointer-events:none}#spcons .cslist .b{flex-direction:column;align-items:center;justify-content:center;display:flex}#spcons .cslist{display:flex;gap:8px;overflow-x:auto}#spcons .cslist .b{flex:0 0 auto;min-width:96px;min-height:56px}#spcons input[type=text]{flex:1;min-width:0;min-height:40px;font-size:16px}';
+ const st=document.createElement('style');st.textContent='#spcons .cstabs{overflow-x:auto}#spcons .cstabs>.b{flex:1 0 auto}#spcons{position:fixed;inset:0;z-index:10000;background:#14161a;color:#eee;display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 10px)}#spcons[hidden],#spcons [hidden]{display:none!important}#spcons .r{display:flex;gap:8px;align-items:center}#spcons .r>.b{flex:1;min-height:44px}#spcons .csview i{position:absolute;bottom:0;width:5px;height:5px;background:#6ea8ff;opacity:0;animation:csfly linear infinite;pointer-events:none}#spcons.no-anim .csview i{display:none!important}@keyframes csfly{10%{opacity:.5}100%{transform:translateY(-45vh) rotate(180deg);opacity:0}}@media(prefers-reduced-motion:reduce){#spcons .csview i{display:none}}#spcons .csview{overflow:hidden;flex:1;min-height:140px;position:relative}#spcons .cs3d{position:absolute;inset:0;width:100%;height:100%;touch-action:none}#cwo,#cph{z-index:10001!important}#spcons .cslist{flex:none}#spcons .cslist .b{height:104px;padding:4px}#spcons .cslist canvas{width:72px;height:72px;pointer-events:none}#spcons .cslist .b{flex-direction:column;align-items:center;justify-content:center;display:flex}#spcons .cslist{display:flex;gap:8px;overflow-x:auto}#spcons .cslist .b{flex:0 0 auto;min-width:96px;min-height:56px}#spcons input[type=text]{flex:1;min-width:0;min-height:40px;font-size:16px}';
  document.head.appendChild(st);
  el=document.createElement('div');el.id='spcons';el.hidden=true;
- el.innerHTML=row(bt('data-a="x"','‹ Назад')+bt('data-m="c"','Wide')+bt('data-m="s"','Slim'))+'<div class="csview">'+Array.from({length:16},(_,n)=>'<i style="left:'+(n*37%97)+'%;animation-duration:'+(5+n%5)+'s;animation-delay:-'+(n*.9).toFixed(1)+'s"></i>').join('')+'<canvas class="cs3d"></canvas></div><div class="r cstabs">'+[['skin','Кожа'],['eyes','Глаза'],['hair','Волосы'],['wear','Одежда'],['pants','Штаны'],['acc','Аксессуары'],['layer','Второй слой']].map(([t,n])=>bt('data-tab="'+t+'"',n)).join('')+'</div><div class="cslist"></div><label class="r cscol">Цвет кожи <input type="color"></label><div class="cseye">'+row(bt('data-e="up"','Выше')+bt('data-e="down"','Ниже')+bt('data-e="near"','Ближе')+bt('data-e="far"','Шире'))+'</div><div class="cshair">'+row(bt('data-s="all"','Все')+bt('data-s="f"','Женские')+bt('data-s="m"','Мужские'))+'</div><div class="cspants">'+row(bt('data-l="2"','Обе')+bt('data-l="0"','Правая')+bt('data-l="1"','Левая'))+'</div><div class="cslayer">'+row(LAYERS.map((l,n)=>bt('data-o="'+n+'"',l[0])).join(''))+'</div><div class="r csname" hidden><input type="text" maxlength="30" placeholder="Название"><select class="cssex" hidden><option value="f">Женская</option><option value="m">Мужская</option></select><button class="b on">Сохранить</button></div>'+row('<button class="b on" data-a="edit">Редактировать</button>'+bt('data-a="png"','Скачать PNG'))+'<input type="file" accept="image/png" hidden>';
+ el.innerHTML=row(bt('data-a="x"','‹ Назад')+bt('data-m="c"','Wide')+bt('data-m="s"','Slim'))+'<div class="csview">'+Array.from({length:16},(_,n)=>'<i style="left:'+(n*37%97)+'%;animation-duration:'+(5+n%5)+'s;animation-delay:-'+(n*.9).toFixed(1)+'s"></i>').join('')+'<canvas class="cs3d"></canvas></div><div class="r cstabs">'+[['skin','Кожа'],['eyes','Глаза'],['hair','Волосы'],['wear','Одежда'],['pants','Штаны'],['acc','Аксессуары'],['layer','Второй слой']].map(([t,n])=>bt('data-tab="'+t+'"',n)).join('')+'</div><div class="cslist"></div><label class="r cscol">Цвет кожи <input type="color"></label><div class="cseye">'+row(bt('data-e="up"','Выше')+bt('data-e="down"','Ниже')+bt('data-e="near"','Ближе')+bt('data-e="far"','Шире'))+'</div><div class="cshair">'+row(bt('data-s="all"','Все')+bt('data-s="f"','Женские')+bt('data-s="m"','Мужские'))+'</div><div class="cspants">'+row(bt('data-l="2"','Обе')+bt('data-l="0"','Правая')+bt('data-l="1"','Левая'))+'</div><div class="cslayer">'+row(LAYERS.map((l,n)=>bt('data-o="'+n+'"',l[0])).join(''))+'</div><div class="r csname" hidden><input type="text" maxlength="30" placeholder="Название"><select class="cssex" hidden><option value="f">Женская</option><option value="m">Мужская</option></select><button class="b on">Сохранить</button></div>'+row('<button class="b on" data-a="edit">Редактировать</button>'+bt('data-a="anim"','Анимации: вкл')+bt('data-a="png"','Скачать PNG'))+'<input type="file" accept="image/png" hidden>';
  document.body.appendChild(el);
  R=new THREE.WebGLRenderer({canvas:q('.cs3d'),antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
  sc=new THREE.Scene();cam=new THREE.PerspectiveCamera(35,1,1,400);sc.add(new THREE.AmbientLight(0xffffff,.8));const l=new THREE.DirectionalLight(0xffffff,.3);l.position.set(2,3,4);sc.add(l);
@@ -129,18 +133,19 @@ function make(){
  let px=null,moved=0;const c=q('.cs3d');c.onpointerdown=e=>{moved=0;clearTimeout(timer);timer=setTimeout(()=>{if(moved<6){hold=true;act=null}},2000);px=e.clientX;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(px===null)return;moved+=Math.abs(e.clientX-px);ry+=(e.clientX-px)*.01;px=e.clientX;draw()};const rel=()=>{clearTimeout(timer);hold=false;px=null};c.onpointerup=()=>{if(px!==null&&moved<6&&!hold)play();rel()};c.onpointercancel=c.onlostpointercapture=rel;c.oncontextmenu=e=>e.preventDefault();
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.k!==undefined)pick(d.k);
-  else if(d.tab){tab=d.tab;q('.csname').hidden=true;cards()}
+  else if(d.tab){tab=d.tab;q('.csname').hidden=true;cards();draw()}
   else if(d.m){mode(d.m==='s');paint()}
   else if(d.s){sex=d.s;cards()}
   else if(d.l){side=+d.l;cards()}
   else if(d.o){const n=+d.o;off.has(n)?off.delete(n):off.add(n);cards();paint()}
   else if(d.e){if(d.e==='up')ey=Math.max(0,ey-1);if(d.e==='down')ey=Math.min(7,ey+1);if(d.e==='near')inset=Math.min(2,inset+1);if(d.e==='far')inset=Math.max(0,inset-1);paint()}
-  else if(d.a==='x')el.hidden=true;
+  else if(d.a==='anim'){animations=!animations;el.classList.toggle('no-anim',!animations);b.textContent='Анимации: '+(animations?'вкл':'выкл');if(animations){if(!anim)anim=requestAnimationFrame(step);if(thumbs.length&&!loop)loop=requestAnimationFrame(tick)}else{act=null;hold=false;draw()}}
+   else if(d.a==='x')el.hidden=true;
   else if(d.a==='add')file.click();
   else if(d.a==='png'){const n=document.createElement('a');n.href=cv.toDataURL('image/png');n.download='skin.png';n.click()}
   else if(d.a==='edit')openSaved({d:cv.toDataURL('image/png'),m:slim?'s':'c'}).then(()=>{curId=null;el.hidden=true;closeMenu()}).catch(()=>toast('Не удалось открыть скин'))};
  new ResizeObserver(draw).observe(q('.csview'));
  T=new THREE.WebGLRenderer({antialias:true,alpha:true});T.setSize(96,96,false);tsc=new THREE.Scene();tsc.add(new THREE.AmbientLight(0xffffff,.8));const dl=new THREE.DirectionalLight(0xffffff,.3);dl.position.set(2,3,4);tsc.add(dl);tcam=new THREE.PerspectiveCamera(35,1,1,400)}
 function mode(s){slim=s;el.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',(x.dataset.m==='s')===s));build()}
-return{open(){if(!el)make();el.hidden=false;mode(slim);cards();paint().then(()=>play('wave'));if(!anim)anim=requestAnimationFrame(step)}}
+return{open(){if(!el)make();el.hidden=false;mode(slim);cards();paint().then(()=>play('wave'));if(animations&&!anim)anim=requestAnimationFrame(step)}}
 })();
