@@ -47,19 +47,24 @@ function box(w,h,d,u,v,grow,map){
  const col=new Float32Array(72);[.82,.82,1,.6,1,.62].forEach((k,f)=>col.fill(k,f*12,f*12+12));G.setAttribute('color',new THREE.BufferAttribute(col,3));
  return new THREE.Mesh(G,new THREE.MeshBasicMaterial({map,vertexColors:true,transparent:!!grow,alphaTest:.5}));
 }
-function render(cv,tex,slim){
- if(!gl){gl=new THREE.WebGLRenderer({antialias:true,alpha:true});gl.setSize(200,320,false);cam=new THREE.PerspectiveCamera(35,200/320,1,400);cam.position.set(0,22,66);cam.lookAt(0,16,0)}
+/* как в конструкторе: высота центра, видимые высота и ширина */
+const CAM={eyes:[26,19,15],hair:[25,22,18],wear:[18,21,21],pants:[6.5,18,14]};
+function render(cv,tex,slim,focus){
+ const v=CAM[focus],W=v?320:200,H=320;
+ if(!gl){gl=new THREE.WebGLRenderer({antialias:true,alpha:true});cam=new THREE.PerspectiveCamera(35,1,1,400)}
+ gl.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();
+ if(v){cam.position.set(0,v[0]+2,Math.max(v[1]*1.59,v[2]*1.59/cam.aspect)+4);cam.lookAt(0,v[0],0)}else{cam.position.set(0,22,66);cam.lookAt(0,16,0)}
  const map=new THREE.CanvasTexture(tex);map.magFilter=map.minFilter=THREE.NearestFilter;
  const sc=new THREE.Scene(),man=new THREE.Group(),a=slim?3:4;
  [[8,8,8,0,0,32,0,0,28],[8,12,4,16,16,16,32,0,18],[a,12,4,40,16,40,32,-4-a/2,18],[a,12,4,32,48,48,48,4+a/2,18],[4,12,4,0,16,0,32,-2,6],[4,12,4,16,48,0,48,2,6]]
  .forEach(([w,h,d,u,v,ou,ov,x,y])=>[box(w,h,d,u,v,0,map),box(w,h,d,ou,ov,.5,map)].forEach(m=>{m.position.set(x,y,0);man.add(m)}));
  man.rotation.y=.5;sc.add(man);gl.render(sc,cam);
- cv.width=200;cv.height=320;cv.getContext('2d').drawImage(gl.domElement,0,0,200,320);
+ cv.width=W;cv.height=H;cv.getContext('2d').drawImage(gl.domElement,0,0,W,H);
  man.children.forEach(m=>{m.geometry.dispose();m.material.dispose()});map.dispose();
 }
 async function front(cv,it){
  const raw=await img(url(it.file_path));await need3d();
- render(cv,dress(it.kind==='part'?await img(MAN[it.model]):raw,raw,it.kind==='part'?it.cat:'skin'),it.model==='s');
+ render(cv,dress(it.kind==='part'?await img(MAN[it.model]):raw,raw,it.kind==='part'?it.cat:'skin'),it.model==='s',it.kind==='part'?it.cat:'');
 }
 const paint=(root,items)=>root.querySelectorAll('canvas[data-id]').forEach(c=>{const it=items.find(x=>x.id===c.dataset.id);if(it)front(c,it).catch(()=>{})});
 const liked=new Set(),seen=new Map();
